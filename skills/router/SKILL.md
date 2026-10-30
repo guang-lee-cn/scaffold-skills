@@ -56,7 +56,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 
 | 角色 | 必装 | 派发时必须交代 |
 |---|---|---|
-| 架构师（常驻） | `router` + `iso` + 全部 policies | 裁决权、唯一写状态文件、自己改代码即失去裁决资格 |
+| 架构师（常驻） | `router` + `iso` + 全部 policies；兼实现档自装 dev 必装技能（`cpp-exemplars` / `comment-policy` / `test-naming-and-structure`） | 裁决权、唯一写状态文件；串行档可亲自实现，自评审不计独立评审证据 |
 | Dev | `iso`（`operations/cpp.md`）、`comment-policy`、`test-naming-and-structure`、`error-code-classification` | 文件范围、契约、禁止项、门禁命令、提交格式 |
 | QA | `ai-code-review` | 评审对象的 commit、独立用例、finding schema、不许复用 Dev 的断言当唯一证据 |
 | 复盘 owner | `review/incident-review` | 证据包路径、三层根因要求 |
