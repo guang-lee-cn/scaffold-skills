@@ -150,6 +150,9 @@ def md_files(*roots):
                 yield path
 
 
+PLACEHOLDERS = {"路径", "path", "文件", "链接", "url", "URL", "…", "..."}
+
+
 def check_links():
     errs = []
     for path in md_files(SKILLS, SCAFFOLD):
@@ -158,6 +161,9 @@ def check_links():
         for target in LINK_RE.findall(text):
             target = target.split("#", 1)[0].strip()
             if not target or target.startswith(("http://", "https://", "mailto:")):
+                continue
+            # 模板占位符不是链接：`(路径)`、`(<file>)`、`(...)` 之类一律跳过
+            if "<" in target or ">" in target or target in PLACEHOLDERS:
                 continue
             resolved = os.path.normpath(os.path.join(os.path.dirname(path), target))
             if not os.path.exists(resolved):

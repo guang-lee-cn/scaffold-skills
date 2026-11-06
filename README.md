@@ -37,10 +37,12 @@ scaffold-skills/
 │   ├── sop/协作流程-通用版.md       # 执行形态 + 两层门禁 + 缺陷/偏离 + 项目结束复审
 │   ├── templates/                  # 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / QA 报告 / Dev 交接 / 复盘
 │   └── skills/                     # skill 写作原则（供项目侧 skills/ 引用）
-└── skills/                         # 技能库（唯一源，12 个技能）
+└── skills/                         # 技能库（唯一源，14 个技能；项目按 `skills.conf` 选择性装载）
     ├── router/                     # 派发调度：阶段→技能、派发包五样、角色→必备技能
     ├── iso/                        # I/S/O 三阶段，重工程与轻原型两轨
     ├── ai-code-review/             # 多角色代码审查流水线
+    ├── api-design-review/          # 接口/API 设计评审维度
+    ├── class-design-review/        # 类设计评审维度（职责/耦合/生命周期）
     ├── review/incident-review/     # 事故复盘纪律
     ├── architecture-support-brief/ # 评审答辩包
     ├── report/                     # 研究报告呈现层
@@ -68,6 +70,7 @@ bash scaffold/bootstrap.sh <项目名>
 bash scaffold/install-skills.sh --project <项目根>            # 按 <项目根>/skills/skills.conf 装载
 bash scaffold/install-skills.sh --project <项目根> --check    # 校验（清单 vs 实际链接）
 python3 scaffold/skill-lint.py                               # 技能库自检（frontmatter / catalog / 断链 / 重复）
+git config core.hooksPath .githooks                           # 让 pre-commit 强制跑上面这条自检
 python3 scaffold/skill-lint.py --write                       # 重新生成 router/catalog.json
 ```
 
