@@ -7,7 +7,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 
 两件事：**选技能**，**派任务**。数据源是 `catalog.json`（由 `scaffold/skill-lint.py --write` 生成，不手改）；本文件是决策。
 
-## 0. 四条最高准则（全文在 `scaffold/policies/top-principles.md`）
+## 0. 最高准则（全文在 `scaffold/policies/top-principles.md`）
 
 | 准则 | 一句话 |
 |---|---|
@@ -15,6 +15,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 | **Global Over Local** | 局部收益放进系统边界称重：调用方清单、契约 diff、受影响门禁 |
 | **Falsifiability** | 什么现象算错 / 尺子在基线上给出别的值吗 / 把实现改坏哪个用例会红 |
 | **Single Source of Truth** | 一处定义、他处引用；复制即分叉 |
+| **Assertions and Attribution** | 每条说法指得回 file:line 或命令输出；症状不等于病灶，归因落到方案/标准/执行三层 |
 
 派活时不需要复述全文，但**派发包里出现与准则冲突的要求（另起一套、只测一条路径、两处写同一规则）要被指出来**——冲突是派发方的缺陷。
 
