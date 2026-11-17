@@ -20,6 +20,7 @@
 - **不是包管理器**——不替项目下载或安装工具。缺依赖时产出精确命令交给人执行，不由脚手架动宿主
 - **不把规范与技能复制进项目仓库**——policies / sop / templates 与 `skills/` 不进项目，项目侧永远是指针（`SCAFFOLD_ROOT` + 软链 + 清单）。唯一例外是 `quality/` 执行链（run_gate / aggregate_quality / check-flywheel / commit-lint / gates.conf / deps.conf）：门禁要随项目进 CI、`runs/` 数据落项目，bootstrap 以副本落盘（见 `bootstrap.sh`「质量飞轮」注释）。代价是项目**不能独立搬移**：换机器、换人、进 CI 之前必须重跑 `bootstrap.sh` 与两个装载器
 - **不提供实现步骤**——技能只写流程与验收面，具体怎么写代码属于项目自己
+- **不提供代码结构度量**——CK/LCOM、include 图、ABI diff 全在项目侧（如 dds 的 `expected_symbols.list` 与 gate），本仓只写纪律与判据，不带度量工具
 - **不适合没有证据需求的项目**——一次性脚本、不设门禁的场景，用这套是纯开销
 
 **布设成功的定义**（三条都要满足）：① `bash scaffold/check-deploy.sh --project <根>` 输出「错误 0」并退出 0；② `pj-config.md` 与 `gates.conf` 没有未填占位；③ 至少一个阶段的门禁真跑通过一次，且那个 run 的 `summary.json.git.dirty == 0`。
@@ -37,7 +38,7 @@ scaffold-skills/
 │   ├── sop/collaboration-flow.md       # 执行形态 + 两层门禁 + 缺陷/偏离 + 项目结束复审
 │   ├── templates/                  # 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / QA 报告 / Dev 交接 / 复盘
 │   └── skills/                     # skill 写作原则（供项目侧 skills/ 引用）
-└── skills/                         # 技能库（唯一源，15 个技能；项目按 `skills.conf` 选择性装载）
+└── skills/                         # 技能库（唯一源；清单与计数以 `skills/router/catalog.json` 为准，项目按 `skills.conf` 选择性装载）
     ├── router/                     # 派发调度：阶段→技能、派发包五样、角色→必备技能
     ├── iso/                        # I/S/O 三阶段，重工程与轻原型两轨
     ├── ai-code-review/             # 多角色代码审查流水线

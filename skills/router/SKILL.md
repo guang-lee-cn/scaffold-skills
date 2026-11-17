@@ -25,11 +25,14 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 |---|---|
 | 项目启动 / 分析需求 / 做架构 / 拆子系统 / 实现 / 集成 / 准备上线 | `iso` |
 | 代码审查、finding、评审收口 | `ai-code-review` |
+| 类/结构体设计评审（成员聚合、不变式、依赖方向、演进性） | `class-design-review` |
+| 公共 API 面评审、接口冻结、ABI 与导出面 | `api-design-review` |
 | 写用例、评审用例命名与结构 | `test-naming-and-structure` |
 | 注释该留不该留 | `comment-policy` |
 | 返回码 / 错误模型 / 观测面分工 | `error-code-classification` |
 | 画架构图 / 分层图 / 流程图（SVG） | `notion-diagram` |
 | 写报告、方案答辩包 | `report` / `architecture-support-brief` |
+| 技术调研、选型评估、深度调研（产出素材，成文交 `report`） | `research` |
 | 故障复盘、postmortem | `review/incident-review` |
 | 缺工具、需要安装权限 | `essential-tool-install` |
 | 写新类前要对样本 | `cpp-exemplars` |

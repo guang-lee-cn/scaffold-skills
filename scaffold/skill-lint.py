@@ -14,6 +14,10 @@
     4. 内容完全相同的重复文件（警告）
     5. 零引用的 scaffold 资产：policies / templates / sop / agents / skills（警告——熵的度量，SOP §11.4 的删除候选）
     6. 触发词冲突（警告——两个技能抢同一个触发词，路由会靠猜）
+    7. router §1 覆盖率（错误——§1 是唯一手写路由表；catalog 有而 §1 无行 = 索引缺项
+       给出错误答案，且退役判据「连续两批复盘零命中」因不可达而失效，僵尸技能永驻）
+    8. 节级 TOC 一致性（错误——带 <!-- toc --> 标记的规范，TOC 条目数必须等于 ## 节数；
+       漂移=锚点失效=「只读命中节」不可执行）
 
 不做的事：不校验措辞、不校验技能内容质量——那些靠评审。
 """
@@ -233,6 +237,56 @@ def check_trigger_collision():
     return warns
 
 
+def check_router_coverage():
+    """router §1 = 唯一手写路由表。catalog 有而 §1 表格行无 → 一条信号双修两病：
+    索引缺项（router 定位是索引，缺项给的是错误答案而非空答案）+ 退役不可达
+    （复盘只统计被派发的卡，无路由行 = 永远不会被派发 = 零命中永不出现）。
+    判定只认 §1 的表格行（以 | 开头），正文提及不算路由。router 自身豁免。
+    """
+    errs = []
+    router_path = os.path.join(SKILLS, "router", "SKILL.md")
+    try:
+        with open(router_path, encoding="utf-8") as fh:
+            text = fh.read()
+    except FileNotFoundError:
+        return [f"{rel(router_path)}: 不存在"]
+    try:
+        with open(CATALOG, encoding="utf-8") as fh:
+            names = [e["name"] for e in json.load(fh).get("catalog", [])]
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []  # catalog 缺失/坏由 check_catalog 报，不重复
+    section = text.split("## 1", 1)[-1].split("## 2", 1)[0] if "## 1" in text else text
+    table_lines = [ln for ln in section.splitlines() if ln.strip().startswith("|")]
+    for name in names:
+        if name == "router":
+            continue
+        if not any(re.search(re.escape(name), ln) for ln in table_lines):
+            errs.append(f"router §1 无路由行: {name}（索引缺项=错误答案；退役判据因此不可达）")
+    return errs
+
+
+# 标记允许 `<!-- toc：说明 -->` 形态（前缀匹配），闭合标记必须精确 `<!-- /toc -->`
+TOC_BLOCK_RE = re.compile(r"<!-- toc[^>]*-->\s*(.*?)\s*<!-- /toc -->", re.S)
+
+
+def check_toc():
+    """带 <!-- toc --> 标记的规范：TOC 条目数必须等于全文 ## 节数。
+    TOC 漂移 = 锚点失效 = 「只读命中段」（上下文卸载的唯一可执行形态之一）不可执行。
+    """
+    errs = []
+    for path in md_files(SCAFFOLD):
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        m = TOC_BLOCK_RE.search(text)
+        if not m:
+            continue
+        items = len(re.findall(r"^- \*\*§\d", m.group(1), flags=re.M))
+        sections = len(re.findall(r"^## ", text, flags=re.M))
+        if items != sections:
+            errs.append(f"{rel(path)}: 节级 TOC 条目 {items} ≠ ## 节数 {sections}（锚点漂移）")
+    return errs
+
+
 def main():
     if "--write" in sys.argv:
         data = build_catalog()
@@ -244,7 +298,7 @@ def main():
         return 0
 
     fm_errs, fm_warns = check_frontmatter()
-    errs = fm_errs + check_catalog() + check_links()
+    errs = fm_errs + check_catalog() + check_links() + check_router_coverage() + check_toc()
     warns = fm_warns + find_duplicates() + check_zero_ref() + check_trigger_collision()
     for w in warns:
         print(f"[警告] {w}")
