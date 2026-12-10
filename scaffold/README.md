@@ -8,7 +8,8 @@
 | bootstrap.sh | 一键布设（幂等：已存在的项目文件一律保留，`--force` 才覆盖；活台账另有 `--force-ledgers` 才重置） |
 | check-deploy.sh | 布设自检：入口文件 / 索引断链 / 占位未填 / 门禁未配 / 模板缺失 / 技能未装 / 角色定义未装 / 工作树无技能 / 提交钩子未生效 |
 | check-assets.sh | 模板清单自检：templates 下每个 `*.tpl` 都已登记、源存在、目标不重复；`--selftest` 真跑一次 bootstrap 断言逐条落盘 |
-| quality/ | run_gate.sh.tpl（采集环，落 git.dirty 判定证据级）+ gates.conf（门禁命令）+ deps.conf（工具依赖清单，可选）+ aggregate_quality.py（分析环 → trend.md） |
+| quality/ | run_gate.sh.tpl（采集环，落 git.dirty 判定证据级）+ gates.conf（门禁命令）+ deps.conf（工具依赖清单，可选）+ aggregate_quality.py（分析环 → trend.md）+ commit-lint.sh / commit-lint.conf.example（提交信息检查） |
+| quality/commit-evals/ | 提交信息行为回归：10 个场景 × 任意模型；lint + 机械 rubric；候选由模型生成，不绑定模型 |
 | sop/ | 协作流程通用版（执行形态 + 两层门禁 + push 前置条件 + 缺陷/偏离 + 项目结束复审） |
 | templates/ | CLAUDE.md（AI 入口）/ 回流候选 / 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 周总结 / QA报告 / Dev交接 / 复盘 / 任务卡 / 方案评审 / 性能测量 / 角色规范；`templates.manifest` 是部署清单唯一权威 |
 | policies/ | 门禁口径唯一（防假绿）/ 泄漏归属判定 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律 / 约束与判据 |
@@ -35,7 +36,7 @@ docs/开发交付/
   工程流程.md                   ← 唯一施工口径索引（细则指向 scaffold，不复制）
   开发状态.md / 问题台账.md / 偏离记录.md / 回流候选.md / 术语表.md
   角色规范/{Dev,QA}.md  模板/  外部案例库.md
-quality/                         ← run_gate.sh + gates.conf + runs/<日期>/<run-id>/ + trend.md
+quality/                         ← run_gate.sh + gates.conf + commit-lint.sh + commit-lint.conf.example + runs/<日期>/<run-id>/ + trend.md
 skills/skills.conf               ← 技能清单（唯一权威）
 ```
 

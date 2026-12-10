@@ -1,0 +1,4 @@
+feat(storage): 修复问题
+
+1. AnchorStore::verify_all() 增加 deleted_rows
+2. 行覆盖 80.1%
