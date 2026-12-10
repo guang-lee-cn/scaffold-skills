@@ -1,6 +1,7 @@
 # 门禁口径唯一（防假绿）
 
 - 一门禁一命令：所有角色只用 quality/run_gate.sh 一个口径；禁止"自己跑一遍不同命令"声称通过
+- 独立验证不是第二口径：QA 可以在独立 worktree / 独立 `BUILD_DIR` 里用同一 build face 自建自测，但结论是**交叉验证**，不能替代 `quality/runs/` 的批次门禁；声称"门禁通过"仍只认唯一口径
 - 防假绿三查：命令存在性（缺失 = FAIL 不空跑）/ exit code 真实捕获 / 解析正则命中才记 PASS
 - 先 RUN 再 claim：声称"测试通过/构建成功"必须有本次运行输出；禁 should/probably/seems
 - 假绿对照：测试通过=本次 0 失败；构建成功=exit 0；修复完成=原症状复测；已推送=git log 核实

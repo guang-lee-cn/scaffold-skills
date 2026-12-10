@@ -110,6 +110,10 @@ SCAFFOLD_ROOT: $REPO
 文档: docs/开发交付/（开发状态.md 唯一接口，架构师唯一写者）
 项目特有 skills: 项目根 skills/（本项目独有；公共可复用的走 回流候选.md）
 执行形态: <单检出 | git worktree 并行（需 install-skills.sh --worktrees）>
+QA 独立验证: <独立 worktree | 仅独立 BUILD_DIR | 不支持>（不填按不支持）
+QA 构建树: <worktree 根 / BUILD_DIR；仓库外或 .gitignore>
+QA 专用域号段: <a-b | 无>
+重构建锁: </tmp/<项目>-build.lock>
 环境类型: <wsl2 | linux-desktop | ssh-remote>（决定 tool-bridge.md 走哪条分支）
 产物落点:
   设计文档: <路径>          # 没有就写「无」
@@ -156,7 +160,7 @@ gen "$DEST/docs/开发交付/工程流程.md" <<EOF
 
 | 内容 | 唯一源 |
 |---|---|
-| 最高准则（四条，约束一切 SOP 与技能） | \`$REPO/scaffold/policies/top-principles.md\` |
+| 最高准则（约束一切 SOP 与技能） | \`$REPO/scaffold/policies/top-principles.md\` |
 | 协作流程（执行形态 / 角色 / 门禁 / 复审） | \`$REPO/scaffold/sop/collaboration-flow.md\` |
 | 方案评审门禁 | \`$REPO/scaffold/policies/design-review-gate.md\` |
 | Git 规范（粒度 / 放行 / 历史） | \`$REPO/scaffold/policies/git-rules.md\` |
@@ -164,6 +168,8 @@ gen "$DEST/docs/开发交付/工程流程.md" <<EOF
 | 泄漏归属判定 | \`$REPO/scaffold/policies/leak-attribution.md\` |
 | Token 纪律 | \`$REPO/scaffold/policies/token-discipline.md\` |
 | 调研先行与外部案例库 | \`$REPO/scaffold/policies/research-first.md\` |
+| 并行工作树、构建隔离与资源护栏 | \`$REPO/scaffold/policies/parallel-worktrees-and-dispatch.md\` |
+| Agent 协作介质与裁剪 | \`$REPO/scaffold/policies/agent-comms-media.md\` |
 | 跨环境文件操作与命令执行（wsl2 / 本地 / 远程） | \`$REPO/scaffold/policies/tool-bridge.md\` |
 | 规范该写什么（约束/判据/手段）、DoD 四块、规则的准入与退役 | \`$REPO/scaffold/policies/constraints-and-criteria.md\` |
 | 角色规范骨架（Dev / QA） | \`$REPO/scaffold/templates/role-dev.tpl\`、\`role-qa.tpl\` |
@@ -194,6 +200,7 @@ gen "$DEST/docs/开发交付/工程流程.md" <<EOF
 - 进度：\`进度.md\`（卡片状态唯一落点；发卡加行、关卡拉证据）
 - 批末飞轮自检：\`bash quality/check-flywheel.sh --project .\`（复盘 + 规则命中表 + 批次指标 + 回流裁决，非 0 不得关批）
 - 批次门禁：\`quality/run_gate.sh\` 开跑前查 \`进度.md\` 的批次表，上一批没关闭就拒绝（exit 3）——飞轮靠这条强制转
+- QA 独立验证：独立 worktree + 独立 \`BUILD_DIR\`，不写被测树、不替代批次门禁；参数见 \`pj-config.md\`
 - 提交信息检查：\`.git/hooks/commit-msg\` → \`quality/commit-lint.sh\`（格式 / 分条上限 / 禁代号与署名）
 EOF
 

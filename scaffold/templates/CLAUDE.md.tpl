@@ -41,6 +41,8 @@ bash __SCAFFOLD_ROOT__/scaffold/check-deploy.sh --project .   # 布设自检（�
 bash __SCAFFOLD_ROOT__/scaffold/install-skills.sh --project . --check   # 技能清单校验
 ```
 
+> QA 的独立构建/变异在独立 worktree + 独立 `BUILD_DIR` 里跑，不写被测树；它是交叉验证，不是证据级 run（规则见角色规范 QA）。
+
 执行形态是 git worktree 时（并行 dev / QA 各占一棵树），必须用 `--worktrees` 或 `--user` 装载，否则工作树里没有技能。
 
 ## 五、项目结束时
