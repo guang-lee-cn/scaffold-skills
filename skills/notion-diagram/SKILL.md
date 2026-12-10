@@ -49,7 +49,7 @@ description: "绘制 Notion/文档风格的彩色分区架构图（SVG）：低�
 | 文件 | 用途 |
 |---|---|
 | `references/style-tokens.md` | 完整 design token：色板（中性/蓝/紫/青/黄绿/语义色）、字体、字号、字重、圆角、描边、间距、形状语义、两种着色模式与适用场景 |
-| `references/legends.md` | 视图级图例：每类图用什么形状/颜色/线型，图例块必须列什么；模式 C（按实体）与跨视图一致性 |
+| `references/legends.md` | 视图级图例：每类图用什么形状/颜色/线型，图例块必须列什么；模式 C（按实体）、项目色板覆盖与跨视图一致性 |
 | `assets/template.svg` | 可复用骨架：`defs` 箭头 + `<style>` 类名 + 示例分区/卡片/连线，新图直接复制改 |
 | `scripts/render_check.sh` | 一键把 SVG 转 PNG 自检（自动探测 Edge/Chrome/rsvg） |
 
