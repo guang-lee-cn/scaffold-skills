@@ -8,6 +8,7 @@
 
 [common]
 router
+commit-message
 iso
 ai-code-review
 architecture-support-brief

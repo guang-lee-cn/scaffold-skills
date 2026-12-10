@@ -13,6 +13,7 @@
 | 技能 | 管什么 |
 |---|---|
 | [router/](router/SKILL.md) | 阶段 → 技能路由；派发包五样；角色 → 必备技能表 |
+| [commit-message/](commit-message/SKILL.md) | 提交信息：场景骨架、好坏对照、四问自检 |
 | [iso/](iso/SKILL.md) | 项目从想法到交付：I/S/O 三阶段、重工程与轻原型两轨 |
 | [ai-code-review/](ai-code-review/SKILL.md) | 多角色审查流水线：实现 AI + 2 审查 AI + 独立校验 |
 | [review/incident-review/](review/incident-review/SKILL.md) | 事故复盘纪律（SRE × 中文复盘三源） |

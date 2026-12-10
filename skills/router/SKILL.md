@@ -37,7 +37,8 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 | 故障复盘、postmortem | `review/incident-review` |
 | 缺工具、需要安装权限 | `essential-tool-install` |
 | 写新类前要对样本 | `cpp-exemplars` |
-| 门禁、台账、提交、角色边界、停线 | `scaffold/sop` + `scaffold/policies`（不是技能） |
+| 写提交信息 / 整理 git log / commit message | `commit-message` |
+| 门禁、台账、角色边界、停线 | `scaffold/sop` + `scaffold/policies`（不是技能） |
 
 判据（反写）：**两个技能都能接住同一个请求时，先看谁给的是判据、谁给的是方法**——判据优先。仍分不出来，说明触发词该收窄，改 description，不留双重入口。
 

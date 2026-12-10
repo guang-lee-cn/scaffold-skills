@@ -5,7 +5,7 @@
 | 目录 | 作用 |
 |---|---|
 | [`scaffold/`](scaffold/README.md) | 项目无关的协作基座：协作 SOP、质量门禁采集与分析、文档模板、纪律类 policies；`bootstrap.sh` 5 分钟部署到新项目 |
-| [`skills/`](skills/README.md) | AI 工作流技能库：可被 Claude Code 等 agent 直接加载的 `SKILL.md` 资产（派发路由、ISO、代码审查、事故复盘、研究呈现、架构图等） |
+| [`skills/`](skills/README.md) | AI 工作流技能库：可被 Claude Code 等 agent 直接加载的 `SKILL.md` 资产（派发路由、提交信息、ISO、代码审查、事故复盘、研究呈现、架构图等） |
 
 ## 目标与非目标
 
@@ -40,6 +40,7 @@ scaffold-skills/
 │   └── skills/                     # skill 写作原则（供项目侧 skills/ 引用）
 └── skills/                         # 技能库（唯一源；清单与计数以 `skills/router/catalog.json` 为准，项目按 `skills.conf` 选择性装载）
     ├── router/                     # 派发调度：阶段→技能、派发包五样、角色→必备技能
+    ├── commit-message/             # 提交信息：场景骨架、好坏对照、四问自检
     ├── iso/                        # I/S/O 三阶段，重工程与轻原型两轨
     ├── ai-code-review/             # 多角色代码审查流水线
     ├── api-design-review/          # 接口/API 设计判定面
