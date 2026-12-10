@@ -220,18 +220,30 @@ fi
 if [ "$WITH_GIT" -eq 1 ]; then
   top="$(git -C "$DEST" rev-parse --show-toplevel 2>/dev/null || true)"
   if [ "$top" = "$DEST" ]; then
-    HOOK="$DEST/.git/hooks/commit-msg"
+    # 钩子不一定在 .git/hooks：core.hooksPath 可能指向 tools/hooks 等目录。
+    # 写死 .git/hooks 会让 commit-msg 在 hooksPath 生效后静默失效。
+    HOOK_DIR="$DEST/.git/hooks"
+    HP="$(git -C "$DEST" config --get core.hooksPath 2>/dev/null || true)"
+    if [ -n "$HP" ]; then
+      case "$HP" in
+        /*)  HOOK_DIR="$HP" ;;
+        '~/'*) HOOK_DIR="$HOME/${HP#\~/}" ;;
+        *)   HOOK_DIR="$DEST/$HP" ;;
+      esac
+      echo "[提示] core.hooksPath=$HP：commit-msg 装到 $HOOK_DIR"
+    fi
+    HOOK="$HOOK_DIR/commit-msg"
     if [ -e "$HOOK" ] && ! grep -q 'commit-lint\.sh' "$HOOK" 2>/dev/null; then
-      echo "[保留] .git/hooks/commit-msg（已存在且不是本脚手架装的，不覆盖）"
+      echo "[保留] $HOOK（已存在且不是本脚手架装的，不覆盖）"
     else
-      mkdir -p "$DEST/.git/hooks"
+      mkdir -p "$HOOK_DIR"
       cat > "$HOOK" <<'HOOKEOF'
 #!/bin/bash
 # 由 scaffold bootstrap 安装：提交信息检查（规则见 policies/commit-messages.md）
 exec bash "$(git rev-parse --show-toplevel)/quality/commit-lint.sh" "$1"
 HOOKEOF
       chmod +x "$HOOK"
-      echo "[写入] .git/hooks/commit-msg（提交信息检查）"
+      echo "[写入] $HOOK（提交信息检查）"
     fi
   fi
 fi
@@ -262,7 +274,7 @@ echo "  2) 填 quality/gates.conf（换成本项目真实命令；示例是 C++ 
 echo "     可选：填 quality/deps.conf（门禁工具清单，check-deploy --deps 提前报缺失）"
 if [ "$WITH_GIT" -eq 1 ]; then
   echo "  3) git add -A && git commit -m 'chore(scaffold): 初始化项目骨架' -m '1. 首次布设：填 pj-config 与 gates.conf'"
-  echo "     —— 提交信息必须带分条正文（.git/hooks/commit-msg 会拦，规则见 policies/commit-messages.md）"
+  echo "     —— 提交信息必须带分条正文（commit-msg 钩子会拦，规则见 policies/commit-messages.md）"
   echo "  4) bash quality/run_gate.sh <batch标记> --stage S0 试跑首个批次"
   echo "     —— 示例 gates.conf 含 S1+ 门；不给 --stage 会被拒（不是失败，是缺阶段）"
   echo "  5) 让 AI 从项目根 CLAUDE.md 开始读"

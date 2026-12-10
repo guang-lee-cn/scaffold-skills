@@ -419,13 +419,39 @@ if [ -f "$PROJECT/quality/check-flywheel.sh" ]; then
 fi
 [ -f "$PROJECT/quality/commit-lint.sh" ] \
   || warn "缺 quality/commit-lint.sh：提交信息规范没有执行路径"
+if [ -f "$PROJECT/quality/commit-lint.sh" ]; then
+  # 判据自己也可能坏：好样例被拒 / 坏样例放行，等于没有闸。用脚本内置自检验一次。
+  bash "$PROJECT/quality/commit-lint.sh" --selftest >/dev/null 2>&1 \
+    || bad "quality/commit-lint.sh --selftest 未通过：好样例被拒或坏样例放行（旧版脚本请重跑 bootstrap）"
+fi
 if git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
   top="$(git -C "$PROJECT" rev-parse --show-toplevel 2>/dev/null || true)"
   if [ "$top" = "$PROJECT" ]; then
-    if [ ! -x "$PROJECT/.git/hooks/commit-msg" ]; then
-      warn "未安装 .git/hooks/commit-msg：提交信息检查不会自动跑（重新跑 bootstrap 可装）"
-    elif ! grep -q 'commit-lint\.sh' "$PROJECT/.git/hooks/commit-msg" 2>/dev/null; then
-      warn ".git/hooks/commit-msg 存在但没调 commit-lint.sh（可能是项目自己的钩子）"
+    # 钩子不一定在 .git/hooks：core.hooksPath 可能指向 tools/hooks 等目录。
+    # 只查 .git/hooks/commit-msg 会把「钩子已搬走但没搬 commit-msg」误判成就绪。
+    hp="$(git -C "$PROJECT" config --get core.hooksPath 2>/dev/null || true)"
+    if [ -n "$hp" ]; then
+      case "$hp" in
+        /*)  hook="$hp/commit-msg" ;;
+        '~/'*) hook="$HOME/${hp#\~/}/commit-msg" ;;
+        *)   hook="$PROJECT/$hp/commit-msg" ;;
+      esac
+      where="core.hooksPath=$hp"
+    else
+      hook_rel="$(git -C "$PROJECT" rev-parse --git-path hooks/commit-msg 2>/dev/null || true)"
+      case "$hook_rel" in
+        '') hook="$PROJECT/.git/hooks/commit-msg" ;;
+        /*) hook="$hook_rel" ;;
+        *)  hook="$PROJECT/$hook_rel" ;;
+      esac
+      where=".git/hooks"
+    fi
+    if [ ! -f "$hook" ]; then
+      bad "commit-msg 未生效：$hook 不存在（$where）；提交信息检查不会跑，重跑 bootstrap 或把 commit-msg 装到该目录"
+    elif [ ! -x "$hook" ]; then
+      bad "commit-msg 不可执行：$hook"
+    elif ! grep -q 'commit-lint\.sh' "$hook" 2>/dev/null; then
+      warn "commit-msg 存在但没调 commit-lint.sh（$hook，可能是项目自己的钩子）"
     fi
   fi
 fi

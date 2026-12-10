@@ -6,7 +6,7 @@
 | 块 | 内容 |
 |---|---|
 | bootstrap.sh | 一键布设（幂等：已存在的项目文件一律保留，`--force` 才覆盖；活台账另有 `--force-ledgers` 才重置） |
-| check-deploy.sh | 布设自检：入口文件 / 索引断链 / 占位未填 / 门禁未配 / 模板缺失 / 技能未装 / 角色定义未装 / 工作树无技能 |
+| check-deploy.sh | 布设自检：入口文件 / 索引断链 / 占位未填 / 门禁未配 / 模板缺失 / 技能未装 / 角色定义未装 / 工作树无技能 / 提交钩子未生效 |
 | check-assets.sh | 模板清单自检：templates 下每个 `*.tpl` 都已登记、源存在、目标不重复；`--selftest` 真跑一次 bootstrap 断言逐条落盘 |
 | quality/ | run_gate.sh.tpl（采集环，落 git.dirty 判定证据级）+ gates.conf（门禁命令）+ deps.conf（工具依赖清单，可选）+ aggregate_quality.py（分析环 → trend.md） |
 | sop/ | 协作流程通用版（执行形态 + 两层门禁 + push 前置条件 + 缺陷/偏离 + 项目结束复审） |
