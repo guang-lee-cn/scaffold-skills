@@ -12,7 +12,7 @@ description: "绘制 Notion/文档风格的彩色分区架构图（SVG）：低�
 1. **ASCII 先定稿**：用 ASCII 图把布局、分区、连线、标号、文字排好，左右对齐，发用户确认。结构没确认前不渲染。
 2. **通路标注**：给每个元素/每条箭头打两个标签——`通路归属`（RPC / pubsub / 共享 / 平台 / 域）、`关系性质`（数据流 / 回复 / 配置注入 / 汇聚 / 可缩减）。此步决定后续所有颜色与线型。
 3. **复制骨架**：把 `assets/template.svg` 复制到目标文档的 `assets/`，按内容改 `viewBox` 尺寸。
-4. **套 token**：所有颜色/字体/圆角/描边从 `references/style-tokens.md` 取，不临时臆造色值。
+4. **套 token**：所有颜色/字体/圆角/描边从 `references/style-tokens.md` 取，不临时臆造色值；按 `references/legends.md` 选视图级图例。
 5. **渲染自检**：用 `scripts/render_check.sh`（Windows 用 Edge headless；Linux 用 rsvg/inkscape）转 PNG，`Read` 该 PNG 肉眼检查。
 6. **回填**：Markdown 引用 SVG；按文档惯例保留 ASCII 折叠版（`<details>`）。
 
@@ -49,6 +49,7 @@ description: "绘制 Notion/文档风格的彩色分区架构图（SVG）：低�
 | 文件 | 用途 |
 |---|---|
 | `references/style-tokens.md` | 完整 design token：色板（中性/蓝/紫/青/黄绿/语义色）、字体、字号、字重、圆角、描边、间距、形状语义、两种着色模式与适用场景 |
+| `references/legends.md` | 视图级图例：每类图用什么形状/颜色/线型，图例块必须列什么；模式 C（按实体）与跨视图一致性 |
 | `assets/template.svg` | 可复用骨架：`defs` 箭头 + `<style>` 类名 + 示例分区/卡片/连线，新图直接复制改 |
 | `scripts/render_check.sh` | 一键把 SVG 转 PNG 自检（自动探测 Edge/Chrome/rsvg） |
 
@@ -63,4 +64,5 @@ description: "绘制 Notion/文档风格的彩色分区架构图（SVG）：低�
 - [ ] 虚线仅用于配置注入/可缩减；①②③ 全实线
 - [ ] 连线检查：无"横线与箭头重叠"；箭头前直线段 ≥12px；落线对准目标框中轴；多线不共用起点段
 - [ ] 标号（①②③）与连线一一对应；分隔线位置正确
+- [ ] 图例块存在，且图例项与本图使用的符号一一对应（见 `references/legends.md`）
 - [ ] 已转 PNG 并 Read 核对；Markdown 引用路径正确
