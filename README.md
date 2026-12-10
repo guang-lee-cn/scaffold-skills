@@ -36,7 +36,7 @@ scaffold-skills/
 │   ├── policies/                   # 门禁口径 / 泄漏归属 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律
 │   ├── quality/                    # run_gate.sh.tpl 门禁采集 + gates.conf.example + aggregate_quality.py 趋势分析 + commit-lint.sh / commit-lint.conf.example / commit-evals/
 │   ├── sop/collaboration-flow.md       # 执行形态 + 两层门禁 + 缺陷/偏离 + 项目结束复审
-│   ├── templates/                  # 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / QA 报告 / Dev 交接 / 复盘
+│   ├── templates/                  # 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 设计提案 / QA 报告 / Dev 交接 / 复盘
 │   └── skills/                     # skill 写作原则（供项目侧 skills/ 引用）
 └── skills/                         # 技能库（唯一源；清单与计数以 `skills/router/catalog.json` 为准，项目按 `skills.conf` 选择性装载）
     ├── router/                     # 派发调度：阶段→技能、派发包五样、角色→必备技能

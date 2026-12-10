@@ -22,6 +22,7 @@ glossary.md.tpl|docs/开发交付/术语表.md|put
 role-dev.tpl|docs/开发交付/角色规范/Dev.md|put
 role-qa.tpl|docs/开发交付/角色规范/QA.md|put
 task-card.tpl|docs/开发交付/模板/任务卡.md|put
+design-proposal.tpl|docs/开发交付/模板/设计提案.md|put
 thread.md.tpl|docs/开发交付/模板/卡线程.md|put
 qa-review-report.tpl|docs/开发交付/模板/QA评审报告.md|put
 dev-handoff.tpl|docs/开发交付/模板/Dev交接.md|put

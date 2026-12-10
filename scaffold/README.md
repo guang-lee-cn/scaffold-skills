@@ -11,7 +11,7 @@
 | quality/ | run_gate.sh.tpl（采集环，落 git.dirty 判定证据级）+ gates.conf（门禁命令）+ deps.conf（工具依赖清单，可选）+ aggregate_quality.py（分析环 → trend.md）+ commit-lint.sh / commit-lint.conf.example（提交信息检查） |
 | quality/commit-evals/ | 提交信息行为回归：10 个场景 × 任意模型；lint + 机械 rubric；候选由模型生成，不绑定模型 |
 | sop/ | 协作流程通用版（执行形态 + 两层门禁 + push 前置条件 + 缺陷/偏离 + 项目结束复审） |
-| templates/ | CLAUDE.md（AI 入口）/ 回流候选 / 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 周总结 / QA报告 / Dev交接 / 复盘 / 任务卡 / 方案评审 / 性能测量 / 角色规范；`templates.manifest` 是部署清单唯一权威 |
+| templates/ | CLAUDE.md（AI 入口）/ 回流候选 / 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 周总结 / QA报告 / Dev交接 / 复盘 / 任务卡 / 设计提案 / 方案评审 / 性能测量 / 角色规范；`templates.manifest` 是部署清单唯一权威 |
 | policies/ | 门禁口径唯一（防假绿）/ 泄漏归属判定 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律 / 约束与判据 |
 | review/ | **回流入口**：每个项目结束时一份 `<日期>-<项目>-<主题>.md`，是 scaffold 增删的唯一依据 |
 | skills/ | 技能写作原则；安装由 `install-skills.sh` 统一执行 |

@@ -64,6 +64,8 @@ description: 项目从想法走到交付的分层工作流（Insight → Strateg
 
 本技能**不规定固定路径**。项目在 `pj-config.md` 的「产物落点」里声明一次，本技能只引用声明的名字。
 
+内容结构需要固定时，用 [design-proposal.tpl](../../scaffold/templates/design-proposal.tpl)（部署到 `docs/开发交付/模板/设计提案.md`）；它只规定章节与必答问题，不规定设计手段；正式路径仍由项目的「产物落点」声明。
+
 未声明 = 没产出。声明了但空着 = 断链，下一阶段不许开工。
 
 ## 四条硬约束（任何阶段、任何轨道）
@@ -77,6 +79,7 @@ description: 项目从想法走到交付的分层工作流（Insight → Strateg
 
 | 需要 | 读 |
 |---|---|
+| 方案文档的固定结构（章节 + 必答问题） | [design-proposal.tpl](../../scaffold/templates/design-proposal.tpl) |
 | 子系统实现纪律（契约优先 / 上下文隔离 / 注释 / 触发器） | `operations/cpp.md` |
 | 集成与验收（只测契约 / 失败分类 / 回归证据） | `operations/integration.md` |
 | 门禁能力与四态判定 | `references/quality-gates.md` |
