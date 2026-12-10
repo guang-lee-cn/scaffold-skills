@@ -10,3 +10,6 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# Local article cache (docs/ai-engineering/fetch.sh)
+docs/ai-engineering/_cache/

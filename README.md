@@ -91,6 +91,10 @@ python3 scaffold/skill-lint.py --write                       # 重新生成 rout
 - 换一个项目还能用的 → 回流本仓库；只有本项目用的 → 留在项目内
 - 与规范不一致但决定照做的 → 记进项目的偏离记录，项目结束复审时逐条裁决
 
+## 延伸阅读
+
+- [AI 工程方法论文档索引](docs/ai-engineering/README.md)：Claude / OpenAI 公开原文与访谈；全文只进本地缓存，不入库。
+
 ## 许可
 
 自有内容采用 MIT 协议，见 [LICENSE](LICENSE)。
