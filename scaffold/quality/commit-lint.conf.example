@@ -1,0 +1,17 @@
+# commit-lint.conf —— 可选覆盖项；复制为 quality/commit-lint.conf 后生效。
+# 不复制 = 全部用 commit-lint.sh 内置默认值。
+#
+# 正文分条默认上限；5–6 条需 Split:/Why-many:
+# MAX_BULLETS=4
+# 正文分条硬上限；超过直接判红
+# MAX_BULLETS_HARD=6
+# 正文（不含 trailer）总行数上限
+# MAX_BODY_LINES=10
+# 合法 type 列表
+# TYPES='feat fix refactor test style chore docs merge'
+# 允许的 trailer key（中英文冒号均可）
+# TRAILERS='验证 Verify Fault Run Commit Result Scope Split Why-many Refs Signed-off-by'
+# 允许的 scope 列表；留空 = 不校验 scope
+# SCOPES='core storage export'
+# 是否禁内部编号（I-xx / DV-xx / Q14 / C3）
+# CHECK_IDS=1

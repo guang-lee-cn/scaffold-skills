@@ -38,7 +38,7 @@ Split: <为什么不能拆>        # 仅当正文 5–6 条；与 Why-many 二�
 - `merge` 是合并提交专用。合并提交的标题长度上限同样是 72，不豁免
 - 自造 type 需要改本文件并说明理由，不许在提交里悄悄出现
 
-**scope** 由项目声明（`pj-config.md` 的 scope 表），此处不预设。scope 用短名，不接受全路径。
+**scope** 由项目声明。机械清单在 `quality/commit-lint.conf` 的 `SCOPES`（留空 = 不校验），scope 用短名，不接受全路径；`pj-config.md` 只引用，不另写一份列表。
 
 ## 3. 编号、代号与署名
 

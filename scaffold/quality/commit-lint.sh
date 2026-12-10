@@ -10,6 +10,7 @@
 #   MAX_BODY_LINES=10    正文（不含 trailer）总行数上限
 #   TYPES='feat fix ...' 合法 type 列表
 #   TRAILERS='验证 Verify ...' 允许的 trailer key（中英文冒号均可）
+#   SCOPES='core storage' 允许的 scope 列表；留空 = 不校验 scope
 #   CHECK_IDS=1          是否禁内部编号（I-xx / DV-xx / Q14 / C3）；chore(quality) 归档自动豁免
 set -uo pipefail
 SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
@@ -21,6 +22,7 @@ MAX_BULLETS_HARD=6
 MAX_BODY_LINES=10
 TYPES='feat fix refactor test style chore docs merge'
 TRAILERS='验证 Verify Fault Run Commit Result Scope Split Why-many Refs Signed-off-by'
+SCOPES="${SCOPES:-}"
 CHECK_IDS=1
 
 selftest() {
@@ -28,6 +30,7 @@ selftest() {
   trap 'rm -rf "${SELFTEST_TMP:-}"' EXIT
   local tmp="$SELFTEST_TMP"
   export COMMIT_LINT_NO_CONF=1
+  export SCOPES='core readme'
   local selftest_fail=0
   expect() {
     local want="$1" file="$2" name="$3" got
@@ -113,16 +116,28 @@ feat(core): add a check
 
 Scope: 不做 z
 EOF
+  cat > "$tmp/good-s3.txt" <<'EOF'
+feat(core): support S3 backend
+
+1. 增加 S3 兼容路径
+EOF
+  cat > "$tmp/bad-scope.txt" <<'EOF'
+feat(other): add a check
+
+1. 改一处行为
+EOF
 
   expect 0 "$tmp/good-basic.txt" "好消息"
   expect 0 "$tmp/good-cn-trailer.txt" "中文验证 trailer"
   expect 0 "$tmp/good-anthropic.txt" "正文提及 Anthropic / Claude Code"
   expect 0 "$tmp/good-five-with-why.txt" "5 条 + Why-many"
   expect 0 "$tmp/good-scope.txt" "Scope trailer"
+  expect 0 "$tmp/good-s3.txt" "S3 产品名"
   expect 1 "$tmp/bad-five-no-why.txt" "5 条无说明"
   expect 1 "$tmp/bad-seven.txt" "7 条超硬上限"
   expect 1 "$tmp/bad-ai-signature.txt" "AI 署名"
   expect 1 "$tmp/bad-internal-id.txt" "标题内部编号"
+  expect 1 "$tmp/bad-scope.txt" "scope 不在允许列表"
 
   if [ "$selftest_fail" -ne 0 ]; then return 1; fi
   echo "[selftest] 全部通过"
@@ -164,6 +179,17 @@ case "$SUBJECT" in
     type_re="^($(printf '%s' "$TYPES" | tr ' ' '|'))(\([^)]+\))?: [^[:space:]].*"
     printf '%s' "$SUBJECT" | grep -Eq "$type_re" \
       || err "标题不是 <type>(<scope>): <做了什么>；合法 type：$TYPES"
+    if [ -n "$SCOPES" ]; then
+      scope="$(printf '%s' "$SUBJECT" | sed -n 's/^[A-Za-z]*(\([^)]*\)):.*/\1/p')"
+      if [ -z "$scope" ]; then
+        err "缺少 scope：标题写成 <type>(<scope>): <做了什么>"
+      else
+        case " $SCOPES " in
+          *" $scope "*) : ;;
+          *) err "scope「$scope」不在允许列表：$SCOPES" ;;
+        esac
+      fi
+    fi
     case "$SUBJECT" in
       *.|*。) err "标题句末不加句号：$SUBJECT" ;;
     esac
@@ -205,8 +231,12 @@ if printf '%s\n' "$MSG" | grep -Eqi '^[[:space:]]*co-authored-by:|^[[:space:]]*g
   err "提交信息里出现 AI 署名或生成器标记（本仓禁止）"
 fi
 # 标题里一律不出现内部代号：标题是给「没有解码表的人」看的第一行。
-if printf '%s\n' "$SUBJECT" | grep -Eq '(^|[^A-Za-z0-9])(EP|S[0-9]*[0-9]|I|DV|Q|C)-?[0-9]+([^A-Za-z0-9]|$)'; then
+if printf '%s\n' "$SUBJECT" | grep -Eq '(^|[^A-Za-z0-9])(EP|I|DV|Q|C)-?[0-9]+([^A-Za-z0-9]|$)'; then
   err "标题出现内部编号 / 阶段代号：写成这次改动做了什么，代号留给正文 trailer 或台账"
+fi
+# S<n> 既可能是阶段代号，也可能是 S3 这类产品名；只警告，不硬拦。
+if printf '%s\n' "$SUBJECT" | grep -Eq '(^|[^A-Za-z0-9])S[0-9]+([^A-Za-z0-9]|$)'; then
+  warn "标题含 S<n>：若指阶段代号请改写；若指 S3 等产品名可忽略"
 fi
 if [ "$CHECK_IDS" -eq 1 ]; then
   case "$SUBJECT" in

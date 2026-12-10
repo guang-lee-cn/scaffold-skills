@@ -90,6 +90,7 @@ put "$SCAFFOLD/quality/gates.conf.example"  "$DEST/quality/gates.conf"
 # 飞轮闸门跟门禁一起落在项目里：run_gate 开跑前要它判批次表，它自己也得能被关批时直接调
 put "$SCAFFOLD/check-flywheel.sh"           "$DEST/quality/check-flywheel.sh" x
 put "$SCAFFOLD/quality/commit-lint.sh"      "$DEST/quality/commit-lint.sh" x
+put "$SCAFFOLD/quality/commit-lint.conf.example" "$DEST/quality/commit-lint.conf.example"
 
 # ── 项目参数唯一落点
 gen "$DEST/pj-config.md" <<EOF
@@ -203,7 +204,7 @@ gen "$DEST/docs/开发交付/工程流程.md" <<EOF
 - 批末飞轮自检：\`bash quality/check-flywheel.sh --project .\`（复盘 + 规则命中表 + 批次指标 + 回流裁决，非 0 不得关批）
 - 批次门禁：\`quality/run_gate.sh\` 开跑前查 \`进度.md\` 的批次表，上一批没关闭就拒绝（exit 3）——飞轮靠这条强制转
 - QA 独立验证：独立 worktree + 独立 \`BUILD_DIR\`，不写被测树、不替代批次门禁；参数见 \`pj-config.md\`
-- 提交信息检查：\`.git/hooks/commit-msg\` → \`quality/commit-lint.sh\`（格式 / 分条上限 / 禁代号与署名）
+- 提交信息检查：commit-msg 钩子（按 \`core.hooksPath\` 落位）→ \`quality/commit-lint.sh\`（格式 / 分条上限 / 禁代号与署名）
 EOF
 
 # ── 不入库的三类：装载产物（软链含绝对路径）+ 门禁 run 目录（本地证据，不是源码）
