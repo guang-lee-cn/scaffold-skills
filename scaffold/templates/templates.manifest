@@ -18,6 +18,7 @@ deviation-log.md.tpl|docs/开发交付/偏离记录.md|put
 dev-status.md.tpl|docs/开发交付/开发状态.md|put
 feedback-candidates.md.tpl|docs/开发交付/回流候选.md|gen:project
 external-case-library.md.tpl|docs/开发交付/外部案例库.md|put
+glossary.md.tpl|docs/开发交付/术语表.md|put
 role-dev.tpl|docs/开发交付/角色规范/Dev.md|put
 role-qa.tpl|docs/开发交付/角色规范/QA.md|put
 task-card.tpl|docs/开发交付/模板/任务卡.md|put

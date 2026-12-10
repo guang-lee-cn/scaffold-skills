@@ -52,5 +52,6 @@ bash __SCAFFOLD_ROOT__/scaffold/install-skills.sh --project . --check   # 技能
 ## 六、本项目补充
 
 - 架构文档：<路径>
+- 术语表：`docs/开发交付/术语表.md`
 - 门禁门数与时序：<如 12 门 / S0..S5 分阶段>
 - 其他：<无>

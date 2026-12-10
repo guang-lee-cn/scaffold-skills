@@ -147,6 +147,7 @@
 
 Dev 特有：
 
+- 提交前先填任务卡的「提交意图」；commit message 从五字段渲染，不写类名/函数名/裸指标（`policies/commit-messages.md`）。
 - 已进入评审的 commit 不改写；修复用新 commit。
 - 不混装格式化、重构、功能、测试。
 - 不 push、不 force push、不删他人分支。

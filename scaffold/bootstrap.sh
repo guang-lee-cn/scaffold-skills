@@ -109,6 +109,7 @@ SCAFFOLD_ROOT: $REPO
 门禁: 见 quality/gates.conf
 文档: docs/开发交付/（开发状态.md 唯一接口，架构师唯一写者）
 项目特有 skills: 项目根 skills/（本项目独有；公共可复用的走 回流候选.md）
+术语表: docs/开发交付/术语表.md
 执行形态: <单检出 | git worktree 并行（需 install-skills.sh --worktrees）>
 QA 独立验证: <独立 worktree | 仅独立 BUILD_DIR | 不支持>（不填按不支持）
 QA 构建树: <worktree 根 / BUILD_DIR；仓库外或 .gitignore>
@@ -196,6 +197,7 @@ gen "$DEST/docs/开发交付/工程流程.md" <<EOF
 - 门禁命令：\`quality/gates.conf\`
 - 里程碑与仓库：\`pj-config.md\`
 - 项目自有技能：\`skills/skills.conf\` 的 \`[project]\` 段
+- 术语表：\`docs/开发交付/术语表.md\`（commit / 评审 / 文档共用；术语唯一落点）
 - 回流候选：\`回流候选.md\`（项目 → 脚手架的唯一入口）
 - 进度：\`进度.md\`（卡片状态唯一落点；发卡加行、关卡拉证据）
 - 批末飞轮自检：\`bash quality/check-flywheel.sh --project .\`（复盘 + 规则命中表 + 批次指标 + 回流裁决，非 0 不得关批）
@@ -270,6 +272,7 @@ bash "$SCAFFOLD/check-deploy.sh" --project "$DEST" || true
 
 echo "下一步:"
 echo "  1) 填 pj-config.md 的 <占位>"
+echo "     术语表按需填：docs/开发交付/术语表.md（commit / 评审的白话解释落点）"
 echo "  2) 填 quality/gates.conf（换成本项目真实命令；示例是 C++ 口径）"
 echo "     可选：填 quality/deps.conf（门禁工具清单，check-deploy --deps 提前报缺失）"
 if [ "$WITH_GIT" -eq 1 ]; then

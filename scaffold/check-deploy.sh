@@ -400,6 +400,12 @@ if [ -f "$MANIFEST" ]; then
   [ "$n_tpl" -gt 0 ] || bad "模板清单为空：$MANIFEST"
 fi
 
+# 8b. 术语表：存在但仍是模板占位，commit 的「白话解释」就没有落点
+GLOSSARY="$PROJECT/docs/开发交付/术语表.md"
+if [ -f "$GLOSSARY" ] && grep -q '<术语>' "$GLOSSARY"; then
+  todo "术语表还有占位没填：docs/开发交付/术语表.md（commit/评审的术语解释落点）"
+fi
+
 # 9. 证据链前置：没有仓库 / 没有 commit，run_gate 的 commit 永远为空，一条证据也攒不下
 if ! git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
   warn "不是 git 仓库：门禁 run 拿不到 commit，只能当调试记录（git init -b main 后做首次提交）"

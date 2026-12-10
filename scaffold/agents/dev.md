@@ -25,7 +25,8 @@ tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch
 
 ## 提交与交接
 
-- 提交信息格式以 `scaffold/policies/commit-messages.md` 为唯一权威；标题 ≤72 字符，正文编号分条 ≤4 条，不写内部缺陷编号，不加 AI 署名。
+- 提交前先填任务卡的「提交意图」；commit message 从五字段渲染，不写类名/函数名/裸指标。
+- 提交信息格式以 `scaffold/policies/commit-messages.md` 为唯一权威；标题 ≤72 字符，正文默认 ≤4 条（5–6 条需 `Split:`/`Why-many:`），不写内部编号，不加 AI 署名。
 - 一个逻辑变更一个提交，每个提交单独可构建；不许把用例和它的修复推到不同提交。
 - 交接写：改了什么、判据怎么满足的、红绿证据在哪、留下什么没做、下一步建议。不复述卡面。
 
