@@ -239,7 +239,10 @@ is_selected() {
 }
 
 # 末行无换行也要跑（read 在 EOF 处返回非零但变量已填）：否则最后一门禁静默消失
-while IFS='|' read -r name cmd re stage profile || [ -n "$name" ]; do
+# 第 5 列 profile 按列位读入但暂不动作：gates.conf 把它写成「专用构建注入」，
+# 实现尚未落地，故用 _ 前缀表明「解析但不用」（与下方校验环 _p_profile 同约定），
+# 否则 shellcheck SC2034 会让 shell 门恒红。
+while IFS='|' read -r name cmd re stage _profile || [ -n "$name" ]; do
   # 行级归一：CRLF 的 \r、列两侧空白（按表格式对齐写的配置不该误红）
   name="$(trim "${name%$'\r'}")"
   cmd="$(trim "${cmd%$'\r'}")"
