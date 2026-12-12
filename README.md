@@ -54,6 +54,7 @@ scaffold-skills/
 │   ├── notion-diagram/             # 文档风格架构图（SVG）
 │   └── essential-tool-install/     # 关键工具缺失即上报，不降级
 ├── evals/commit/                   # 仓库内回归（不部署）：提交信息行为回归
+├── 3rd/                            # 第三方技能库监控与引用（不部署）
 └── review/                         # 仓库内回流审计（append-only，不部署）
 ```
 
@@ -97,6 +98,8 @@ python3 scaffold/skill-lint.py --write                       # 重新生成 rout
 ## 延伸阅读
 
 - [AI 工程方法论文档索引](docs/ai-engineering/README.md)：Claude / OpenAI 公开原文与访谈；全文只进本地缓存，不入库。
+- [硬化路线图](docs/roadmap.md)：pre-1.0 的待办与优先级。
+- [第三方技能库](3rd/README.md)：superpowers / pstack 等外部技能的监控、pin 与选摘边界。
 
 ## 许可
 

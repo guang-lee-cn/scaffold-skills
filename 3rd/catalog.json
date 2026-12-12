@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "checked": "2026-12-12",
+  "policy": "只监控与按需引用；不整包复制第三方技能正文。采用前看许可证、维护活跃、验证密度，并记录借用范围。",
+  "entries": [
+    {
+      "name": "superpowers",
+      "repo": "obra/superpowers",
+      "kind": "claude-plugin",
+      "license": "MIT",
+      "pinned": "v7.1.0",
+      "latest_seen": "v7.1.0",
+      "last_checked": "2026-12-12",
+      "status": "track",
+      "use": "借鉴：小修快路径、worktree 未提交文件清理前询问、执行计划不在 main 上擅自提交",
+      "notes": "官方 marketplace 插件；15 个组合技能；v7.1.0 于 2026-12-12 发布"
+    },
+    {
+      "name": "pstack-upstream",
+      "repo": "cursor/plugins",
+      "path": "harness/pstack/claude-code",
+      "kind": "claude-plugin",
+      "license": "MIT",
+      "pinned": "0.15.51",
+      "latest_seen": "0.15.51",
+      "last_checked": "2026-12-12",
+      "status": "selective",
+      "use": "选摘：poteto-mode 的 playbook 选择、interrogate/arena 对抗审查、prove-it-works 证据纪律",
+      "notes": "60 技能 / 23 playbook / 23 principle；Cursor-first；不整包并入"
+    },
+    {
+      "name": "pstack-shiwenbin",
+      "repo": "shiwenbin1617/pstack",
+      "kind": "claude-code-port",
+      "license": "MIT",
+      "pinned": "0.15.36",
+      "latest_seen": "0.15.36",
+      "last_checked": "2026-12-12",
+      "status": "stale",
+      "use": "不直接用；需要时先对照上游 0.15.51 更新",
+      "notes": "中文 / Claude Code 端口；最后同步 2026-11-12"
+    },
+    {
+      "name": "pstack-anhermon",
+      "repo": "anhermon/pstack-claude",
+      "kind": "claude-code-port",
+      "license": "MIT",
+      "pinned": "0.15.10",
+      "latest_seen": "0.15.10",
+      "last_checked": "2026-12-12",
+      "status": "stale",
+      "use": "不直接用；基于上游 0.15.10（2026-10-04）",
+      "notes": "Claude Code 端口；最后提交 2026-11-24"
+    },
+    {
+      "name": "agent-skills",
+      "repo": "addyosmani/agent-skills",
+      "kind": "skill-library",
+      "license": "MIT",
+      "pinned": "removed",
+      "latest_seen": "",
+      "last_checked": "2026-10-26",
+      "status": "reference-only",
+      "use": "只作历史参考；按生命周期给实现步骤，与本仓“技能只写流程与验收面”相斥",
+      "notes": "曾以 ad- 前缀镜像，2026-10-26 移除"
+    }
+  ]
+}

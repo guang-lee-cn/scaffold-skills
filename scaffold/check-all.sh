@@ -43,6 +43,7 @@ run "check-assets --selftest" bash "$SCAFFOLD/check-assets.sh" --selftest
 run "commit-lint --selftest" bash "$SCAFFOLD/quality/commit-lint.sh" --selftest
 run "check-flywheel --selftest" bash "$SCAFFOLD/check-flywheel.sh" --selftest
 run "commit-evals --selftest" bash "$REPO/evals/commit/run.sh" --selftest
+run "third-party catalog" python3 "$REPO/3rd/check-updates.py" --offline
 
 echo "== shell syntax"
 shells=(
@@ -71,6 +72,7 @@ python_files=(
   "$SCAFFOLD/skill-lint.py"
   "$SCAFFOLD/quality/aggregate_quality.py"
   "$REPO/evals/commit/score.py"
+  "$REPO/3rd/check-updates.py"
 )
 for f in "${python_files[@]}"; do
   if python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' "$f"; then
