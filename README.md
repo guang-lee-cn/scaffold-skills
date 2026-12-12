@@ -101,6 +101,7 @@ python3 scaffold/skill-lint.py --write                       # 重新生成 rout
 ## 延伸阅读
 
 - [AI 工程方法论文档索引](docs/ai-engineering/README.md)：Claude / OpenAI 公开原文与访谈；全文只进本地缓存，不入库。
+- [外部评审（2026-12-12）](docs/2026-12-12-external-review.md)：只读取证与分级缺陷，含与 2026-10-31 评审的对照。
 - [硬化路线图](docs/roadmap.md)：pre-1.0 的待办与优先级。
 - [第三方技能库](3rd/README.md)：superpowers / pstack 等外部技能的监控、pin 与选摘边界。
 
