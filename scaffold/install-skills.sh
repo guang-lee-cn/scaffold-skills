@@ -4,11 +4,13 @@
 #   bash install-skills.sh --project <项目根> [--user] [--worktrees] [--check] [--dry-run] [--list] [--prune] [--force]
 # 清单：<项目根>/skills/skills.conf（格式见 templates/skills.conf.tpl）
 #       [agents] 分组不属于本脚本，由 install-agents.sh 装载，这里跳过且不计入声明数
-# 源库：$SKILLS_ROOT，默认 ~/code/scaffold-skills/skills
+# 源库：$SKILLS_ROOT，默认 <本脚本所在仓库>/skills
 # 退出码：0 全部就绪；1 参数/清单错误；2 有缺失或冲突（--check 同）
 set -uo pipefail
 
-SKILLS_ROOT="${SKILLS_ROOT:-$HOME/code/scaffold-skills/skills}"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$DIR/.." && pwd)"
+SKILLS_ROOT="${SKILLS_ROOT:-$REPO/skills}"
 PROJECT=""
 LEVEL="project"
 FORCE=0
