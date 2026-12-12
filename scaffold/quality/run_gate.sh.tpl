@@ -80,7 +80,7 @@ while IFS='|' read -r _p_name _p_cmd _p_re _p_stage _p_profile; do
     || { echo "FAIL: gate '$_p_name' has invalid stage '$_p_stage' in $CFG" >&2; exit 1; }
 done < "$CFG"
 
-# 位置参数串位守卫：门禁名写进批次/检查点位时会被静静吃掉——这一 run 照常 PASS，
+# 位置参数串位守卫：门禁名写进批次/检查点位时会被静默当作位置参数消费——这一 run 照常 PASS，
 # 只是少跑了一门，退出码仍是 0。批次名或检查点名与 gates.conf 里的门禁同名 => FAIL。
 gate_named() {
   awk -F'|' -v want="$1" '
@@ -298,7 +298,7 @@ while IFS='|' read -r name cmd re stage profile || [ -n "$name" ]; do
     continue
   fi
 
-  # </dev/null：不回传循环的 fd 0（配置文件），否则读 stdin 的门禁会吃掉后续配置行
+  # </dev/null：不回传循环的 fd 0（配置文件），否则读 stdin 的门禁会读走后续配置行
   start_ms="$(now_ms)"
   eval "$cmd" </dev/null >"$gdir/stdout.log" 2>"$gdir/stderr.log"; rc=$?
   end_ms="$(now_ms)"

@@ -17,8 +17,8 @@ cmake -B build-tsan -G Ninja ... -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-
 setarch x86_64 -R <test-bin>   # WSL2 必需：TSan unexpected memory mapping 规避（per-command——不改系统）
 ```
 
-## 已知坑（环境类——E 台账）
-| 坑 | 表现 | 处理 |
+## 已知环境问题（E 台账）
+| 问题 | 表现 | 处理 |
 |---|---|---|
 | TSan WSL2 映射失败 | FATAL: unexpected memory mapping | setarch -R（per-command）|
 | TSan 全量构建失败 | blackbox 测试发现阶段失败 | 部分构建（只编译审查目标——lib + 测试子集）|

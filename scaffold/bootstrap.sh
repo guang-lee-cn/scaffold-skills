@@ -66,7 +66,7 @@ put() {  # put <源文件> <目标> [x]
   echo "[写入] ${dst#"$DEST"/}"; written=$((written+1))
 }
 
-gen() {  # gen <目标>  —— 内容从 stdin 读；存在即保留（先吃掉 stdin）
+gen() {  # gen <目标>  —— 内容从 stdin 读；存在即保留（先读完并丢弃 stdin）
   local dst="$1"
   if [ -e "$dst" ]; then
     if [ "$FORCE" -eq 0 ]; then

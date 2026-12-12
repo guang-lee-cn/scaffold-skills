@@ -1,6 +1,6 @@
 ---
 name: incident-review
-description: 事故复盘与响应纪律（三源融合：Google SRE《Anatomy of an Incident》× 陈中《复盘》× 邱昭良《复盘+》）。适用于：生产事故/故障复盘、postmortem、断连/崩溃/OOM 类问题的事后总结、同一故障重复发生、排查走了弯路（误诊）后的检讨、经验教训沉淀为工具与 SOP。触发词："复盘一下"、"写 postmortem"、"总结一下这次故障"、"为什么同一个问题又出现了"。
+description: 事故复盘与响应纪律（三源融合：Google SRE《Anatomy of an Incident》× 陈中《复盘》× 邱昭良《复盘+》）。适用于：生产事故/故障复盘、postmortem、断连/崩溃/OOM 类问题的事后总结、同一故障重复发生、排查走了弯路（误诊）后的检讨、经验教训写入工具与 SOP。触发词："复盘一下"、"写 postmortem"、"总结一下这次故障"、"为什么同一个问题又出现了"。
 ---
 
 # 事故复盘纪律（incident-review）

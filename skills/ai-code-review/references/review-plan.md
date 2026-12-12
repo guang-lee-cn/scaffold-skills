@@ -19,7 +19,7 @@
 ## 4. 工具基线
 - 静态：cppcheck（--version + 完整命令 + suppress 清单——原始输出归档）
 - 动态：ASan（-fsanitize=address -fno-omit-frame-pointer）/ TSan（-fsanitize=thread；WSL 需 setarch -R）
-- 命令基线存 command-baseline（防环境坑重复踩）
+- 命令基线存 command-baseline（防环境问题重复出现）
 
 ## 5. 出口准则
 - P0/P1 清零（或 P0 待实证记录 + 架构师裁决，理由写进评审文件）＋ CI 绿
