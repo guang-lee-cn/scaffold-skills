@@ -54,26 +54,9 @@ scaffold-skills/
 bash scaffold/bootstrap.sh <项目名> [--lang cpp|rust|python]  # 骨架 + 装技能 + 装提交钩子 + 自检
 ```
 
-首次布设四步（顺序别换）：
+首次布设：填 `pj-config.md`、`workflow/quality/gates.conf` 与 `docs/quality-gates.md`，再跑 `bash quality/run_gate.sh <批次名> --stage S0`。四步细节、预期现象与成功判据见 [scaffold/README.md](scaffold/README.md)。
 
-1. 填 `pj-config.md` 的占位（仓库 / 账号 / 里程碑 / 落点）；
-2. 填 `workflow/quality/gates.conf`——**示例是 C++ 口径的占位**，直接跑会 5 红 2 跳过，这是"提醒你换命令"，不是脚手架坏了；
-3. 首次提交：`git commit -m 'chore(scaffold): 初始化项目骨架' -m '1. …'`——提交信息**必须带分条正文**，装的 `commit-msg` 钩子会拦没有正文的；
-4. 试跑首轮门禁：`bash quality/run_gate.sh <批次名> --stage S0`（示例配置含 S1+ 门，不给阶段会被拒）。
-
-**布设成功的三条判据**：`check-deploy.sh` 报「错误 0」；`pj-config.md`、`workflow/quality/gates.conf` 与 `docs/quality-gates.md` 没有未填占位；至少一个 run 的 `summary.json` 是 PASS 且 `git.dirty == 0`。完整步骤见 [scaffold/README.md](scaffold/README.md)。
-
-**技能库**：标准 skill 目录 `<组>/<skill-name>/SKILL.md`。装载走清单，不手工 symlink：
-
-```bash
-bash scaffold/install-skills.sh --project <项目根>            # 按 <项目根>/skills/skills.conf 装载
-bash scaffold/install-skills.sh --project <项目根> --check    # 校验（清单 vs 实际链接）
-bash scaffold/check-all.sh                                   # 仓库级自检（CI 同口径）
-python3 scaffold/skill-lint.py                               # 技能库自检（frontmatter / catalog / 断链 / 重复 / router 默认清单）
-python3 scaffold/skill-lint.py --write                       # 重新生成 router/catalog.json
-```
-
-技能清单、入口路由与自检见 [skills/README.md](skills/README.md)。
+**技能库**：标准 skill 目录 `<组>/<skill-name>/SKILL.md`；装载走清单，不手工 symlink。装载、校验与仓库自检命令见 [scaffold/README.md](scaffold/README.md)，清单与路由见 [skills/README.md](skills/README.md)。
 
 ## 演进原则
 
@@ -86,7 +69,7 @@ python3 scaffold/skill-lint.py --write                       # 重新生成 rout
 ## 延伸阅读
 
 - [AI 工程方法论文档索引](docs/ai-engineering/README.md)：Claude / OpenAI 公开原文与访谈；全文只进本地缓存，不入库。
-- [外部评审（2026-12-12）](docs/2026-12-12-external-review.md)：只读取证与分级缺陷，含与 2026-10-31 评审的对照。
+- [外部评审（2026-12-12）](review/2026-12-12-scaffold-skills-external-review.md)：只读取证与分级缺陷，含与 2026-10-31 评审的对照。
 - [硬化路线图](docs/roadmap.md)：pre-1.0 的待办与优先级。
 - [第三方技能库](3rd/README.md)：superpowers / pstack 等外部技能的监控、pin 与选摘边界。
 

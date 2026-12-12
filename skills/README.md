@@ -31,6 +31,8 @@
 
 路由数据源：[router/catalog.json](router/catalog.json)，由 `python3 scaffold/skill-lint.py --write` 从各 `SKILL.md` 的 frontmatter 生成，**不要手改**。
 
+> 技能组 `review/` 是技能目录（如 `review/incident-review`）；仓库根 `review/` 是回流审计，两者不同层。
+
 ## 接入（清单是唯一权威）
 
 1. 编辑 `<项目>/skills/skills.conf`，在 `[common]` 登记技能名，`[project]` 登记项目自有技能
