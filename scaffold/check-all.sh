@@ -42,21 +42,55 @@ check_platform_note() {
 }
 
 check_commit_type_enum() {
-  local md lint
+  local md lint conf skill scenario extra missing mismatch=0
   md="$(awk '/^## 2\. type 枚举/{found=1; next} found && NF {print; exit}' \
-    "$SCAFFOLD/policies/commit-messages.md" | grep -oE '`[^`]+`' | tr -d '`' | sort)"
+    "$SCAFFOLD/policies/commit-messages.md" | grep -oE '`[^`]+`' | tr -d '`' | sort -u)"
   lint="$(sed -n "s/^TYPES='\(.*\)'$/\1/p" "$SCAFFOLD/quality/commit-lint.sh" |
-    tr ' ' '\n' | sort)"
-  if [ -z "$md" ] || [ -z "$lint" ]; then
-    echo "[FAIL] 无法从 commit-messages.md 或 commit-lint.sh 提取 type 枚举"
+    tr ' ' '\n' | sed '/^$/d' | sort -u)"
+  conf="$(sed -n "s/^# TYPES='\(.*\)'$/\1/p" "$SCAFFOLD/quality/commit-lint.conf.example" |
+    tr ' ' '\n' | sed '/^$/d' | sort -u)"
+  skill="$(awk -F'|' '/^\| `/{print $2}' "$REPO/skills/commit-message/SKILL.md" |
+    grep -oE '`[^`]+`' | tr -d '`' | tr '/' '\n' | tr -d ' ' | sed '/^$/d' | sort -u)"
+  scenario="$(for f in "$REPO"/evals/commit/scenarios/*.md; do
+      [ -f "$f" ] || continue
+      awk -F': *' '/^type:/{print $2; exit}' "$f"
+    done | sed '/^$/d' | sort -u)"
+
+  if [ -z "$md" ] || [ -z "$lint" ] || [ -z "$conf" ] || [ -z "$skill" ] || [ -z "$scenario" ]; then
+    echo "[FAIL] 无法完整提取 type 枚举：规范 / lint / conf 示例 / 技能表 / 评测场景"
     return 1
   fi
   if [ "$md" != "$lint" ]; then
-    diff -u <(printf '%s\n' "$md") <(printf '%s\n' "$lint")
     echo "[FAIL] type 枚举分叉：commit-messages.md vs commit-lint.sh"
-    return 1
+    diff -u <(printf '%s\n' "$md") <(printf '%s\n' "$lint") || true
+    mismatch=1
   fi
-  return 0
+  if [ "$md" != "$conf" ]; then
+    echo "[FAIL] type 枚举分叉：commit-messages.md vs commit-lint.conf.example"
+    diff -u <(printf '%s\n' "$md") <(printf '%s\n' "$conf") || true
+    mismatch=1
+  fi
+
+  # 技能表是枚举的消费方，不是第四份枚举：不得教枚举外 type；
+  # 除 merge（合并提交不写正文骨架）外，也不得漏掉任何 type 的骨架。
+  extra="$(comm -23 <(printf '%s\n' "$skill") <(printf '%s\n' "$md"))"
+  if [ -n "$extra" ]; then
+    echo "[FAIL] skills/commit-message/SKILL.md 含枚举外 type：$(printf '%s' "$extra" | tr '\n' ' ')"
+    mismatch=1
+  fi
+  missing="$(comm -23 <(printf '%s\n' "$md" | grep -vx 'merge') <(printf '%s\n' "$skill"))"
+  if [ -n "$missing" ]; then
+    echo "[FAIL] skills/commit-message/SKILL.md 缺 type 骨架：$(printf '%s' "$missing" | tr '\n' ' ')"
+    mismatch=1
+  fi
+
+  # 评测场景声明也必须落在枚举内，否则该场景对任何候选都恒红。
+  extra="$(comm -23 <(printf '%s\n' "$scenario") <(printf '%s\n' "$md"))"
+  if [ -n "$extra" ]; then
+    echo "[FAIL] evals/commit/scenarios 含枚举外 type：$(printf '%s' "$extra" | tr '\n' ' ')"
+    mismatch=1
+  fi
+  return "$mismatch"
 }
 
 run "skill-lint" python3 "$SCAFFOLD/skill-lint.py"
@@ -67,7 +101,9 @@ run "check-assets --selftest" bash "$SCAFFOLD/check-assets.sh" --selftest
 run "commit-lint --selftest" bash "$SCAFFOLD/quality/commit-lint.sh" --selftest
 run "check-flywheel --selftest" bash "$SCAFFOLD/check-flywheel.sh" --selftest
 run "commit-evals --selftest" bash "$REPO/evals/commit/run.sh" --selftest
+run "commit-evals --check" bash "$REPO/evals/commit/run.sh" --check
 run "skill-evals --selftest" bash "$REPO/evals/skills/run.sh" --selftest
+run "skill-evals --check" bash "$REPO/evals/skills/run.sh" --check
 run "third-party catalog" python3 "$REPO/3rd/check-updates.py" --offline
 
 echo "== shell syntax"

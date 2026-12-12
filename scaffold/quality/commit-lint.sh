@@ -23,7 +23,7 @@ CONF="$ROOT/workflow/quality/commit-lint.conf"
 MAX_BULLETS=4
 MAX_BULLETS_HARD=6
 MAX_BODY_LINES=10
-TYPES='feat fix refactor test style chore docs merge'
+TYPES='feat fix refactor perf test style chore docs merge revert'
 TRAILERS='验证 Verify Fault Run Commit Result Scope Split Why-many Refs Signed-off-by'
 SCOPES="${SCOPES:-}"
 CHECK_IDS=1
@@ -124,6 +124,16 @@ feat(core): support S3 backend
 
 1. 增加 S3 兼容路径
 EOF
+  cat > "$tmp/good-perf.txt" <<'EOF'
+perf(core): 批量写入
+
+1. 导出改为按批写入
+EOF
+  cat > "$tmp/good-revert.txt" <<'EOF'
+revert(core): 回退批量写入
+
+1. 撤销上一提交的按批写入
+EOF
   cat > "$tmp/bad-scope.txt" <<'EOF'
 feat(other): add a check
 
@@ -136,6 +146,8 @@ EOF
   expect 0 "$tmp/good-five-with-why.txt" "5 条 + Why-many"
   expect 0 "$tmp/good-scope.txt" "Scope trailer"
   expect 0 "$tmp/good-s3.txt" "S3 产品名"
+  expect 0 "$tmp/good-perf.txt" "perf type"
+  expect 0 "$tmp/good-revert.txt" "revert type"
   expect 1 "$tmp/bad-five-no-why.txt" "5 条无说明"
   expect 1 "$tmp/bad-seven.txt" "7 条超硬上限"
   expect 1 "$tmp/bad-ai-signature.txt" "AI 署名"

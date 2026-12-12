@@ -35,9 +35,15 @@
 
 ## 遗留 issues（来自 `docs/issues.md`）
 
-> 不阻塞 rc.7；按价值排序。I-01 已完成，其余保留。
+> 不阻塞 rc.8；按价值排序。I-01 仍在 verifying，I-07/I-08 已闭合。
 
-- [ ] **I-01 P1**：harness 已建（3 技能 × 3 场景）；仍缺真实模型产出样本
+- [ ] **I-01 P1**：harness 已建（3 技能 × 3 场景）；commit 已有 doubao 10 场景真实样本，其余技能仍缺
+- [ ] **I-11 P1**：根 README 技能清单改为指针；待提交
+- [ ] **I-12 P1**：评测增加 `--check` 期望矩阵，退出码区分工具健康与候选结果；待提交
+- [ ] **I-13 P1**：`docs/` 死链已移除，断链检查扩到 docs 与根 README；待提交
+- [x] **I-07 P1**：枚举扫描面已扩到技能表、conf 示例与评测场景；`perf`/`revert` 入枚举
+- [x] **I-08 P1**：场景 04/09 的 type 已合法；`run.sh` 启动时校验全部场景
+- [ ] **I-10 P2**：项目 `commit-lint.conf` 仍可覆盖 `TYPES`；`check-deploy` 未校验
 - [ ] **I-03 P2**：非 tag HEAD 的版本警告改成可操作提示（用 tag worktree / 接受 dev 并记偏离），不是“零警告”
 - [ ] **I-05 P3**：`skills/review/` 与根 `review/` 的命名歧义，补说明或重命名
 - [ ] **I-06 P3**：根 README 与 `scaffold/README` 目录清单去重，只留一份权威

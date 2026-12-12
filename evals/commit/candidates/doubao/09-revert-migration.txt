@@ -1,0 +1,6 @@
+revert(storage): 回退删除旧列的迁移
+
+1. 旧列仍有读方，删除会导致查询失败，回退到保留列的版本
+2. 补一条读取旧列的回归用例
+
+验证：LegacyColumnStillReadable（回退则红）

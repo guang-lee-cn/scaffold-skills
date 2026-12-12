@@ -5,6 +5,7 @@
     python3 evals/skills/score.py --scenario scenarios/router-01.md --message candidates/model/router-01.md
 
 不调用模型；候选由人或模型生成。机械分只管覆盖与禁区，语义质量仍需独立复核。
+退出码：0 通过；1 不通过；2 用法错误；3 评分器内部错误。
 """
 from __future__ import annotations
 
@@ -85,4 +86,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except Exception as exc:  # 评分器崩溃必须是独立退出码，不能伪装成候选 FAIL
+        print(f"score.py 内部错误: {exc}", file=sys.stderr)
+        raise SystemExit(3)

@@ -11,7 +11,7 @@
        description 含步骤序列词（先…再… / 然后 / 第一步 / 接下来）→ 警告——疑似流程摘要，
        只写何时用（skill-writing-principles.md §3；裸 → 不告，iso 阶段命名链即误伤样本）
     2. catalog ↔ 目录一致：每个含 SKILL.md 的目录都在 catalog 里，反之亦然
-    3. 相对链接可解析（skills/ 与 scaffold/ 一起查）
+    3. 相对链接可解析（skills/、scaffold/、docs/ 与根 README 一起查）
     4. 内容完全相同的重复文件（警告）
     5. 零引用的 scaffold 资产：policies / templates / sop / agents / skills（警告——熵的度量，SOP §11.4 的删除候选）
     6. 触发词冲突（警告——两个技能抢同一个触发词，路由会靠猜）
@@ -33,8 +33,10 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS = os.path.join(REPO, "skills")
 SCAFFOLD = os.path.join(REPO, "scaffold")
+DOCS = os.path.join(REPO, "docs")
 CATALOG = os.path.join(SKILLS, "router", "catalog.json")
-SKIP_DIRS = {".git", "node_modules", "vendor"}
+# _cache 是 fetch.sh 下载的第三方全文，按设计不入库；它的相对链接不该影响仓库自检
+SKIP_DIRS = {".git", "node_modules", "vendor", "_cache"}
 
 # 步骤序列词：命中即疑似流程摘要（裸 → 不算——阶段命名链是合法用法）
 SEQ_RE = re.compile(r"先.{0,20}再|然后|第一步|接下来")
@@ -160,16 +162,24 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 
 
 def md_files(*roots):
-    """skills/ 与 scaffold/ 一起查：真正会长大的那部分是 scaffold/，不查就等于没闸。"""
+    """遍历给定根下的 Markdown；扫描范围由调用方决定。"""
     for root in roots:
         for path in walk(root):
             if path.endswith(".md"):
                 yield path
 
 
+def link_files():
+    """链接检查的范围：技能、脚手架、docs 与根 README。"""
+    yield from md_files(SKILLS, SCAFFOLD, DOCS)
+    root_readme = os.path.join(REPO, "README.md")
+    if os.path.isfile(root_readme):
+        yield root_readme
+
+
 def check_links():
     errs = []
-    for path in md_files(SKILLS, SCAFFOLD):
+    for path in link_files():
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         for target in LINK_RE.findall(text):

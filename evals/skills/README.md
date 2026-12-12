@@ -18,12 +18,18 @@ skills/
 ## 跑
 
 ```bash
-bash evals/skills/run.sh --selftest
+bash evals/skills/run.sh                         # 报告模式：打印矩阵，候选 FAIL 不影响退出码
+bash evals/skills/run.sh --check                 # 门禁模式：逐条比对 expected.txt，CI 用这个
+bash evals/skills/run.sh --selftest              # 评分器自检：example-good 全过、example-bad 全失败
 # 或指定候选目录
 bash evals/skills/run.sh /path/to/candidates
 ```
 
-`example-good` 应全过，`example-bad` 应全失败；这也是 `check-all` 的 CI 口径。
+`example-good` 应全过，`example-bad` 应全失败；这也是 `check-all` 的 CI 口径之一。
+
+`--check` 要求每个非 `example-*` 模型目录有一份 `expected.txt`（每行 `<场景id> PASS|FAIL`）。候选与期望不一致 → 退出 1；期望文件缺失、格式错误，或期望与候选对不上 → 退出 3；用法错误 → 退出 2。当前仓库还没有真实模型候选，`--check` 只跑内置样例；补 `candidates/<模型>/` 时要同时补期望文件。
+
+期望是基线，不是目标；结果变化先归因到候选、评分器或场景，再改 `expected.txt`。
 
 ## 场景规则
 

@@ -37,22 +37,7 @@ scaffold-skills/
 │   ├── quality/                    # run_gate.sh.tpl 门禁采集 + gates.conf.example + aggregate_quality.py 趋势分析 + commit-lint.sh / commit-lint.conf.example
 │   ├── sop/collaboration-flow.md       # 执行形态 + 两层门禁 + 缺陷/偏离 + 项目结束复审
 │   └── templates/                  # 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 设计提案 / QA 报告 / Dev 交接 / 复盘
-├── skills/                         # 技能库（唯一源；清单与计数以 `skills/router/catalog.json` 为准，项目按 `skills.conf` 选择性装载）
-│   ├── router/                     # 派发调度：阶段→技能、派发包五样、角色→必备技能
-│   ├── commit-message/             # 提交信息：场景骨架、好坏对照、四问自检
-│   ├── iso/                        # I/S/O 三阶段，重工程与轻原型两轨
-│   ├── ai-code-review/             # 多角色代码审查流水线
-│   ├── api-design-review/          # 接口/API 设计判定面
-│   ├── class-design-review/        # 类设计判定面
-│   ├── review/incident-review/     # 事故复盘纪律
-│   ├── architecture-support-brief/ # 评审答辩包
-│   ├── report/                     # 研究报告呈现层
-│   ├── test-naming-and-structure/  # 用例命名与结构
-│   ├── comment-policy/             # 注释四分类
-│   ├── error-code-classification/  # 错误码两面判定
-│   ├── cpp-exemplars/              # C++ 真实代码片段库
-│   ├── notion-diagram/             # 文档风格架构图（SVG）
-│   └── essential-tool-install/     # 关键工具缺失即上报，不降级
+├── skills/                         # 技能库（唯一源；清单见 skills/README.md，计数以 skills/router/catalog.json 为准）
 ├── evals/commit/                   # 仓库内回归（不部署）：提交信息行为回归
 ├── evals/skills/                   # 仓库内回归（不部署）：router / iso / ai-code-review
 ├── 3rd/                            # 第三方技能库监控与引用（不部署）

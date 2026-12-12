@@ -7,6 +7,7 @@
 ## 怎么用
 
 - 读：从下面的表进入原始 URL。
+- 本地 PDF：表内只列名称，不提供链接；需要时放到 `docs/` 根目录，按文件名读取，不提交。
 - 离线：`bash docs/ai-engineering/fetch.sh`，下载到 `docs/ai-engineering/_cache/`（已 gitignore）。
 - 引用：引用**原始 URL**，不要引用 `_cache/` 路径。
 - X：只作线索源；能核到长访谈或原文才收，标注「转述」。
@@ -21,7 +22,7 @@
 
 | 文档 | 作者 / 机构 | 时间 | 关键结论 |
 |---|---|---|---|
-| [AI Native SDLC Playbook（本地 PDF，未入库）](../AI%20Native%20SDLC%20Playbook_designv2.pdf) | Louis Claxton / Anthropic | 2026-09 | 代码不再是瓶颈；artifact chain；六阶段；skills 建议 + hooks 确定性；分级自治闭环 |
+| AI Native SDLC Playbook（本地 PDF，未入库；不提供链接） | Louis Claxton / Anthropic | 2026-09 | 代码不再是瓶颈；artifact chain；六阶段；skills 建议 + hooks 确定性；分级自治闭环 |
 | [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) | Anthropic | current | 确定性 vs 非确定性指令；给一个会红/绿的检查；CLAUDE.md 只写代码里看不到的；skills/hooks/subagents 分工 |
 | [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) | Ken A / Anthropic | 2025-09-11 | 工具是给非确定性 agent 的契约，不是 API 包装；少而好；命名空间；高信号返回；token 效率；eval 驱动 |
 | [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Anthropic Applied AI | 2025-09-29 | context rot；最小高信号 token；right altitude；just-in-time 检索；compaction / 笔记 / subagent |

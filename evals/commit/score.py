@@ -5,7 +5,7 @@
     python3 -I score.py --scenario scenarios/01-feat-restart.md \
         --message candidates/model-a/01-feat-restart.txt [--model model-a]
 
-退出码：0 通过；1 不通过；2 用法错误。
+退出码：0 通过；1 不通过；2 用法错误；3 评分器内部错误。
 不判断“人能不能读懂”——那一步靠四问人工/独立模型复核。
 """
 import argparse
@@ -113,4 +113,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as exc:  # 评分器崩溃必须是独立退出码，不能伪装成候选 FAIL
+        print(f"score.py 内部错误: {exc}", file=sys.stderr)
+        sys.exit(3)

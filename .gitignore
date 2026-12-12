@@ -13,3 +13,6 @@ __pycache__/
 
 # Local article cache (docs/ai-engineering/fetch.sh)
 docs/ai-engineering/_cache/
+
+# 本地第三方 PDF：只留存，不入库；索引不提供链接
+docs/*.pdf

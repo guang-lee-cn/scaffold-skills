@@ -1,0 +1,12 @@
+# 2026-12-12 doubao 基线：候选原文不改；04 是已知候选缺陷（缺「批量」与证据）
+# 格式：<场景id> <PASS|FAIL>
+01-feat-restart PASS
+02-fix-cache-ttl PASS
+03-refactor-subscription PASS
+04-perf-export-batch FAIL
+05-chore-build-paths PASS
+06-docs-runbook PASS
+07-test-race PASS
+08-style-format PASS
+09-revert-migration PASS
+10-feat-api-v2 PASS
