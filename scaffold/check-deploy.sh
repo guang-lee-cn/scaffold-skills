@@ -343,6 +343,15 @@ if grep -q '^\[agents\]' "$CONF" 2>/dev/null; then
   if ! bash "$SCAFFOLD/install-agents.sh" --project "$PROJECT" --check >/dev/null 2>&1; then
     bad "角色定义未装就绪——跑 bash $SCAFFOLD/install-agents.sh --project $PROJECT 看明细"
   fi
+  # 角色定义的「开工先读」路径必须存在；缺了 agent 会在执行时少上下文
+  agent_names="$(awk '/^\[agents\]/{f=1;next} /^\[/{f=0} f && $0 !~ /^#/ && NF {print $1}' "$CONF" 2>/dev/null)"
+  for a in $agent_names; do
+    af="$SCAFFOLD/agents/$a.md"
+    [ -f "$af" ] || continue
+    while IFS= read -r p; do
+      [ -e "$PROJECT/$p" ] || bad "agent $a.md 的开工先读路径不存在：$p"
+    done < <(grep -oE '`[^`]+`' "$af" 2>/dev/null | tr -d '`' | grep -E '^(pj-config\.md|docs/开发交付/)' | sort -u)
+  done
   # 与技能同一判据：软链含绝对路径，进了库换台机器就是断链
   if git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
     if ! git -C "$PROJECT" check-ignore -q .claude/agents 2>/dev/null; then
