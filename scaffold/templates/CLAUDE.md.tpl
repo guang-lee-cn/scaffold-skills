@@ -36,7 +36,7 @@
 ## 四、命令
 
 ```bash
-bash quality/run_gate.sh [batch标记]        # 采集环，配置在同目录 gates.conf
+bash quality/run_gate.sh [batch标记]        # 采集环，配置在 workflow/quality/gates.conf
 python3 quality/aggregate_quality.py        # 分析环 → quality/trend.md
 bash __SCAFFOLD_ROOT__/scaffold/check-deploy.sh --project .   # 布设自检（断链/占位/技能）
 bash __SCAFFOLD_ROOT__/scaffold/install-skills.sh --project . --check   # 技能清单校验
