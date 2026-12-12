@@ -1,6 +1,6 @@
 # skills —— 技能库
 
-本仓库只存**方法**：流程编排、验收面纪律、产出格式、操作型事务清单。实现步骤与判断路径不进技能——理由与判据见 [scaffold/skills/skill-writing-principles.md](../scaffold/skills/skill-writing-principles.md)。
+本仓库只存**方法**：流程编排、验收面纪律、产出格式、操作型事务清单。实现步骤与判断路径不进技能——理由与判据见 [scaffold/policies/skill-writing-principles.md](../scaffold/policies/skill-writing-principles.md)。
 
 流程、政策、模板、门禁在 [scaffold/](../scaffold/)，那里才是判定性内容的家。
 
@@ -42,7 +42,8 @@
 ## 改完后自检
 
 ```bash
-python3 scaffold/skill-lint.py            # frontmatter / catalog 一致性 / 死链 / 触发词冲突
+python3 scaffold/skill-lint.py            # frontmatter / catalog 一致性 / 死链 / 触发词冲突 / router 默认清单
+python3 scaffold/skill-lint.py --project <项目根>  # 项目侧：router → skills.conf、卡.md 必装技能名
 python3 scaffold/skill-lint.py --write    # 重新生成 catalog.json
 bash scaffold/install-skills.sh --project <项目根> --check
 find ~/.claude/skills -maxdepth 1 -type l ! -exec test -e {} \; -print   # 应为空

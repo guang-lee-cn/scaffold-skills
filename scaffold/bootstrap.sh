@@ -176,7 +176,7 @@ gen "$DEST/docs/开发交付/工程流程.md" <<EOF
 | 规范该写什么（约束/判据/手段）、DoD 四块、规则的准入与退役 | \`$REPO/scaffold/policies/constraints-and-criteria.md\` |
 | 角色规范骨架（Dev / QA） | \`$REPO/scaffold/templates/role-dev.tpl\`、\`role-qa.tpl\` |
 | 提交信息格式 | \`$REPO/scaffold/policies/commit-messages.md\` |
-| 技能写作原则 | \`$REPO/scaffold/skills/skill-writing-principles.md\` |
+| 技能写作原则 | \`$REPO/scaffold/policies/skill-writing-principles.md\` |
 
 ## 事实归属（一条事实只有一个落点）
 

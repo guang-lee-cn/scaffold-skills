@@ -33,27 +33,28 @@ scaffold-skills/
 │   ├── bootstrap.sh                # 一键部署到新项目（只落骨架，不复制规范正文）
 │   ├── install-skills.sh           # 技能装载器（按项目清单软链到 .claude/skills）
 │   ├── skill-lint.py               # 技能库自检 + catalog 生成
-│   ├── policies/                   # 门禁口径 / 泄漏归属 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律
-│   ├── quality/                    # run_gate.sh.tpl 门禁采集 + gates.conf.example + aggregate_quality.py 趋势分析 + commit-lint.sh / commit-lint.conf.example / commit-evals/
+│   ├── policies/                   # 门禁口径 / 泄漏归属 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律 / 技能写作原则
+│   ├── quality/                    # run_gate.sh.tpl 门禁采集 + gates.conf.example + aggregate_quality.py 趋势分析 + commit-lint.sh / commit-lint.conf.example
 │   ├── sop/collaboration-flow.md       # 执行形态 + 两层门禁 + 缺陷/偏离 + 项目结束复审
-│   ├── templates/                  # 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 设计提案 / QA 报告 / Dev 交接 / 复盘
-│   └── skills/                     # skill 写作原则（供项目侧 skills/ 引用）
-└── skills/                         # 技能库（唯一源；清单与计数以 `skills/router/catalog.json` 为准，项目按 `skills.conf` 选择性装载）
-    ├── router/                     # 派发调度：阶段→技能、派发包五样、角色→必备技能
-    ├── commit-message/             # 提交信息：场景骨架、好坏对照、四问自检
-    ├── iso/                        # I/S/O 三阶段，重工程与轻原型两轨
-    ├── ai-code-review/             # 多角色代码审查流水线
-    ├── api-design-review/          # 接口/API 设计判定面
-    ├── class-design-review/        # 类设计判定面
-    ├── review/incident-review/     # 事故复盘纪律
-    ├── architecture-support-brief/ # 评审答辩包
-    ├── report/                     # 研究报告呈现层
-    ├── test-naming-and-structure/  # 用例命名与结构
-    ├── comment-policy/             # 注释四分类
-    ├── error-code-classification/  # 错误码两面判定
-    ├── cpp-exemplars/              # C++ 真实代码片段库
-    ├── notion-diagram/             # 文档风格架构图（SVG）
-    └── essential-tool-install/     # 关键工具缺失即上报，不降级
+│   └── templates/                  # 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 设计提案 / QA 报告 / Dev 交接 / 复盘
+├── skills/                         # 技能库（唯一源；清单与计数以 `skills/router/catalog.json` 为准，项目按 `skills.conf` 选择性装载）
+│   ├── router/                     # 派发调度：阶段→技能、派发包五样、角色→必备技能
+│   ├── commit-message/             # 提交信息：场景骨架、好坏对照、四问自检
+│   ├── iso/                        # I/S/O 三阶段，重工程与轻原型两轨
+│   ├── ai-code-review/             # 多角色代码审查流水线
+│   ├── api-design-review/          # 接口/API 设计判定面
+│   ├── class-design-review/        # 类设计判定面
+│   ├── review/incident-review/     # 事故复盘纪律
+│   ├── architecture-support-brief/ # 评审答辩包
+│   ├── report/                     # 研究报告呈现层
+│   ├── test-naming-and-structure/  # 用例命名与结构
+│   ├── comment-policy/             # 注释四分类
+│   ├── error-code-classification/  # 错误码两面判定
+│   ├── cpp-exemplars/              # C++ 真实代码片段库
+│   ├── notion-diagram/             # 文档风格架构图（SVG）
+│   └── essential-tool-install/     # 关键工具缺失即上报，不降级
+├── evals/commit/                   # 仓库内回归（不部署）：提交信息行为回归
+└── review/                         # 仓库内回流审计（append-only，不部署）
 ```
 
 ## 快速开始
@@ -78,7 +79,7 @@ bash scaffold/bootstrap.sh <项目名>          # 骨架 + 装技能 + 装提交
 ```bash
 bash scaffold/install-skills.sh --project <项目根>            # 按 <项目根>/skills/skills.conf 装载
 bash scaffold/install-skills.sh --project <项目根> --check    # 校验（清单 vs 实际链接）
-python3 scaffold/skill-lint.py                               # 技能库自检（frontmatter / catalog / 断链 / 重复）
+python3 scaffold/skill-lint.py                               # 技能库自检（frontmatter / catalog / 断链 / 重复 / router 默认清单）
 python3 scaffold/skill-lint.py --write                       # 重新生成 router/catalog.json
 ```
 

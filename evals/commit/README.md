@@ -6,7 +6,7 @@
 ## 布局
 
 ```text
-commit-evals/
+evals/commit/
 ├── scenarios/                 # 10 个变更上下文；每个含 type/scope、必需词、边界/证据要求
 ├── candidates/<模型>/<id>.txt # 每个模型对每个场景产出的 commit message
 ├── score.py                   # lint + 机械 rubric
@@ -17,23 +17,23 @@ commit-evals/
 ## 跑
 
 ```bash
-bash scaffold/quality/commit-evals/run.sh
+bash evals/commit/run.sh
 # 或指定候选目录；也可以直接传一个模型目录
-bash scaffold/quality/commit-evals/run.sh /path/to/candidates
-bash scaffold/quality/commit-evals/run.sh /path/to/candidates/model-a
+bash evals/commit/run.sh /path/to/candidates
+bash evals/commit/run.sh /path/to/candidates/model-a
 ```
 
 候选文件名必须与场景 id 一致，例如 `scenarios/01-feat-restart.md` 对应
 `candidates/<模型>/01-feat-restart.txt`。
 
 `candidates/example-good` 与 `example-bad` 是评分器自检样例：前者应全过，后者应被拒。
-直接跑 `bash scaffold/quality/commit-evals/run.sh` 可以看到 2 PASS / 2 FAIL 的对照。
+直接跑 `bash evals/commit/run.sh` 可以看到 2 PASS / 2 FAIL 的对照。
 
 ## 评分
 
 每条候选同时过两层：
 
-1. **形状**：调用 `quality/commit-lint.sh`，`SCOPES` 用场景声明的 scope。lint 不过直接 FAIL。
+1. **形状**：调用 `scaffold/quality/commit-lint.sh`，`SCOPES` 用场景声明的 scope。lint 不过直接 FAIL。
 2. **机械 rubric**：
    - 标题 type/scope 与场景一致；
    - 必需词全部出现（问题词，不是实现词）；

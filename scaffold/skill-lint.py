@@ -202,8 +202,8 @@ def check_zero_ref():
     """
     warns = []
     targets = []
-    # review/ 不进：回流留档是 append-only 档案，零引用是常态而非熵
-    for sub in ("policies", "templates", "sop", "agents", "skills"):
+    # review/（仓库根）不在 scaffold/，不参与零引用检查：回流留档是 append-only 档案
+    for sub in ("policies", "templates", "sop", "agents"):
         targets += [p for p in walk(os.path.join(SCAFFOLD, sub)) if p.endswith((".md", ".tpl"))]
     corpus = {}
     for path in walk(REPO):

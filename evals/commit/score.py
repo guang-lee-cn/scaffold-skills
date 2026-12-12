@@ -16,7 +16,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-LINT = ROOT.parent / "commit-lint.sh"
+REPO = ROOT.parent.parent
+LINT = REPO / "scaffold" / "quality" / "commit-lint.sh"
 
 GENERIC_RE = re.compile(
     r"(fix bug|update code|update the code|修复.*问题|修改代码|优化代码|调整代码|变更代码|改一下|修复一下)",

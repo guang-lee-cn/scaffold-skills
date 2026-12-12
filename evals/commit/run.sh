@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 遍历 scenarios × candidates，跑 lint + 机械 rubric。
-# 用法：bash scaffold/quality/commit-evals/run.sh [候选根目录]
+# 用法：bash evals/commit/run.sh [候选根目录]
 #   候选布局：<根>/<模型>/<场景id>.txt
 set -uo pipefail
 
