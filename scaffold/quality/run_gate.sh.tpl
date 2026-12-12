@@ -311,7 +311,9 @@ while IFS='|' read -r name cmd re stage profile || [ -n "$name" ]; do
     probe="$next"
   done
   tool="${probe%% *}"
-  if ! command -v "$tool" >/dev/null 2>&1 && ! [ -x "$tool" ]; then
+  # 前置 VAR=val 也要参与 tool 解析：PATH=/x:$PATH cargo 里的 cargo 必须按新 PATH 找。
+  prefix="${cmd:0:${#cmd}-${#probe}}"
+  if ! eval "${prefix}command -v $(printf '%q' "$tool")" >/dev/null 2>&1 && ! [ -x "$tool" ]; then
     write_gate_json "$gdir/gate.json" "$name" "$cmd" FAIL 127 "$started" 0 "命令缺失: $tool" ""
     echo "[FAIL] $name: 命令缺失 $tool"
     fails=$((fails+1))
