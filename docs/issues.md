@@ -16,6 +16,7 @@
 | I-11 | P1 | 根 README 技能清单 15 条 vs catalog 16 技能，缺 `research`；同一清单三处维护 | 工具或门禁缺陷 | closed |
 | I-12 | P1 | 评测全量退出码把「候选质量」与「工具健康」混同；`check-all` 只跑 `--selftest` | 工具或门禁缺陷 | closed |
 | I-13 | P1 | `docs/` 索引第一条链接指向未入库的本地 PDF；断链检查不含 `docs/` 与根 README | 工具或门禁缺陷 | closed |
+| I-14 | P1 | C5 复杂度条款与「数值条款=触发器」冲突；TDD 层级不清；C1–C6 未部署/未检 | 工具或门禁缺陷 | verifying |
 | I-10 | P2 | 项目 `workflow/quality/commit-lint.conf` 可覆盖 `TYPES`，部署后仍能绕过冻结枚举 | 工具或门禁缺陷 | open |
 | I-03 | P2 | 当前 HEAD 下 bootstrap 的新项目，`check-deploy` 必然出一条无法消除的版本警告 | 工具或门禁缺陷 | open |
 | I-04 | P2 | 仓库未声明平台前提，而装载依赖符号链接 | 需求/规范缺失 | closed |
@@ -109,6 +110,17 @@
 - **本可被哪道门禁发现**：无——断链检查的扫描面不含 `docs/` 与根 README。
 - **修复**：该行改为非链接的本地资料说明；`check_links()` 扫描面加入 `docs/` 与根 README，并跳过本地 `_cache/`；`.gitignore` 加 `docs/*.pdf`。负例：`docs/__tmp_bad_link.md` 与根 README 临时死链均被报出；负例文件已删、README 已恢复。
 - **关闭证据**：`skill-lint` 16 技能 / 错误 0；`check-all` 错误 0。提交 `ae61566`。
+
+## I-14 清洁代码判据未接线
+
+- **现象**：`quality-gates.md` 的 C5 写「函数行数、圈复杂度等硬数字未越线」，与 `constraints-and-criteria.md` §2.1「数值条款一律触发器」冲突；`dimensions.md` 把 TDD 写成「禁 code-before-tests」，但最高准则把手段排除在规范外；`docs/quality-gates.md` 没有模板，bootstrap 不部署、check-deploy 不检查 C1–C6。
+- **证据定位**：`skills/iso/references/quality-gates.md:24`、`scaffold/policies/constraints-and-criteria.md:70-84`、`skills/ai-code-review/references/dimensions.md:14`；`scaffold/templates/templates.manifest` 原无 `quality-gates`；`scaffold/check-deploy.sh` 原无 C1–C6 检查。
+- **影响面**：项目可以全绿却从未声明复杂度、覆盖率、内存检查能力；评审对「参数超 5 / 嵌套超 3 / 是否必须 TDD」得到互相矛盾的指令。
+- **分类**：工具或门禁缺陷。
+- **验证方式**：C5 改为「低于阈值通过，超线写判断」；TDD 改为项目选择 + 修复红绿证据；新增 `docs/quality-gates.md` 模板与 C1–C6 行检查。负例：删掉 C5 行 → `check-deploy` 报缺能力行；模板占位未填 → 待办。
+- **本可被哪道门禁发现**：无——`check-assets` 只查模板登记，`check-deploy` 只查 gates.conf，原先没有任何检查看 C1–C6 声明。
+- **修复**：C5/TDD 口径统一；新增 [quality-gates.md.tpl](../scaffold/templates/quality-gates.md.tpl)，登记模板清单；`check-deploy` 检查 C1–C6 行与占位；`CLAUDE.md` 开工链加入质量声明；测试设计、API 演化、配置面、模块边界补为技能 references。
+- **关闭证据**：`check-all` 错误 0；`check-assets --selftest` 通过；删 C5 行后 `check-deploy` 报错。待提交，故状态 `verifying`。
 
 ## I-10 项目配置可覆盖枚举
 

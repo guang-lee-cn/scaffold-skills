@@ -45,7 +45,7 @@ description: 项目从想法走到交付的分层工作流（Insight → Strateg
 
 - **做 / 不做清单**：不做的那半必须有理由，否则下个阶段会自己长回来
 - **验收判据**：每条需求的阈值 + 测量方法 + 失败长什么样。写成「提升效率」「注意并发」的，视为未定义
-- **子系统边界**：判据是「改这个要不要一起改那个」。要一起改 → 边界划错了：要么合并职责，要么把共享点提升为契约
+- **子系统边界**：判据是「改这个要不要一起改那个」。要一起改 → 边界划错了：要么合并职责，要么把共享点提升为契约；依赖方向、变更面与故障面检查见 `references/module-boundaries.md`
 - **关键决策**：至少两个备选 + 代价。实现手段不进决策记录。候选里必须包含**仓内现有实现**（复用评估，`scaffold/policies/top-principles.md` §1）：先读资产索引（构建清单 / 目录清单 / 接口面清单），再按符号与职责定向 `grep` 检索复用候选；复用结论写成**复用 / 扩展 / 替换 + file:line**，索引与 grep 皆无命中须写明「已检索无候选」（检索记录即证据），无证据=视为无全局视角、打回。换实现、改公共契约这类决策按 `scaffold/policies/design-review-gate.md` 的对弈制走
 
 选型例外：基础层 / 公共设施 / 关键路径的模块，必须有「自研 vs 开源」候选清单（≥2 个，含版本与许可证）与硬约束理由，判据见 `references/oss-adoption.md`。
@@ -82,6 +82,7 @@ description: 项目从想法走到交付的分层工作流（Insight → Strateg
 | 需要 | 读 |
 |---|---|
 | 方案文档的固定结构（章节 + 必答问题） | [design-proposal.tpl](../../scaffold/templates/design-proposal.tpl) |
+| 子系统边界、依赖方向、变更耦合、跨模块故障面 | `references/module-boundaries.md` |
 | 子系统实现纪律（语言无关：契约优先 / 上下文隔离 / 注释 / 触发器） | `operations/implementation.md` |
 | 语言补充（工具链 / 失败面 / 审查维度） | `operations/lang/cpp.md` · `operations/lang/rust.md` |
 | 集成与验收（只测契约 / 失败分类 / 回归证据） | `operations/integration.md` |

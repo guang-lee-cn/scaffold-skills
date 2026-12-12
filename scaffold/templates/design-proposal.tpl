@@ -122,8 +122,9 @@
 ## 7. 接口与契约
 
 - 契约长什么样：<IDL / API / CLI / 配置 / 文件格式>；唯一权威路径：<路径>
+- 配置面：<键 / 默认值 / 优先级 / 校验 / 兼容>；判据见 `skills/api-design-review/references/config-surface.md`
 - 错误怎么表达：<返回值 / 错误码 / 异常，三选一>；分层：<框架 / 业务 / 数据>
-- 新旧版本怎么兼容：<允许的变更 / 破坏性变更 / 废弃流程>
+- 新旧版本怎么兼容：<允许的变更 / 破坏性变更 / 废弃流程>；判据见 `skills/api-design-review/references/evolution.md`
 - 谁负责校验：<前置条件；非法输入返回什么>
 - 谁在调用：<file:line 或 grep 结论>
 

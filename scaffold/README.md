@@ -11,7 +11,7 @@
 | check-all.sh | 仓库级自检总入口：skill-lint / check-assets / commit-lint / check-flywheel / commit-evals / shell+python 语法；CI 同口径 |
 | quality/ | run_gate.sh.tpl（采集环，落 git.dirty 判定证据级）+ gates.conf.example + deps.conf.tpl + aggregate_quality.py（分析环 → trend.md）+ commit-lint.sh / commit-lint.conf.example（提交信息检查）；项目侧脚本留 `quality/`，配置落 `workflow/quality/` |
 | sop/ | 协作流程通用版（执行形态 + 两层门禁 + push 前置条件 + 缺陷/偏离 + 项目结束复审） |
-| templates/ | CLAUDE.md（AI 入口）/ 回流候选 / 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 周总结 / QA报告 / Dev交接 / 复盘 / 任务卡 / 设计提案 / 方案评审 / 性能测量 / 角色规范；`templates.manifest` 是部署清单唯一权威 |
+| templates/ | CLAUDE.md（AI 入口）/ 回流候选 / 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 周总结 / QA报告 / Dev交接 / 复盘 / 任务卡 / 设计提案 / 方案评审 / 性能测量 / 质量门禁声明 / 角色规范；`templates.manifest` 是部署清单唯一权威 |
 | policies/ | 门禁口径唯一（防假绿）/ 泄漏归属判定 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律 / 约束与判据 / 技能写作原则 / 本地工作流仓库 |
 | install-skills.sh | 统一装载器：按 `<项目>/skills/skills.conf` 链接公共 / 第三方 / 项目自有技能，`--worktrees` 覆盖并行工作树 |
 | agents/ | 角色定义源（`qa.md` / `dev.md`）：身份、红线、工具白名单、开工先读、报告模板；模型按项目登记，不在此钉死；规范正文仍在 `workflow/交付/角色规范/` |
@@ -42,17 +42,18 @@ workflow/交付/
   开发状态.md / 问题台账.md / 偏离记录.md / 回流候选.md / 术语表.md
   角色规范/{Dev,QA}.md  模板/  外部案例库.md
 workflow/quality/                ← gates.conf + commit-lint.conf.example + deps.conf（本地 git 管）
+docs/quality-gates.md            ← C1–C6 质量能力声明（工具 / 命令 / 阈值 / 降级）
 quality/                         ← run_gate.sh + aggregate_quality.py + commit-lint.sh + check-flywheel.sh + runs/（本地，不入历史）
 skills/skills.conf               ← 技能清单（唯一权威，本地）
 ```
 
-之后只剩两件事要人填：`pj-config.md` 的占位、`workflow/quality/gates.conf` 的命令。`check-deploy.sh` 会把没填的列成待办，把断了索引列成错误。
+之后只剩三件事要人填：`pj-config.md` 的占位、`workflow/quality/gates.conf` 的命令、`docs/quality-gates.md` 的 C1–C6 工具与阈值。`check-deploy.sh` 会把没填的列成待办，把断了索引列成错误。
 
 ### 首次布设的四步与预期现象
 
 | 步 | 命令 | 预期现象 |
 |---|---|---|
-| 1 | 填 `pj-config.md` | `check-deploy.sh` 的「待办」递减；这些是待办不是错误 |
+| 1 | 填 `pj-config.md` 与 `docs/quality-gates.md` | `check-deploy.sh` 的「待办」递减；这些是待办不是错误 |
 | 2 | 换掉 `workflow/quality/gates.conf` 的示例命令 | 示例是 C++ 口径（build/test/coverage/valgrind/tsan/lint/compliance），**首跑必然 5 红 2 跳过**——那是占位提示，不是故障 |
 | 3 | `git commit -m '<type>(<scope>): …' -m '1. …'` | 没有分条正文会被 `.git/hooks/commit-msg` 拒绝（`policies/commit-messages.md`） |
 | 4 | `bash quality/run_gate.sh <批次名> --stage S0` | 示例配置含 S1+ 门，缺 `--stage` 会被直接拒；`quality/runs/` 已在生成的 `.gitignore` 里，跑完树仍然是干净的 |
@@ -60,7 +61,7 @@ skills/skills.conf               ← 技能清单（唯一权威，本地）
 **成功判据（三条全中才算布设完成）**：
 
 1. `bash scaffold/check-deploy.sh --project <根>` 输出「错误 0」，且 `bash scaffold/check-assets.sh --selftest` 退出 0；
-2. `pj-config.md` 与 `workflow/quality/gates.conf` 没有未填的 `<占位>`；
+2. `pj-config.md`、`workflow/quality/gates.conf` 与 `docs/quality-gates.md` 没有未填的 `<占位>`；
 3. 至少一个 `quality/runs/<日期>/<run-id>/summary.json` 是 `PASS` 且 `git.dirty == 0`。
 
 ## 数据飞轮（三环）
@@ -155,7 +156,7 @@ bash scaffold/install-agents.sh --project <项目根> --list    # 只列声明�
 2. **冲突闸**：两个技能共享同一触发词 → 警告。路由歧义要显式，不许悄悄长出来
 
 ## 原则
-- Scaffold 只装**项目无关**资产；项目特定参数（命令/仓库/里程碑/阈值）一律进 pj-config.md + gates.conf
+- Scaffold 只装**项目无关**资产；项目特定参数（命令/仓库/里程碑/阈值）一律进 pj-config.md + gates.conf + docs/quality-gates.md
 - 门禁唯一口径、先 RUN 再 claim、实证定级（见 policies/）
 - 技能本体只有本仓 `../skills/` 一份；Scaffold 只提供装载器，不在项目里复制技能内容
 - 装载与布设都是幂等的：清单是唯一权威，手工 symlink 一律视为待清理的漂移

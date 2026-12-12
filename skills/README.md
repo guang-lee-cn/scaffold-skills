@@ -14,20 +14,20 @@
 |---|---|
 | [router/](router/SKILL.md) | 阶段 → 技能路由；派发包五样；角色 → 必备技能表 |
 | [commit-message/](commit-message/SKILL.md) | 提交信息：场景骨架、好坏对照、四问自检 |
-| [iso/](iso/SKILL.md) | 项目从想法到交付：I/S/O 三阶段、重工程与轻原型两轨 |
+| [iso/](iso/SKILL.md) | 项目从想法到交付：I/S/O 三阶段、子系统边界与变更耦合、重工程与轻原型两轨 |
 | [ai-code-review/](ai-code-review/SKILL.md) | 多角色审查流水线：实现 AI + 2 审查 AI + 独立校验 |
 | [review/incident-review/](review/incident-review/SKILL.md) | 事故复盘纪律（SRE × 中文复盘三源） |
 | [architecture-support-brief/](architecture-support-brief/SKILL.md) | 评审答辩包：结论前置、可独立阅读 |
 | [report/](report/SKILL.md) | 研究报告呈现层：可读、可落地、可追溯 |
 | [research/](research/SKILL.md) | 技术调研执行层：8 大思考接口、完整研究流程、审计钩子三张表（成文呈现归 report） |
-| [test-naming-and-structure/](test-naming-and-structure/SKILL.md) | 用例命名（GWT）与结构（AA-FCP） |
+| [test-naming-and-structure/](test-naming-and-structure/SKILL.md) | 用例命名（GWT）、结构（AA-FCP）与设计完备性（等价类/边界/组合） |
 | [comment-policy/](comment-policy/SKILL.md) | 注释四分类：留契约、迁决策、删复述、删治理 |
 | [error-code-classification/](error-code-classification/SKILL.md) | 错误码两面判定：契约面 vs 观测面 |
 | [cpp-exemplars/](cpp-exemplars/SKILL.md) | 成熟 C++ 项目真实片段，作编码对照 |
 | [notion-diagram/](notion-diagram/SKILL.md) | 文档风格架构图（SVG） |
 | [essential-tool-install/](essential-tool-install/SKILL.md) | 关键工具缺失时报给人装，不降级跳过 |
 | [class-design-review/](class-design-review/SKILL.md) | 类/结构体设计判定面：不变式承载、声明序、锁跨度、抽象、Rule of Zero |
-| [api-design-review/](api-design-review/SKILL.md) | 公共 API 判定面：安装面闭包、类型精度、错误模型、ABI 扩展、误用成本 |
+| [api-design-review/](api-design-review/SKILL.md) | 公共 API 判定面：安装面闭包、类型精度、错误模型、ABI 扩展、误用成本、演化/废弃、配置面 |
 
 路由数据源：[router/catalog.json](router/catalog.json)，由 `python3 scaffold/skill-lint.py --write` 从各 `SKILL.md` 的 frontmatter 生成，**不要手改**。
 

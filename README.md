@@ -23,7 +23,7 @@
 - **不提供代码结构度量**——CK/LCOM、include 图、ABI diff 全在项目侧（如 dds 的 `expected_symbols.list` 与 gate），本仓只写纪律与判据，不带度量工具
 - **不适合没有证据需求的项目**——一次性脚本、不设门禁的场景，用这套是纯开销
 
-**布设成功的定义**（三条都要满足）：① `bash scaffold/check-deploy.sh --project <根>` 输出「错误 0」并退出 0；② `pj-config.md` 与 `workflow/quality/gates.conf` 没有未填占位；③ 至少一个阶段的门禁真跑通过一次，且那个 run 的 `summary.json.git.dirty == 0`。
+**布设成功的定义**（三条都要满足）：① `bash scaffold/check-deploy.sh --project <根>` 输出「错误 0」并退出 0；② `pj-config.md`、`workflow/quality/gates.conf` 与 `docs/quality-gates.md` 没有未填占位；③ 至少一个阶段的门禁真跑通过一次，且那个 run 的 `summary.json.git.dirty == 0`。
 
 ## 目录结构
 
@@ -61,7 +61,7 @@ bash scaffold/bootstrap.sh <项目名> [--lang cpp|rust|python]  # 骨架 + 装�
 3. 首次提交：`git commit -m 'chore(scaffold): 初始化项目骨架' -m '1. …'`——提交信息**必须带分条正文**，装的 `commit-msg` 钩子会拦没有正文的；
 4. 试跑首轮门禁：`bash quality/run_gate.sh <批次名> --stage S0`（示例配置含 S1+ 门，不给阶段会被拒）。
 
-**布设成功的三条判据**：`check-deploy.sh` 报「错误 0」；`pj-config.md` 与 `workflow/quality/gates.conf` 没有未填占位；至少一个 run 的 `summary.json` 是 PASS 且 `git.dirty == 0`。完整步骤见 [scaffold/README.md](scaffold/README.md)。
+**布设成功的三条判据**：`check-deploy.sh` 报「错误 0」；`pj-config.md`、`workflow/quality/gates.conf` 与 `docs/quality-gates.md` 没有未填占位；至少一个 run 的 `summary.json` 是 PASS 且 `git.dirty == 0`。完整步骤见 [scaffold/README.md](scaffold/README.md)。
 
 **技能库**：标准 skill 目录 `<组>/<skill-name>/SKILL.md`。装载走清单，不手工 symlink：
 

@@ -33,3 +33,4 @@ design-review-report.tpl|workflow/交付/模板/方案评审报告.md|put
 perf-measurement.md.tpl|workflow/交付/模板/性能测量.md|put
 skills.conf.tpl|skills/skills.conf|put
 deps.conf.tpl|workflow/quality/deps.conf|put
+quality-gates.md.tpl|docs/quality-gates.md|put

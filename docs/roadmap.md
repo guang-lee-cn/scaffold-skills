@@ -41,6 +41,7 @@
 - [x] **I-11 P1**：根 README 技能清单改为指针
 - [x] **I-12 P1**：评测增加 `--check` 期望矩阵，退出码区分工具健康与候选结果
 - [x] **I-13 P1**：`docs/` 死链已移除，断链检查扩到 docs 与根 README
+- [ ] **I-14 P1**：C5/TDD 口径统一；C1–C6 模板与检查接线；测试设计/API 演化/配置面/模块边界 references 已补；待提交
 - [x] **I-07 P1**：枚举扫描面已扩到技能表、conf 示例与评测场景；`perf`/`revert` 入枚举
 - [x] **I-08 P1**：场景 04/09 的 type 已合法；`run.sh` 启动时校验全部场景
 - [ ] **I-10 P2**：项目 `commit-lint.conf` 仍可覆盖 `TYPES`；`check-deploy` 未校验

@@ -27,8 +27,9 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 | 项目启动 / 分析需求 / 做架构 / 拆子系统 / 实现 / 集成 / 准备上线 | `iso` |
 | 代码审查、finding、评审收口 | `ai-code-review` |
 | 类/结构体设计评审（成员聚合、不变式、依赖方向、演进性） | `class-design-review` |
-| 公共 API 面评审、接口冻结、ABI 与导出面 | `api-design-review` |
-| 写用例、评审用例命名与结构 | `test-naming-and-structure` |
+| 公共 API 面评审、接口冻结、ABI 与导出面、API 演化/废弃、配置面契约 | `api-design-review` |
+| 子系统边界、模块依赖方向、变更耦合 | `iso`（`references/module-boundaries.md`） |
+| 写用例、评审用例命名与结构、测试设计完备性 | `test-naming-and-structure` |
 | 注释该留不该留 | `comment-policy` |
 | 返回码 / 错误模型 / 观测面分工 | `error-code-classification` |
 | 画架构图 / 分层图 / 流程图（SVG） | `notion-diagram` |
@@ -46,6 +47,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 |---|---|
 | 方案评审 / 发卡前 | `scaffold/policies/design-review-gate.md` |
 | 写方案 / 设计提案 | `scaffold/templates/design-proposal.tpl` |
+| 配质量能力 / C1–C6 工具与阈值 | 项目 `docs/quality-gates.md`；模板 `scaffold/templates/quality-gates.md.tpl` |
 
 其余 policy 索引在项目根 `workflow/交付/工程流程.md`，本文件不复制。
 
