@@ -225,7 +225,15 @@ for f in "$PROJECT/CLAUDE.md" "$PROJECT/docs/开发交付/工程流程.md"; do
   [ -f "$f" ] || continue
   # shellcheck disable=SC2016  # 单引号是刻意的：正则里的反引号要被 grep 原样收到
   while IFS= read -r p; do
-    [ -e "$p" ] || bad "$(basename "$f") 索引断链 -> $p"
+    [ -e "$p" ] && continue
+    case "$p" in
+      */scaffold/skills/skill-writing-principles.md)
+        bad "$(basename "$f") 索引断链 -> $p（旧路径；改为 $REPO/scaffold/policies/skill-writing-principles.md，或删掉该文件后重跑 bootstrap）"
+        ;;
+      *)
+        bad "$(basename "$f") 索引断链 -> $p"
+        ;;
+    esac
   done < <(grep -oE '`/[^`]+`' "$f" 2>/dev/null | tr -d '`' | sort -u)
 done
 
