@@ -18,12 +18,12 @@
 **非目标**，明确不做，免得误用：
 
 - **不是包管理器**——不替项目下载或安装工具。缺依赖时产出精确命令交给人执行，不由脚手架动宿主
-- **不把规范与技能复制进项目仓库**——policies / sop / templates 与 `skills/` 不进项目，项目侧永远是指针（`SCAFFOLD_ROOT` + 软链 + 清单）。唯一例外是 `quality/` 执行链（run_gate / aggregate_quality / check-flywheel / commit-lint / gates.conf / deps.conf）：门禁要随项目进 CI、`runs/` 数据落项目，bootstrap 以副本落盘（见 `bootstrap.sh`「质量飞轮」注释）。代价是项目**不能独立搬移**：换机器、换人、进 CI 之前必须重跑 `bootstrap.sh` 与两个装载器
+- **不把规范与技能复制进项目仓库**——policies / sop / templates 与 `skills/` 不进项目，项目侧永远是指针（`SCAFFOLD_ROOT` + 软链 + 清单）。唯一例外是 `quality/` 执行链（run_gate / aggregate_quality / check-flywheel / commit-lint）与 `workflow/quality/` 的项目配置（gates.conf / commit-lint.conf / deps.conf）：门禁要随项目跑、`runs/` 数据落项目，bootstrap 以副本落盘（见 `bootstrap.sh`「质量飞轮」注释）。代价是项目**不能独立搬移**：换机器、换人、进 CI 之前必须重跑 `bootstrap.sh` 与两个装载器
 - **不提供实现步骤**——技能只写流程与验收面，具体怎么写代码属于项目自己
 - **不提供代码结构度量**——CK/LCOM、include 图、ABI diff 全在项目侧（如 dds 的 `expected_symbols.list` 与 gate），本仓只写纪律与判据，不带度量工具
 - **不适合没有证据需求的项目**——一次性脚本、不设门禁的场景，用这套是纯开销
 
-**布设成功的定义**（三条都要满足）：① `bash scaffold/check-deploy.sh --project <根>` 输出「错误 0」并退出 0；② `pj-config.md` 与 `gates.conf` 没有未填占位；③ 至少一个阶段的门禁真跑通过一次，且那个 run 的 `summary.json.git.dirty == 0`。
+**布设成功的定义**（三条都要满足）：① `bash scaffold/check-deploy.sh --project <根>` 输出「错误 0」并退出 0；② `pj-config.md` 与 `workflow/quality/gates.conf` 没有未填占位；③ 至少一个阶段的门禁真跑通过一次，且那个 run 的 `summary.json.git.dirty == 0`。
 
 ## 目录结构
 
@@ -68,11 +68,11 @@ bash scaffold/bootstrap.sh <项目名>          # 骨架 + 装技能 + 装提交
 首次布设四步（顺序别换）：
 
 1. 填 `pj-config.md` 的占位（仓库 / 账号 / 里程碑 / 落点）；
-2. 填 `quality/gates.conf`——**示例是 C++ 口径的占位**，直接跑会 5 红 2 跳过，这是"提醒你换命令"，不是脚手架坏了；
+2. 填 `workflow/quality/gates.conf`——**示例是 C++ 口径的占位**，直接跑会 5 红 2 跳过，这是"提醒你换命令"，不是脚手架坏了；
 3. 首次提交：`git commit -m 'chore(scaffold): 初始化项目骨架' -m '1. …'`——提交信息**必须带分条正文**，装的 `commit-msg` 钩子会拦没有正文的；
 4. 试跑首轮门禁：`bash quality/run_gate.sh <批次名> --stage S0`（示例配置含 S1+ 门，不给阶段会被拒）。
 
-**布设成功的三条判据**：`check-deploy.sh` 报「错误 0」；`pj-config.md` 与 `gates.conf` 没有未填占位；至少一个 run 的 `summary.json` 是 PASS 且 `git.dirty == 0`。完整步骤见 [scaffold/README.md](scaffold/README.md)。
+**布设成功的三条判据**：`check-deploy.sh` 报「错误 0」；`pj-config.md` 与 `workflow/quality/gates.conf` 没有未填占位；至少一个 run 的 `summary.json` 是 PASS 且 `git.dirty == 0`。完整步骤见 [scaffold/README.md](scaffold/README.md)。
 
 **技能库**：标准 skill 目录 `<组>/<skill-name>/SKILL.md`。装载走清单，不手工 symlink：
 
@@ -87,7 +87,7 @@ python3 scaffold/skill-lint.py --write                       # 重新生成 rout
 
 ## 演进原则
 
-- **单一源**：技能本体只有 `skills/` 一份，流程规范只有 `scaffold/` 一份。项目里不放副本，只放清单与索引（`bootstrap.sh` 生成的 `docs/开发交付/工程流程.md` 就是索引，指向本仓路径；quality 门禁执行链是声明过的复制例外，见「目标与非目标」）
+- **单一源**：技能本体只有 `skills/` 一份，流程规范只有 `scaffold/` 一份。项目里不放副本，只放清单与索引（`bootstrap.sh` 生成的 `workflow/交付/工程流程.md` 就是索引，指向本仓路径；quality 门禁执行链是声明过的复制例外，见「目标与非目标」）
 - `scaffold/` 只装**项目无关**资产；项目特定参数（命令、仓库、里程碑）一律进 `pj-config.md` + `gates.conf`
 - 门禁口径唯一、先 RUN 再 claim、实证定级（见 `scaffold/policies/`）
 - 换一个项目还能用的 → 回流本仓库；只有本项目用的 → 留在项目内

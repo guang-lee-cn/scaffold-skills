@@ -47,7 +47,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 | 方案评审 / 发卡前 | `scaffold/policies/design-review-gate.md` |
 | 写方案 / 设计提案 | `scaffold/templates/design-proposal.tpl` |
 
-其余 policy 索引在项目根 `docs/开发交付/工程流程.md`，本文件不复制。
+其余 policy 索引在项目根 `workflow/交付/工程流程.md`，本文件不复制。
 
 判据（反写）：**两个技能都能接住同一个请求时，先看谁给的是判据、谁给的是方法**——判据优先。仍分不出来，说明触发词该收窄，改 description，不留双重入口。
 

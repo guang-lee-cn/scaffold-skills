@@ -28,18 +28,18 @@ if [ "$SELFTEST" -eq 1 ]; then
   T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
   HDR='## 批次\n\n| 批次 | 范围 | 开始 | 状态 | 复盘 |\n|---|---|---|---|---|\n'
   # 负样本 1：最后一批已关闭，复盘列为空
-  mkdir -p "$T/a/docs/开发交付/2026-01-01"
+  mkdir -p "$T/a/workflow/交付/2026-01-01"
   printf "$HDR| 假批 | 负样本 | 2026-01-01 | 已关闭 | — |\n" \
-    > "$T/a/docs/开发交付/进度.md"
+    > "$T/a/workflow/交付/进度.md"
   FLYWHEEL_RETRO_BASE=2026-01-01 bash "$0" --project "$T/a" >/dev/null 2>&1; rc=$?
   if [ "$rc" -ne 2 ]; then
     echo "[自检失败] 负样本 1（最后一批已关闭无复盘）应判红 exit 2，实得 $rc —— 判据已失效" >&2
     exit 1
   fi
   # 负样本 2：更早的已关闭批次复盘路径不存在，最后一批进行中
-  mkdir -p "$T/b/docs/开发交付/2026-01-01" "$T/b/docs/开发交付/2026-01-02"
+  mkdir -p "$T/b/workflow/交付/2026-01-01" "$T/b/workflow/交付/2026-01-02"
   printf "$HDR| 假批1 | 负样本 | 2026-01-01 | 已关闭 | 不存在.md |\n| 假批2 | 负样本 | 2026-01-02 | 进行中 | — |\n" \
-    > "$T/b/docs/开发交付/进度.md"
+    > "$T/b/workflow/交付/进度.md"
   FLYWHEEL_RETRO_BASE=2026-01-01 bash "$0" --project "$T/b" >/dev/null 2>&1; rc=$?
   if [ "$rc" -ne 2 ]; then
     echo "[自检失败] 负样本 2（历史已关闭批次复盘路径不存在）应判红 exit 2，实得 $rc —— 判据已失效" >&2
@@ -56,7 +56,7 @@ errs=0; todos=0
 bad()  { echo "[错误] $*"; errs=$((errs+1)); }
 todo() { echo "[待办] $*"; todos=$((todos+1)); }
 
-DOCS="$PROJECT/docs/开发交付"
+DOCS="$PROJECT/workflow/交付"
 PROG="$DOCS/进度.md"
 
 # ── 门禁前置：上一批没关门，这一批就没法开工 ─────────────────────────────────
@@ -157,7 +157,7 @@ if [ -f "$PROG" ]; then
       report_error=1
     fi
   elif [ "$last_state" = "已关闭" ]; then
-    bad "最后一批已标「已关闭」，但复盘列没有可点的报告路径——补上该批报告路径（相对 docs/开发交付/）后重跑"
+    bad "最后一批已标「已关闭」，但复盘列没有可点的报告路径——补上该批报告路径（相对 workflow/交付/）后重跑"
     report_error=1
   elif [ "$last_state" = "待复盘" ]; then
     # 待复盘的含义就是「活干完了，报告还没写完」：这一列的路径是关批的唯一凭据，
@@ -223,7 +223,7 @@ if [ "$last_state" = "进行中" ]; then
   echo "[跳过] 本批（$BATCH）进行中，不要求复盘报告"
 elif [ -z "$RETRO" ]; then
   # 上面已按批次表的状态报过「没有路径」，不要再用另一句话说同一件事。
-  [ "$report_error" -eq 1 ] || bad "批次 $BATCH 没有复盘报告（模板：docs/开发交付/模板/复盘报告.md）——没有它，规则命中表与退役都是空话"
+  [ "$report_error" -eq 1 ] || bad "批次 $BATCH 没有复盘报告（模板：workflow/交付/模板/复盘报告.md）——没有它，规则命中表与退役都是空话"
 else
   if ! grep -q '^## 规则命中表' "$RETRO"; then
     bad "$(basename "$RETRO") 缺「规则命中表」一节：不知道哪条规则这轮真的挡过东西"
@@ -262,7 +262,7 @@ else
   if [ "$needs_review" -eq 1 ]; then
     review="$(dirname "$RETRO")/复盘评审.md"
     if [ ! -f "$review" ]; then
-      bad "复盘含 P0/逃逸/假绿，缺独立评审：${review#"$DOCS"/}（模板：docs/开发交付/模板/复盘评审.md）"
+      bad "复盘含 P0/逃逸/假绿，缺独立评审：${review#"$DOCS"/}（模板：workflow/交付/模板/复盘评审.md）"
     elif ! grep -Eq '^## 结论[:：][[:space:]]*(认可|需补证|驳回)' "$review"; then
       bad "$(basename "$review") 缺结论（认可/需补证/驳回）"
     fi
@@ -272,7 +272,7 @@ fi
 # 3. 回流候选：这轮有没有新候选、有没有裁决。没有候选是合法结论，但必须写过
 FLY="$DOCS/回流候选.md"
 if [ ! -f "$FLY" ]; then
-  bad "缺 docs/开发交付/回流候选.md（项目 → 脚手架无回路，飞轮不转）"
+  bad "缺 workflow/交付/回流候选.md（项目 → 脚手架无回路，飞轮不转）"
 else
   if grep -q '^| *R-[0-9]' "$FLY"; then
     # 示例行（候选列以「例：」开头）不算候选：模板自带的示例不该让每批都报错。
@@ -293,7 +293,7 @@ fi
 # 基线日期前的批次不追溯——否则规则一上线就把历史台账全刷红，人会直接关掉它。
 #
 # 目录判定要查两处：项目的交付正文常不在 $DOCS 下（例如正文在 docs/rpc-architecture/开发交付/，
-# 而 $DOCS 是 docs/开发交付/）。只查 $BATCH 会在正文外置的项目上永远找不到卡 —— 假红。
+# 而 $DOCS 是 workflow/交付/）。只查 $BATCH 会在正文外置的项目上永远找不到卡 —— 假红。
 # 两处都没有该日期目录 = 这批没有交付物，不判。
 CARD_BASE="${FLYWHEEL_CARD_BASE:-2026-11-13}"
 bdate="$(basename "$BATCH")"

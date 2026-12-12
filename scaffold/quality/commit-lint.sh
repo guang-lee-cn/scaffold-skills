@@ -4,7 +4,7 @@
 #       bash quality/commit-lint.sh --selftest       # 用内置好/坏样例自检判据
 #       bootstrap 会把它装成 commit-msg 钩子，提交时自动跑
 # 退出码：0 通过；1 违规（提交被拒）；2 用法错误
-# 可调项（可选，放 quality/commit-lint.conf，KEY=VALUE 一行一个）：
+# 可调项（可选，放 workflow/quality/commit-lint.conf，KEY=VALUE 一行一个）：
 #   MAX_BULLETS=4        正文分条默认上限；超过需 Split:/Why-many:
 #   MAX_BULLETS_HARD=6   正文分条硬上限；超过直接判红
 #   MAX_BODY_LINES=10    正文（不含 trailer）总行数上限
@@ -15,7 +15,10 @@
 set -uo pipefail
 SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
-CONF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/commit-lint.conf"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$DIR/.." && pwd)"
+CONF="$ROOT/workflow/quality/commit-lint.conf"
+[ -f "$CONF" ] || CONF="$DIR/commit-lint.conf"
 
 MAX_BULLETS=4
 MAX_BULLETS_HARD=6

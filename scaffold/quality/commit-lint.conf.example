@@ -1,4 +1,4 @@
-# commit-lint.conf —— 可选覆盖项；复制为 quality/commit-lint.conf 后生效。
+# commit-lint.conf —— 可选覆盖项；复制为 workflow/quality/commit-lint.conf 后生效。
 # 不复制 = 全部用 commit-lint.sh 内置默认值。
 #
 # 正文分条默认上限；5–6 条需 Split:/Why-many:

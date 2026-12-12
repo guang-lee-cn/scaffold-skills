@@ -10,7 +10,7 @@ usage() {
   cat >&2 <<'EOF'
 用法：bash check-deploy.sh --project <项目根> [--deps]
   -p, --project <项目根>   必填
-  --deps                   只查 quality/deps.conf（工具依赖），跳过其余检查
+  --deps                   只查 workflow/quality/deps.conf（工具依赖），跳过其余检查
 退出码：0 无错误；2 有错误；1 参数错误
 EOF
   exit "${1:-0}"
@@ -69,9 +69,9 @@ _dep_fix() {  # $1=来源 $2=定位提示 $3=自带路径
   esac
 }
 check_deps() {
-  local DC="$PROJECT/quality/deps.conf"
+  local DC="$PROJECT/workflow/quality/deps.conf"
   if [ ! -f "$DC" ]; then
-    [ "$DEPS_ONLY" -eq 1 ] && echo "未声明 quality/deps.conf（可选：不声明就跳过工具依赖检查）"
+    [ "$DEPS_ONLY" -eq 1 ] && echo "未声明 workflow/quality/deps.conf（可选：不声明就跳过工具依赖检查）"
     return 0
   fi
   local n=0 ready=0 missing=0 mismatch=0
@@ -83,16 +83,16 @@ check_deps() {
     name="$(trim "$name")"; cmd="$(trim "$cmd")"; src="$(trim "$src")"
     hint="$(trim "$hint")"; req="$(trim "$req")"
     if [ -z "$name" ] || [ -z "$cmd" ] || [ -z "$src" ]; then
-      bad "quality/deps.conf 字段不全：$line（至少要 名字|验证命令|来源）"; continue
+      bad "workflow/quality/deps.conf 字段不全：$line（至少要 名字|验证命令|来源）"; continue
     fi
     case "$src" in
       system|project|any) ;;
-      *) bad "quality/deps.conf 的 $name 来源非法：$src（只认 system/project/any）"; continue ;;
+      *) bad "workflow/quality/deps.conf 的 $name 来源非法：$src（只认 system/project/any）"; continue ;;
     esac
     case "$req" in
       ''|required) req=1 ;;
       optional) req=0 ;;
-      *) bad "quality/deps.conf 的 $name 必需性非法：$req（只认 required/optional）"; continue ;;
+      *) bad "workflow/quality/deps.conf 的 $name 必需性非法：$req（只认 required/optional）"; continue ;;
     esac
     n=$((n+1))
     ppath="$PROJECT${hint:+/$hint}"
@@ -140,7 +140,7 @@ check_deps() {
     echo "---"
     echo "依赖: 声明 $n / 就绪 $ready / 缺失 $missing / 来源不符 $mismatch"
   elif [ "$DEPS_ONLY" -eq 1 ]; then
-    echo "quality/deps.conf 没有有效条目（全是注释或空行）"
+    echo "workflow/quality/deps.conf 没有有效条目（全是注释或空行）"
   fi
 }
 
@@ -158,7 +158,7 @@ ENTRY="$PROJECT/CLAUDE.md"
 if [ ! -f "$ENTRY" ]; then
   bad "缺项目入口 CLAUDE.md（新 AI 无从下手）——重跑 bootstrap.sh 或从 templates/CLAUDE.md.tpl 补"
 else
-  for ref in pj-config.md docs/开发交付/工程流程.md docs/开发交付/开发状态.md docs/开发交付/问题台账.md; do
+  for ref in pj-config.md workflow/交付/工程流程.md workflow/交付/开发状态.md workflow/交付/问题台账.md; do
     [ -f "$PROJECT/$ref" ] || bad "CLAUDE.md 指向的 $ref 不存在"
   done
   # 存在不等于生效：项目原有 CLAUDE.md 会被 bootstrap 保留，入口也就没落盘
@@ -234,7 +234,7 @@ else
 fi
 
 # 3. 索引里的绝对路径（脚手架移动后最先断的就是这些）
-for f in "$PROJECT/CLAUDE.md" "$PROJECT/docs/开发交付/工程流程.md"; do
+for f in "$PROJECT/CLAUDE.md" "$PROJECT/workflow/交付/工程流程.md"; do
   [ -f "$f" ] || continue
   # shellcheck disable=SC2016  # 单引号是刻意的：正则里的反引号要被 grep 原样收到
   while IFS= read -r p; do
@@ -256,20 +256,29 @@ if git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
   if ! git -C "$PROJECT" check-ignore -q .claude/skills 2>/dev/null; then
     bad ".gitignore 未忽略 .claude/skills（软链含绝对路径，会被提交）"
   fi
+  # 脚手架产出必须本地-only：既不能被跟踪，也不能漏掉 ignore
+  for p in workflow quality skills CLAUDE.md pj-config.md; do
+    if git -C "$PROJECT" ls-files --error-unmatch "$p" >/dev/null 2>&1; then
+      bad "$p 已被 git 跟踪；脚手架产出应本地-only（git rm --cached $p）"
+    fi
+    if ! git -C "$PROJECT" check-ignore -q "$p" 2>/dev/null; then
+      bad ".gitignore 未忽略 $p（脚手架产出应本地-only）"
+    fi
+  done
 else
   todo "非 git 仓库：无法验证 .gitignore 是否忽略 .claude/skills，git init 后重跑本自检"
 fi
 
 # 5. 门禁配置
-GC="$PROJECT/quality/gates.conf"
+GC="$PROJECT/workflow/quality/gates.conf"
 if [ ! -f "$GC" ]; then
-  bad "缺 quality/gates.conf"
+  bad "缺 workflow/quality/gates.conf"
 else
   n_gates="$(grep -vcE '^[[:space:]]*(#|$)' "$GC" || true)"
   # 零门禁 = 全链路假绿（run_gate 会 exit 1，这里提前说清是哪份文件）
-  [ "${n_gates:-0}" -gt 0 ] || bad "quality/gates.conf 里没有任何门禁（只有注释/空行）"
+  [ "${n_gates:-0}" -gt 0 ] || bad "workflow/quality/gates.conf 里没有任何门禁（只有注释/空行）"
   if [ -f "$SCAFFOLD/quality/gates.conf.example" ] && cmp -s "$GC" "$SCAFFOLD/quality/gates.conf.example"; then
-    bad "quality/gates.conf 还是示例原文（门禁命令没换成本项目的）"
+    bad "workflow/quality/gates.conf 还是示例原文（门禁命令没换成本项目的）"
   # 「还是示例」不能只靠与当前 example 字节比较：示例一改，老部署就全逃过检查（本轮实测过）。
   # 再看内容——所有门禁命令都还是示例里那几条，等于没换。口径只有一条，所以与上面是 elif。
   elif [ -f "$SCAFFOLD/quality/gates.conf.example" ] && [ "${n_gates:-0}" -gt 0 ]; then
@@ -284,14 +293,14 @@ else
       printf '%s\n' "$ex_cmds" | grep -qxF "$cm" && n_same=$((n_same+1))
     done < "$GC"
     if [ "$n_all" -gt 0 ] && [ "$n_same" -eq "$n_all" ]; then
-      bad "quality/gates.conf 的命令全部来自示例（没换成本项目的）"
+      bad "workflow/quality/gates.conf 的命令全部来自示例（没换成本项目的）"
     fi
   fi
 fi
 [ -f "$PROJECT/quality/run_gate.sh" ] || bad "缺 quality/run_gate.sh"
 [ -f "$PROJECT/quality/aggregate_quality.py" ] || bad "缺 quality/aggregate_quality.py（CLAUDE.md 的分析环命令跑不了）"
 
-# 5b. 工具依赖（quality/deps.conf 不存在就整段跳过）
+# 5b. 工具依赖（workflow/quality/deps.conf 不存在就整段跳过）
 check_deps
 
 # 6. 技能清单与装载
@@ -363,7 +372,7 @@ if grep -q '^\[agents\]' "$CONF" 2>/dev/null; then
     [ -f "$af" ] || continue
     while IFS= read -r p; do
       [ -e "$PROJECT/$p" ] || bad "agent $a.md 的开工先读路径不存在：$p"
-    done < <(grep -oE '`[^`]+`' "$af" 2>/dev/null | tr -d '`' | grep -E '^(pj-config\.md|docs/开发交付/)' | sort -u)
+    done < <(grep -oE '`[^`]+`' "$af" 2>/dev/null | tr -d '`' | grep -E '^(pj-config\.md|workflow/交付/)' | sort -u)
   done
   # 与技能同一判据：软链含绝对路径，进了库换台机器就是断链
   if git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
@@ -376,14 +385,14 @@ if grep -q '^\[agents\]' "$CONF" 2>/dev/null; then
 fi
 
 # 8. 回流入口与偏离台账
-[ -f "$PROJECT/docs/开发交付/回流候选.md" ] || warn "缺 docs/开发交付/回流候选.md（项目 → 脚手架无回路）"
-[ -f "$PROJECT/docs/开发交付/偏离记录.md" ] || warn "缺 docs/开发交付/偏离记录.md（偏离无台账，收尾无从回灌）"
+[ -f "$PROJECT/workflow/交付/回流候选.md" ] || warn "缺 workflow/交付/回流候选.md（项目 → 脚手架无回路）"
+[ -f "$PROJECT/workflow/交付/偏离记录.md" ] || warn "缺 workflow/交付/偏离记录.md（偏离无台账，收尾无从回灌）"
 
 # 8b. 进度：卡片状态的唯一落点。只查「卡片」表：「closed 必须有证据」「状态在枚举内」。
 # 不查里程碑表——它的列不同，状态又是枚举子集，混查会造出假阳性。
-PROG="$PROJECT/docs/开发交付/进度.md"
+PROG="$PROJECT/workflow/交付/进度.md"
 if [ ! -f "$PROG" ]; then
-  bad "缺 docs/开发交付/进度.md（卡片做到哪没有落点，只能靠问人）"
+  bad "缺 workflow/交付/进度.md（卡片做到哪没有落点，只能靠问人）"
 else
   prog_bad="$(awk -F'|' '
     /^## / { in_cards = ($0 ~ /^## 卡片/) ? 1 : 0; next }
@@ -407,7 +416,7 @@ fi
 # 本项目实测两次超限（台账 301 行 / 299 KB、开发状态 448 行 / 206 KB），直到 G 提才被发现。
 # 判据用总字节而不是行数：中文行与英文行差 3 倍，按行数算会被长行逃过去。
 # 超限只 warn 不 bad：新项目还没有归档可拆，把它做成错误会让检查从一开始就红。
-CHAIN_FILES="CLAUDE.md pj-config.md docs/开发交付/工程流程.md docs/开发交付/进度.md docs/开发交付/开发状态.md docs/开发交付/问题台账.md"
+CHAIN_FILES="CLAUDE.md pj-config.md workflow/交付/工程流程.md workflow/交付/进度.md workflow/交付/开发状态.md workflow/交付/问题台账.md"
 BUDGET_KB="${CHAIN_BUDGET_KB:-150}"
 chain_total=0; chain_detail=""
 for f in $CHAIN_FILES; do
@@ -422,13 +431,13 @@ if [ "$chain_total" -gt "$BUDGET_KB" ]; then
 fi
 # 拆过却没留索引 = 证据被埋：归档目录里有文件，主文件里就必须能查到往哪找，
 # 否则「台账唯一落点」变成了「有人记得就行」。
-ADIR="$PROJECT/docs/开发交付/归档"
+ADIR="$PROJECT/workflow/交付/归档"
 if [ -d "$ADIR" ] && [ -n "$(ls -A "$ADIR" 2>/dev/null)" ]; then
-  if [ -f "$PROJECT/docs/开发交付/开发状态.md" ] && ! grep -q '归档' "$PROJECT/docs/开发交付/开发状态.md"; then
-    bad "docs/开发交付/归档/ 里已有文件，但 开发状态.md 没有归档索引（拆出去的东西查不回来）"
+  if [ -f "$PROJECT/workflow/交付/开发状态.md" ] && ! grep -q '归档' "$PROJECT/workflow/交付/开发状态.md"; then
+    bad "workflow/交付/归档/ 里已有文件，但 开发状态.md 没有归档索引（拆出去的东西查不回来）"
   fi
-  if [ -f "$PROJECT/docs/开发交付/问题台账.md" ] && ! grep -q '归档' "$PROJECT/docs/开发交付/问题台账.md"; then
-    bad "docs/开发交付/归档/ 里已有文件，但 问题台账.md 没有归档索引"
+  if [ -f "$PROJECT/workflow/交付/问题台账.md" ] && ! grep -q '归档' "$PROJECT/workflow/交付/问题台账.md"; then
+    bad "workflow/交付/归档/ 里已有文件，但 问题台账.md 没有归档索引"
   fi
 fi
 
@@ -452,9 +461,9 @@ if [ -f "$MANIFEST" ]; then
 fi
 
 # 8b. 术语表：存在但仍是模板占位，commit 的「白话解释」就没有落点
-GLOSSARY="$PROJECT/docs/开发交付/术语表.md"
+GLOSSARY="$PROJECT/workflow/交付/术语表.md"
 if [ -f "$GLOSSARY" ] && grep -q '<术语>' "$GLOSSARY"; then
-  todo "术语表还有占位没填：docs/开发交付/术语表.md（commit/评审的术语解释落点）"
+  todo "术语表还有占位没填：workflow/交付/术语表.md（commit/评审的术语解释落点）"
 fi
 
 # 9. 证据链前置：没有仓库 / 没有 commit，run_gate 的 commit 永远为空，一条证据也攒不下

@@ -43,9 +43,9 @@ BRANCH="$(git -C "$DEST" symbolic-ref --short HEAD 2>/dev/null || echo '<branch>
 
 is_live_ledger() {  # $1=目标绝对路径；活台账是事实唯一落点，重跑/--force 都不该把它清空
   case "$1" in
-    "$DEST/docs/开发交付/进度.md"|"$DEST/docs/开发交付/开发状态.md"|\
-    "$DEST/docs/开发交付/问题台账.md"|"$DEST/docs/开发交付/偏离记录.md"|\
-    "$DEST/docs/开发交付/回流候选.md") return 0 ;;
+    "$DEST/workflow/交付/进度.md"|"$DEST/workflow/交付/开发状态.md"|\
+    "$DEST/workflow/交付/问题台账.md"|"$DEST/workflow/交付/偏离记录.md"|\
+    "$DEST/workflow/交付/回流候选.md") return 0 ;;
   esac
   return 1
 }
@@ -87,11 +87,11 @@ gen() {  # gen <目标>  —— 内容从 stdin 读；存在即保留（先读�
 # ── 质量飞轮：唯一必须落在项目里的部分（含项目自己的门禁命令与历史数据）
 put "$SCAFFOLD/quality/run_gate.sh.tpl"     "$DEST/quality/run_gate.sh" x
 put "$SCAFFOLD/quality/aggregate_quality.py" "$DEST/quality/aggregate_quality.py" x
-put "$SCAFFOLD/quality/gates.conf.example"  "$DEST/quality/gates.conf"
+put "$SCAFFOLD/quality/gates.conf.example"  "$DEST/workflow/quality/gates.conf"
 # 飞轮闸门跟门禁一起落在项目里：run_gate 开跑前要它判批次表，它自己也得能被关批时直接调
 put "$SCAFFOLD/check-flywheel.sh"           "$DEST/quality/check-flywheel.sh" x
 put "$SCAFFOLD/quality/commit-lint.sh"      "$DEST/quality/commit-lint.sh" x
-put "$SCAFFOLD/quality/commit-lint.conf.example" "$DEST/quality/commit-lint.conf.example"
+put "$SCAFFOLD/quality/commit-lint.conf.example" "$DEST/workflow/quality/commit-lint.conf.example"
 
 # ── 项目参数唯一落点
 gen "$DEST/pj-config.md" <<EOF
@@ -109,10 +109,10 @@ gen "$DEST/pj-config.md" <<EOF
 SCAFFOLD_ROOT: $REPO
 脚手架版本: $SCAFFOLD_REV
 脚手架标签: $SCAFFOLD_TAG
-门禁: 见 quality/gates.conf
-文档: docs/开发交付/（开发状态.md 唯一接口，架构师唯一写者）
+门禁: 见 workflow/quality/gates.conf
+文档: workflow/交付/（开发状态.md 唯一接口，架构师唯一写者）
 项目特有 skills: 项目根 skills/（本项目独有；公共可复用的走 回流候选.md）
-术语表: docs/开发交付/术语表.md
+术语表: workflow/交付/术语表.md
 执行形态: <单检出 | git worktree 并行（需 install-skills.sh --worktrees）>
 QA 独立验证: <独立 worktree | 仅独立 BUILD_DIR | 不支持>（不填按不支持）
 QA 构建树: <worktree 根 / BUILD_DIR；仓库外或 .gitignore>
@@ -121,8 +121,8 @@ QA 专用域号段: <a-b | 无>
 环境类型: <wsl2 | linux-desktop | ssh-remote>（决定 tool-bridge.md 走哪条分支）
 产物落点:
   设计文档: <路径>          # 没有就写「无」
-  评审记录: docs/开发交付/<日期>/<卡号>/评审.md
-  复盘报告: docs/开发交付/<日期>/复盘报告-<批次>.md
+  评审记录: workflow/交付/<日期>/<卡号>/评审.md
+  复盘报告: workflow/交付/<日期>/复盘报告-<批次>.md
   门禁产物: quality/runs/<日期>/<run-id>/
 EOF
 
@@ -163,7 +163,7 @@ while IFS='|' read -r tpl_rel tpl_dest tpl_mode || [ -n "$tpl_rel" ]; do
 done < "$TPL_MANIFEST"
 
 # ── 流程索引：指向唯一源，不复制正文
-gen "$DEST/docs/开发交付/工程流程.md" <<EOF
+gen "$DEST/workflow/交付/工程流程.md" <<EOF
 # 工程流程 —— $NAME
 
 > 通用流程与规范不在本项目复制，唯一源见下表。本文件只写本项目特有的增删，差异记进 \`偏离记录.md\`。
@@ -199,17 +199,17 @@ gen "$DEST/docs/开发交付/工程流程.md" <<EOF
 | 决策、裁决、批次叙事 | \`开发状态.md\` | 进度.md、问题台账.md |
 | 与规范不一致的做法 | \`偏离记录.md\` | 开发状态.md |
 | 项目 → 脚手架的候选 | \`回流候选.md\` | 开发状态.md、复盘报告 |
-| 门禁命令与阶段 | \`quality/gates.conf\` | 工程流程.md、pj-config.md |
+| 门禁命令与阶段 | \`workflow/quality/gates.conf\` | 工程流程.md、pj-config.md |
 
 判据：删掉一份文档，另一份还能不能回答它本来要回答的问题？不能，就是重复。
 
 ## 本项目特有
 
-- 门禁命令：\`quality/gates.conf\`
+- 门禁命令：\`workflow/quality/gates.conf\`
 - 里程碑与仓库：\`pj-config.md\`
 - 项目自有技能：\`skills/skills.conf\` 的 \`[project]\` 段
-- 方案模板：\`docs/开发交付/模板/设计提案.md\`（章节 + 必答问题；正式方案路径仍由 pj-config 产物落点声明）
-- 术语表：\`docs/开发交付/术语表.md\`（commit / 评审 / 文档共用；术语唯一落点）
+- 方案模板：\`workflow/交付/模板/设计提案.md\`（章节 + 必答问题；正式方案路径仍由 pj-config 产物落点声明）
+- 术语表：\`workflow/交付/术语表.md\`（commit / 评审 / 文档共用；术语唯一落点）
 - 回流候选：\`回流候选.md\`（项目 → 脚手架的唯一入口）
 - 进度：\`进度.md\`（卡片状态唯一落点；发卡加行、关卡拉证据）
 - 批末飞轮自检：\`bash quality/check-flywheel.sh --project .\`（复盘 + 规则命中表 + 批次指标 + 回流裁决，非 0 不得关批）
@@ -218,12 +218,18 @@ gen "$DEST/docs/开发交付/工程流程.md" <<EOF
 - 提交信息检查：commit-msg 钩子（按 \`core.hooksPath\` 落位）→ \`quality/commit-lint.sh\`（格式 / 分条上限 / 禁代号与署名）
 EOF
 
-# ── 不入库的三类：装载产物（软链含绝对路径）+ 门禁 run 目录（本地证据，不是源码）
+# ── 本地-only：装载产物、工作流状态、门禁脚本/run 都不进产品仓库
 GI="$DEST/.gitignore"
+LOCAL_ONLY='/.claude/
+/workflow/
+/quality/
+/skills/
+/CLAUDE.md
+/pj-config.md'
 if [ ! -f "$GI" ]; then
-  printf '/.claude/\nquality/runs/\n' > "$GI"; echo "[写入] .gitignore"; written=$((written+1))
+  printf '%s\n' "$LOCAL_ONLY" > "$GI"; echo "[写入] .gitignore"; written=$((written+1))
 else
-  for ig in '/.claude/' 'quality/runs/'; do
+  for ig in $LOCAL_ONLY; do
     if ! grep -qxF "$ig" "$GI"; then
       printf '%s\n' "$ig" >> "$GI"; echo "[追加] .gitignore: $ig"; written=$((written+1))
     fi
@@ -264,8 +270,8 @@ fi
 
 # ── 批次日期目录：只建一层。卡目录在发卡时按 SOP §9.1 创建，避免 bootstrap 先长出一套过时布局
 BATCH_DATE="$(date +%F)"
-mkdir -p "$DEST/docs/开发交付/$BATCH_DATE"
-echo "[写入] docs/开发交付/$BATCH_DATE/"
+mkdir -p "$DEST/workflow/交付/$BATCH_DATE"
+echo "[写入] workflow/交付/$BATCH_DATE/"
 echo "       卡目录 $BATCH_DATE/<卡号>/ 在发卡时创建，布局见 SOP §9.1（卡.md / thread.md / 交接.md / 评审.md）"
 
 echo "=== Scaffold 布设：$DEST（写入 $written / 保留 $kept）==="
@@ -284,12 +290,12 @@ bash "$SCAFFOLD/check-deploy.sh" --project "$DEST" || true
 
 echo "下一步:"
 echo "  1) 填 pj-config.md 的 <占位>"
-echo "     术语表按需填：docs/开发交付/术语表.md（commit / 评审的白话解释落点）"
-echo "  2) 填 quality/gates.conf（换成本项目真实命令；示例是 C++ 口径）"
-echo "     可选：填 quality/deps.conf（门禁工具清单，check-deploy --deps 提前报缺失）"
+echo "     术语表按需填：workflow/交付/术语表.md（commit / 评审的白话解释落点）"
+echo "  2) 填 workflow/quality/gates.conf（换成本项目真实命令；示例是 C++ 口径）"
+echo "     可选：填 workflow/quality/deps.conf（门禁工具清单，check-deploy --deps 提前报缺失）"
 if [ "$WITH_GIT" -eq 1 ]; then
-  echo "  3) git add -A && git commit -m 'chore(scaffold): 初始化项目骨架' -m '1. 首次布设：填 pj-config 与 gates.conf'"
-  echo "     —— 提交信息必须带分条正文（commit-msg 钩子会拦，规则见 policies/commit-messages.md）"
+  echo "  3) git add <产品文件> .gitignore && git commit -m 'chore(scaffold): 初始化项目骨架' -m '1. 首次布设：填 pj-config 与 workflow/quality/gates.conf'"
+  echo "     —— 脚手架产出已在 .gitignore；提交信息必须带分条正文（commit-msg 钩子会拦，规则见 policies/commit-messages.md）"
   echo "  4) bash quality/run_gate.sh <batch标记> --stage S0 试跑首个批次"
   echo "     —— 示例 gates.conf 含 S1+ 门；不给 --stage 会被拒（不是失败，是缺阶段）"
   echo "  5) 让 AI 从项目根 CLAUDE.md 开始读"
