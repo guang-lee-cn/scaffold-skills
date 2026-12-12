@@ -30,6 +30,8 @@ project/
 
 `docs/design/`、`docs/figures/`、`docs/参考/` 留在产品仓库，正常入库。
 
+本地-only 目录（`quality/`、`skills/`、`build/`、`target/`）各带一份 `README.md`：它们没有自己的 `.git`，在该目录里跑 `git log` 会向上显示产品仓库记录，不代表这些文件被跟踪。
+
 ## 2. 工作流仓库放什么
 
 **进 `workflow/.git`：**

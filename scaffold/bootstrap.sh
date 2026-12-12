@@ -78,6 +78,15 @@ put() {  # put <源文件> <目标> [x]
   echo "[写入] ${dst#"$DEST"/}"; written=$((written+1))
 }
 
+local_only_note() {  # local_only_note <目录> <标题> <说明>
+  local dir="$1" title="$2" body="$3"
+  local dst="$DEST/$dir/README.md"
+  [ -e "$dst" ] && return 0
+  mkdir -p "$DEST/$dir"
+  printf '# %s\n\n%s\n' "$title" "$body" > "$dst"
+  echo "[写入] ${dst#"$DEST"/}"
+}
+
 gen() {  # gen <目标>  —— 内容从 stdin 读；存在即保留（先读完并丢弃 stdin）
   local dst="$1"
   if [ -e "$dst" ]; then
@@ -300,6 +309,13 @@ if [ "$WITH_SKILLS" -eq 1 ]; then
   echo "--- 装载角色定义 ---"
   bash "$SCAFFOLD/install-agents.sh" --project "$DEST" || echo "[警告] 角色定义未全部就绪，按上面提示补清单后重跑"
 fi
+
+local_only_note quality "quality/（本地-only）" "本目录没有自己的 .git；在这里跑 git log 会向上显示产品仓库记录，不代表这些文件被跟踪。脚本与 runs 不跟踪；需要历史的配置在 workflow/quality/。"
+local_only_note skills "skills/（本地-only）" "本目录没有自己的 .git；git log 会向上显示产品仓库记录。技能清单与项目技能不跟踪；公共技能来自 SCAFFOLD_ROOT。"
+case "$LANG_CODE" in
+  cpp) local_only_note build "build/（本地-only）" "构建产物目录，没有自己的 .git；git log 会向上显示产品仓库记录。不要提交。" ;;
+  rust) local_only_note target "target/（本地-only）" "cargo 构建产物目录，没有自己的 .git；git log 会向上显示产品仓库记录。不要提交。" ;;
+esac
 
 echo "--- 布设自检 ---"
 bash "$SCAFFOLD/check-deploy.sh" --project "$DEST" || true
