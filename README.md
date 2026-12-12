@@ -62,6 +62,8 @@ scaffold-skills/
 
 **项目脚手架**（在新项目里）：
 
+> 平台前提：POSIX shell（bash）+ 符号链接；Windows 请在 WSL 内执行。
+
 ```bash
 bash scaffold/bootstrap.sh <项目名> [--lang cpp|rust|python]  # 骨架 + 装技能 + 装提交钩子 + 自检
 ```

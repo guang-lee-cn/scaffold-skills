@@ -25,6 +25,8 @@
 
 ## 一条命令布设
 
+> 平台前提：POSIX shell（bash）+ 符号链接；Windows 请在 WSL 内执行。
+
 ```bash
 bash scaffold/bootstrap.sh <项目名> [目标目录] [--lang cpp|rust|python]  # 骨架 + 装技能 + 自检
 bash scaffold/check-deploy.sh --project <项目根>    # 随时随地复查布设是否还成立

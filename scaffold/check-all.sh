@@ -37,7 +37,31 @@ deploy_smoke() {
   return 0
 }
 
+check_platform_note() {
+  grep -q '平台前提' "$REPO/README.md" && grep -q '平台前提' "$SCAFFOLD/README.md"
+}
+
+check_commit_type_enum() {
+  local md lint
+  md="$(awk '/^## 2\. type 枚举/{found=1; next} found && NF {print; exit}' \
+    "$SCAFFOLD/policies/commit-messages.md" | grep -oE '`[^`]+`' | tr -d '`' | sort)"
+  lint="$(sed -n "s/^TYPES='\(.*\)'$/\1/p" "$SCAFFOLD/quality/commit-lint.sh" |
+    tr ' ' '\n' | sort)"
+  if [ -z "$md" ] || [ -z "$lint" ]; then
+    echo "[FAIL] 无法从 commit-messages.md 或 commit-lint.sh 提取 type 枚举"
+    return 1
+  fi
+  if [ "$md" != "$lint" ]; then
+    diff -u <(printf '%s\n' "$md") <(printf '%s\n' "$lint")
+    echo "[FAIL] type 枚举分叉：commit-messages.md vs commit-lint.sh"
+    return 1
+  fi
+  return 0
+}
+
 run "skill-lint" python3 "$SCAFFOLD/skill-lint.py"
+run "platform note" check_platform_note
+run "commit type enum" check_commit_type_enum
 run "deploy smoke" deploy_smoke
 run "check-assets --selftest" bash "$SCAFFOLD/check-assets.sh" --selftest
 run "commit-lint --selftest" bash "$SCAFFOLD/quality/commit-lint.sh" --selftest
