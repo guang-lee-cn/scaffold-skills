@@ -67,6 +67,7 @@ run "check-assets --selftest" bash "$SCAFFOLD/check-assets.sh" --selftest
 run "commit-lint --selftest" bash "$SCAFFOLD/quality/commit-lint.sh" --selftest
 run "check-flywheel --selftest" bash "$SCAFFOLD/check-flywheel.sh" --selftest
 run "commit-evals --selftest" bash "$REPO/evals/commit/run.sh" --selftest
+run "skill-evals --selftest" bash "$REPO/evals/skills/run.sh" --selftest
 run "third-party catalog" python3 "$REPO/3rd/check-updates.py" --offline
 
 echo "== shell syntax"
@@ -96,6 +97,7 @@ python_files=(
   "$SCAFFOLD/skill-lint.py"
   "$SCAFFOLD/quality/aggregate_quality.py"
   "$REPO/evals/commit/score.py"
+  "$REPO/evals/skills/score.py"
   "$REPO/3rd/check-updates.py"
 )
 for f in "${python_files[@]}"; do

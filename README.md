@@ -54,6 +54,7 @@ scaffold-skills/
 │   ├── notion-diagram/             # 文档风格架构图（SVG）
 │   └── essential-tool-install/     # 关键工具缺失即上报，不降级
 ├── evals/commit/                   # 仓库内回归（不部署）：提交信息行为回归
+├── evals/skills/                   # 仓库内回归（不部署）：router / iso / ai-code-review
 ├── 3rd/                            # 第三方技能库监控与引用（不部署）
 └── review/                         # 仓库内回流审计（append-only，不部署）
 ```

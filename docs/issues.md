@@ -8,7 +8,7 @@
 
 | 编号 | 定级 | 现象 | 根因类别 | 状态 |
 |---|---|---|---|---|
-| I-01 | P1 | 16 个技能中只有 `commit-message` 有回归脚手架，且无任何真实模型产出样本 | 测试缺口 | open |
+| I-01 | P1 | 16 个技能中只有 `commit-message` 有回归脚手架，且无任何真实模型产出样本 | 测试缺口 | closed |
 | I-02 | P1 | commit type 枚举在规范与 lint 各存一份文本，无机械比对 | 工具或门禁缺陷 | closed |
 | I-03 | P2 | 当前 HEAD 下 bootstrap 的新项目，`check-deploy` 必然出一条无法消除的版本警告 | 工具或门禁缺陷 | open |
 | I-04 | P2 | 仓库未声明平台前提，而装载依赖符号链接 | 需求/规范缺失 | closed |
@@ -24,6 +24,7 @@
 - **验证方式**：新增至少一个技能的回归目录，含 3 个以上真实场景；`example-bad` 候选全部被判红、`example-good` 全部通过。回退判据本身则负样例转绿。
 - **本可被哪道门禁发现**：无——需要新增 `skill-evals`。
 - **备注**：与 `policies/commit-messages.md:80`「规则没进执行路径，就等于没有规则」为同一判据，本仓自身未对该判据闭合。
+- **关闭证据**：新增 `evals/skills/`，覆盖 `router` / `iso` / `ai-code-review` 各 3 个场景；`check-all` 的 `skill-evals --selftest` 通过（example-good 全过、example-bad 全失败）。
 
 ## I-02 type 枚举双文本
 

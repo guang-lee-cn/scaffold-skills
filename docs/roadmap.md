@@ -35,9 +35,9 @@
 
 ## 遗留 issues（来自 `docs/issues.md`）
 
-> 不阻塞 rc.7；按价值排序。I-01 是剩余里价值最高的一项，不建议降级。
+> 不阻塞 rc.7；按价值排序。I-01 已完成，其余保留。
 
-- [ ] **I-01 P1**：给 `router` / `iso` / `ai-code-review` 建最小 skill-evals（至少 3 个真实场景，good/bad 候选）
+- [x] **I-01 P1**：给 `router` / `iso` / `ai-code-review` 建最小 skill-evals（3 技能 × 3 场景，good/bad 候选）
 - [ ] **I-03 P2**：非 tag HEAD 的版本警告改成可操作提示（用 tag worktree / 接受 dev 并记偏离），不是“零警告”
 - [ ] **I-05 P3**：`skills/review/` 与根 `review/` 的命名歧义，补说明或重命名
 - [ ] **I-06 P3**：根 README 与 `scaffold/README` 目录清单去重，只留一份权威
