@@ -213,10 +213,23 @@ else
     END { print n+0 }' "$PJ")"
   [ "${n:-0}" -gt 0 ] && todo "pj-config.md 还有 $n 个占位没填"
   # 版本漂移：模板只在 bootstrap 时落盘，脚手架前进后项目里的索引可能已过期
-  rec="$(sed -n 's/^脚手架版本:[[:space:]]*//p' "$PJ" | head -1)"
-  cur="$(git -C "${root:-$REPO}" rev-parse --short HEAD 2>/dev/null || true)"
-  if [ -n "$rec" ] && [ -n "$cur" ] && [ "$rec" != "$cur" ]; then
-    warn "脚手架已更新（pj-config 记 $rec / 当前 $cur）：规范可能变了，核对差异后按需同步"
+  rec_tag="$(sed -n 's/^脚手架标签:[[:space:]]*//p' "$PJ" | head -1)"
+  if [ -n "$rec_tag" ]; then
+    cur_tag="$(git -C "${root:-$REPO}" describe --tags --always 2>/dev/null || true)"
+    if [ -z "$cur_tag" ]; then
+      bad "SCAFFOLD_ROOT 不是 git 仓库或无法识别版本：pj-config 记 $rec_tag"
+    elif [ "$rec_tag" != "$cur_tag" ]; then
+      bad "脚手架版本不一致：pj-config 记 $rec_tag / SCAFFOLD_ROOT 是 $cur_tag（生产项目应指向记录的 tag worktree）"
+    elif printf '%s' "$cur_tag" | grep -q -- '-g[0-9a-f]'; then
+      warn "SCAFFOLD_ROOT 不在 tag 点上（$cur_tag）；生产项目建议用 tag worktree"
+    fi
+  else
+    # 旧项目没有标签字段：退回短哈希提醒，避免历史项目一升级就红
+    rec="$(sed -n 's/^脚手架版本:[[:space:]]*//p' "$PJ" | head -1)"
+    cur="$(git -C "${root:-$REPO}" rev-parse --short HEAD 2>/dev/null || true)"
+    if [ -n "$rec" ] && [ -n "$cur" ] && [ "$rec" != "$cur" ]; then
+      warn "脚手架已更新（pj-config 记 $rec / 当前 $cur）：规范可能变了，核对差异后按需同步"
+    fi
   fi
 fi
 

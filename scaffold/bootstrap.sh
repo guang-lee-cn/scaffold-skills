@@ -25,6 +25,7 @@ DEST="${DEST:-$PWD/$NAME}"
 mkdir -p "$DEST"
 DEST="$(cd "$DEST" && pwd)"
 SCAFFOLD_REV="$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+SCAFFOLD_TAG="$(git -C "$REPO" describe --tags --always 2>/dev/null || echo unknown)"
 written=0; kept=0
 
 # 工作区。先判「目标在不在某个仓库里」：rev-parse 会向上找，光看 --git-dir 会把外层仓库当成自己的。
@@ -107,6 +108,7 @@ gen "$DEST/pj-config.md" <<EOF
 里程碑: <M0-M7 占位>
 SCAFFOLD_ROOT: $REPO
 脚手架版本: $SCAFFOLD_REV
+脚手架标签: $SCAFFOLD_TAG
 门禁: 见 quality/gates.conf
 文档: docs/开发交付/（开发状态.md 唯一接口，架构师唯一写者）
 项目特有 skills: 项目根 skills/（本项目独有；公共可复用的走 回流候选.md）
@@ -129,6 +131,13 @@ EOF
 PJ_FILE="$DEST/pj-config.md"
 if grep -q '^脚手架版本:' "$PJ_FILE"; then
   sed "s|^脚手架版本:.*|脚手架版本: $SCAFFOLD_REV|" "$PJ_FILE" > "$PJ_FILE.tmp" \
+    && mv "$PJ_FILE.tmp" "$PJ_FILE"
+fi
+if grep -q '^脚手架标签:' "$PJ_FILE"; then
+  sed "s|^脚手架标签:.*|脚手架标签: $SCAFFOLD_TAG|" "$PJ_FILE" > "$PJ_FILE.tmp" \
+    && mv "$PJ_FILE.tmp" "$PJ_FILE"
+elif grep -q '^脚手架版本:' "$PJ_FILE"; then
+  sed "/^脚手架版本:/a 脚手架标签: $SCAFFOLD_TAG" "$PJ_FILE" > "$PJ_FILE.tmp" \
     && mv "$PJ_FILE.tmp" "$PJ_FILE"
 fi
 
@@ -174,6 +183,7 @@ gen "$DEST/docs/开发交付/工程流程.md" <<EOF
 | Agent 协作介质与裁剪 | \`$REPO/scaffold/policies/agent-comms-media.md\` |
 | 跨环境文件操作与命令执行（wsl2 / 本地 / 远程） | \`$REPO/scaffold/policies/tool-bridge.md\` |
 | 规范该写什么（约束/判据/手段）、DoD 四块、规则的准入与退役 | \`$REPO/scaffold/policies/constraints-and-criteria.md\` |
+| 本地工作流仓库（历史与边界） | \`$REPO/scaffold/policies/workflow-repo.md\` |
 | 角色规范骨架（Dev / QA） | \`$REPO/scaffold/templates/role-dev.tpl\`、\`role-qa.tpl\` |
 | 提交信息格式 | \`$REPO/scaffold/policies/commit-messages.md\` |
 | 技能写作原则 | \`$REPO/scaffold/policies/skill-writing-principles.md\` |
