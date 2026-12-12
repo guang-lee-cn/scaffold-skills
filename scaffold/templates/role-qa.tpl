@@ -91,7 +91,7 @@
 独立评审的证据不能只来自 Dev 的构建目录。QA 在**独立 worktree + 独立 `BUILD_DIR`** 里复现与变异：
 
 - **源码**：从被评审 commit 建独立 worktree（`git worktree add --detach <路径> <commit>`）或 clean copy；不复用 Dev 工作区，不复用 Dev 的 `BUILD_DIR`。
-- **构建**：独立 `BUILD_DIR`（仓库外或 `.gitignore`），configure 旗标与批次门禁同源（引用 `pj-config.md` 的「QA 独立验证」参数与门禁脚本的 build face）。旗标不同只能作辅助证据，不能据此判"门禁该绿而红"。
+- **构建**：独立 `BUILD_DIR`（仓库外或 `.gitignore`）。复现/判定门禁结论时，configure 旗标与批次门禁同源（引用 `pj-config.md` 的「QA 独立验证」参数与门禁脚本的 build face）；探索盲区时可用不同旗标、消毒器或故障注入，但要在报告里写明差异，标为辅助证据，不能据此判"门禁该绿而红"。
 - **范围**：只构建本卡受影响的目标与相关用例；整批 `run_gate.sh` 仍由架构师跑。独立构建不是第二套全量门禁。
 - **资源**：重构建前取全局构建锁（`pj-config.md` 登记）；不与批次门禁、sanitizer、valgrind 并发。DDS / 端口类用例使用 `pj-config.md` 登记的 QA 专用域号段；没有专用段就只跑不依赖共享资源的用例，并在报告里写"未跑 + 原因"。
 - **产物**：commit、worktree 路径、`BUILD_DIR`、configure 旗标、命令与结果写进报告。这是**交叉验证**，不是证据级 run，不替代架构师的 `quality/runs/` 批次门禁；性能数字不取自这里。
