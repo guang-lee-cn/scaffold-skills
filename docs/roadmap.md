@@ -32,3 +32,12 @@
 
 - **superpowers**：`obra/superpowers`，MIT，官方 marketplace 插件；15 个组合技能，最新 `v7.1.0`（2026-12-12），最新提交 `522986da`。更新重点是减少不必要的提问、小修可跳过设计/计划、worktree 与未提交文件的安全清理、执行计划不在 `main` 上擅自提交。可借鉴其“快路径 + 安全清理”，不要替换本仓的项目门禁/证据/飞轮。
 - **pstack**：上游 `cursor/plugins` 的 `harness/pstack/claude-code`，当前 `0.15.51`，60 个技能、23 个 playbook、23 条 principle，`poteto-mode` 编排；Cursor-first。Claude Code 端口落后：`shiwenbin1617/pstack` 同步到 `0.15.36`（2026-11-12），`anhermon/pstack-claude` 基于 `0.15.10`（2026-10-04）。若要采用，优先上游或更新端口；不要直接引旧端口。pstack 与 `iso` / `router` / `ai-code-review` 重叠大，适合按 playbook/principle 选摘，不适合整包并入。
+
+## 遗留 issues（来自 `docs/issues.md`）
+
+> 不阻塞 rc.7；按价值排序。I-01 是剩余里价值最高的一项，不建议降级。
+
+- [ ] **I-01 P1**：给 `router` / `iso` / `ai-code-review` 建最小 skill-evals（至少 3 个真实场景，good/bad 候选）
+- [ ] **I-03 P2**：非 tag HEAD 的版本警告改成可操作提示（用 tag worktree / 接受 dev 并记偏离），不是“零警告”
+- [ ] **I-05 P3**：`skills/review/` 与根 `review/` 的命名歧义，补说明或重命名
+- [ ] **I-06 P3**：根 README 与 `scaffold/README` 目录清单去重，只留一份权威
