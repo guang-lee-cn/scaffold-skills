@@ -13,9 +13,9 @@
 | I-07 | P1 | 枚举的第三处 `skills/commit-message/SKILL.md` 已分叉，`check_commit_type_enum` 不覆盖它 | 工具或门禁缺陷 | closed |
 | I-08 | P1 | 评测场景 04、09 声明枚举外 type，当前规范下恒红，自检只跑前 2 个场景故未暴露 | 测试缺口 | closed |
 | I-09 | P1 | `--selftest` 遍历全部候选目录，仓库一旦出现真实模型样本即判「未知候选目录」而红 | 工具或门禁缺陷 | closed |
-| I-11 | P1 | 根 README 技能清单 15 条 vs catalog 16 技能，缺 `research`；同一清单三处维护 | 工具或门禁缺陷 | verifying |
-| I-12 | P1 | 评测全量退出码把「候选质量」与「工具健康」混同；`check-all` 只跑 `--selftest` | 工具或门禁缺陷 | verifying |
-| I-13 | P1 | `docs/` 索引第一条链接指向未入库的本地 PDF；断链检查不含 `docs/` 与根 README | 工具或门禁缺陷 | verifying |
+| I-11 | P1 | 根 README 技能清单 15 条 vs catalog 16 技能，缺 `research`；同一清单三处维护 | 工具或门禁缺陷 | closed |
+| I-12 | P1 | 评测全量退出码把「候选质量」与「工具健康」混同；`check-all` 只跑 `--selftest` | 工具或门禁缺陷 | closed |
+| I-13 | P1 | `docs/` 索引第一条链接指向未入库的本地 PDF；断链检查不含 `docs/` 与根 README | 工具或门禁缺陷 | closed |
 | I-10 | P2 | 项目 `workflow/quality/commit-lint.conf` 可覆盖 `TYPES`，部署后仍能绕过冻结枚举 | 工具或门禁缺陷 | open |
 | I-03 | P2 | 当前 HEAD 下 bootstrap 的新项目，`check-deploy` 必然出一条无法消除的版本警告 | 工具或门禁缺陷 | open |
 | I-04 | P2 | 仓库未声明平台前提，而装载依赖符号链接 | 需求/规范缺失 | closed |
@@ -55,7 +55,7 @@
 - **验证方式**：`check_commit_type_enum` 的扫描面扩到 conf 示例、技能表与评测场景；规范 / lint / conf 示例必须完全相等，技能表不得含枚举外 type 且除 `merge` 外不得缺骨架，场景 type 必须落在枚举内。任一处越界即失败。
 - **本可被哪道门禁发现**：无——`enum-consistency` 的扫描面少一个文件。
 - **备注**：`commit-messages.md:3` 修复前记「实测已经分叉过三次」，本处为第四次，且发生在断言落地之后；现记为四次。
-- **关闭证据**：枚举扩为 10 项，新增 `perf`、`revert`（规范、lint 默认值、`commit-lint.conf.example` 三处同步）；`check_commit_type_enum` 同时校验技能表与评测场景。负例：在 `SKILL.md` 表加 `build` 后 `check-all` 报「含枚举外 type」并失败，恢复后通过。
+- **关闭证据**：枚举扩为 10 项，新增 `perf`、`revert`（规范、lint 默认值、`commit-lint.conf.example` 三处同步）；`check_commit_type_enum` 同时校验技能表与评测场景。负例：在 `SKILL.md` 表加 `build` 后 `check-all` 报「含枚举外 type」并失败，恢复后通过。提交 `ae61566`。
 
 ## I-08 两个评测场景恒红
 
@@ -65,7 +65,7 @@
 - **分类**：测试缺口。
 - **验证方式**：二选一并写入场景文件——把 `perf`、`revert` 补进冻结枚举与 lint（同时修 I-07），或把这两个场景的 type 改成枚举内的值；改完后 `run.sh` 全量输出中这两个场景可判 PASS / FAIL。
 - **本可被哪道门禁发现**：无——需要 `commit-evals` 增加全量断言：任一声明 type 不在枚举内即失败。
-- **关闭证据**：04/09 的 type 已入枚举；`evals/commit/run.sh` 在遍历候选前校验全部场景，越界即退出 2，`--selftest` 同样触发。doubao 全量矩阵从 8 PASS / 2 FAIL 变为 9 PASS / 1 FAIL；04 仍失败是候选正文漏「批量」与证据词，不再是形状恒红。
+- **关闭证据**：04/09 的 type 已入枚举；`evals/commit/run.sh` 在遍历候选前校验全部场景，越界即退出 2，`--selftest` 同样触发。doubao 全量矩阵从 8 PASS / 2 FAIL 变为 9 PASS / 1 FAIL；04 仍失败是候选正文漏「批量」与证据词，不再是形状恒红。提交 `ae61566`。
 
 ## I-09 selftest 与真实候选互斥
 
@@ -75,7 +75,7 @@
 - **分类**：工具或门禁缺陷。
 - **验证方式**：`candidates/` 同时存在 `example-*` 与真实模型目录时，`--selftest` 只跑两个内置样例并通过；不带参数跑全量时两者都出结果。
 - **本可被哪道门禁发现**：无——selftest 自身没有覆盖「存在额外目录」这个输入。
-- **关闭证据**：`evals/commit/run.sh` 与 `evals/skills/run.sh` 的 `model_dirs` 构造在 selftest 分支收窄为两个内置样例。`candidates/doubao/` 在位时 `run.sh --selftest` 输出 4 行（2 场景 × 2 样例）并 ok，`check-all` 回到「错误 0」；不带参数的全量仍出 14 行（2 样例 + 10 条 doubao）。负例有效：把 `example-good/01-feat-restart.txt` 改为 `feat: 无正文` 后 selftest 报「example-good 应 PASS 却失败」，恢复后 ok。
+- **关闭证据**：`evals/commit/run.sh` 与 `evals/skills/run.sh` 的 `model_dirs` 构造在 selftest 分支收窄为两个内置样例。`candidates/doubao/` 在位时 `run.sh --selftest` 输出 4 行（2 场景 × 2 样例）并 ok，`check-all` 回到「错误 0」；不带参数的全量仍出 14 行（2 样例 + 10 条 doubao）。负例有效：把 `example-good/01-feat-restart.txt` 改为 `feat: 无正文` 后 selftest 报「example-good 应 PASS 却失败」，恢复后 ok。提交 `ae61566`。
 
 ## I-11 根 README 技能清单漂移
 
@@ -86,7 +86,7 @@
 - **验证方式**：删除根 README 的逐技能清单，只留指针；根 README 的 `skills/` 段子项数为 0，`skills/README.md` 与 catalog 仍为 16，`check-all` 错误 0。
 - **本可被哪道门禁发现**：无——`check_skills_readme()` 的扫描面不含根 README。
 - **备注**：外部评审 P1-1；采用方案 2（指针），不扩解析器。根 README 的 `review/incident-review/` 会让按单段名提取的正则把 `review` 当技能名，已验证该修法会误报。
-- **修复**：根 README `skills/` 段改为一行指针（清单见 `skills/README.md`）。待提交，故状态 `verifying`。
+- **关闭证据**：根 README `skills/` 段改为一行指针（清单见 `skills/README.md`）；子项数为 0，`skills/README.md` 与 catalog 仍为 16，`check-all` 错误 0。提交 `ae61566`。
 
 ## I-12 评测退出码混同
 
@@ -97,7 +97,7 @@
 - **验证方式**：`--check` 与 `candidates/<模型>/expected.txt` 逐条比对；期望不符退出 1，期望文件缺失/格式错误/期望与候选对不上退出 3；报告模式在评分器正常时退出 0，评分器异常退出 3；`--selftest` 仍验证 example-good/bad。负例：把 04 的期望改成 PASS → 1；删掉 `expected.txt` → 3。
 - **本可被哪道门禁发现**：无——修复前 `check-all` 只跑 selftest。
 - **修复**：两个 `run.sh` 增加 report / `--check` / `--selftest` 三模式；`evals/commit/candidates/doubao/expected.txt` 记录 10 个场景的基线（04 为已知候选 FAIL）；`check-all` 增加两条 `--check` 门禁。报告模式与 `--check` 都不再把候选 FAIL 当作工具故障。
-- **关闭证据**：`commit-evals --check` 输出 10 条真实候选一致；`skill-evals --check` 通过；`check-all` 错误 0。待提交，故状态 `verifying`。
+- **关闭证据**：`commit-evals --check` 输出 10 条真实候选一致；`skill-evals --check` 通过；`check-all` 错误 0。提交 `ae61566`。
 
 ## I-13 docs 索引死链
 
@@ -108,7 +108,7 @@
 - **验证方式**：`skill-lint` 错误 0；临时在 `docs/` 与根 README 各加一条不存在的相对链接，必须报断链。
 - **本可被哪道门禁发现**：无——断链检查的扫描面不含 `docs/` 与根 README。
 - **修复**：该行改为非链接的本地资料说明；`check_links()` 扫描面加入 `docs/` 与根 README，并跳过本地 `_cache/`；`.gitignore` 加 `docs/*.pdf`。负例：`docs/__tmp_bad_link.md` 与根 README 临时死链均被报出；负例文件已删、README 已恢复。
-- **关闭证据**：`skill-lint` 16 技能 / 错误 0；`check-all` 错误 0。待提交，故状态 `verifying`。
+- **关闭证据**：`skill-lint` 16 技能 / 错误 0；`check-all` 错误 0。提交 `ae61566`。
 
 ## I-10 项目配置可覆盖枚举
 
