@@ -28,6 +28,8 @@ def provenance(d):
         commit, dirty = g.get("commit", ""), g.get("dirty", -1)
     else:
         commit, dirty = d.get("commit", ""), -1
+    if d.get("batch_gate") == "bypassed":
+        return False, (commit[:8] + " 开批例外") if commit else "开批例外"
     if commit and dirty == 0:
         return True, commit[:8]
     if not commit:

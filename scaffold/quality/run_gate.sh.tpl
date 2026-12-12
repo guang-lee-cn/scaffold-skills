@@ -1,7 +1,7 @@
 #!/bin/bash
 # 数据飞轮-采集环（Scaffold 通用门禁）：逐门禁执行 gates.conf → quality/runs/<日期>/<run-id>/
 #   每次 run 一个目录：<run-id>/summary.json 汇总；<gate>/gate.json + stdout.log + stderr.log 留单门明细
-# 用法：bash quality/run_gate.sh [--stage Sx] [batch标记] [checkpoint] [gate ...] [--allow-dirty] [--allow-open-batches]
+# 用法：bash quality/run_gate.sh [--stage Sx] [batch标记] [checkpoint] [gate ...] [--allow-dirty] [--allow-open-batches=<原因>]
 #   batch 缺省为 UTC 日期；run-id = <batch>-<UTC 时间戳>Z（例 EP-01-20261027T061500Z）
 #   阶段：--stage Sx（或第一个位置参数本身是 S<n>，或环境变量 GATE_STAGE）；gates.conf
 #         里有阶段门禁而没给阶段 => FAIL。未到启用阶段的记录 SKIP(77)，不计入 PASS。
@@ -23,12 +23,13 @@ TMP="$DIR/.gates.tmp"
 
 usage() {
   cat <<'EOF'
-用法：bash quality/run_gate.sh [--stage Sx] [batch标记] [--allow-dirty] [--allow-open-batches]
+用法：bash quality/run_gate.sh [--stage Sx] [batch标记] [--allow-dirty] [--allow-open-batches=<原因>]
   batch 缺省为 UTC 日期；run-id = <batch>-<UTC时间戳>Z
   产物：quality/runs/<日期>/<run-id>/{summary.json, <gate>/{gate.json,stdout.log,stderr.log}}
   --stage S<n>           启用到第 n 阶段的门（未到的记 SKIP(77)，不算 PASS）
   --allow-dirty          脏树也开跑（该 run 记 dirty>0，不是证据级）
-  --allow-open-batches   上一批未关闭也开跑（新项目接手旧进度表时用）
+  --allow-open-batches=<原因>  上一批未关闭也开跑；必须写原因，记入 docs/开发交付/开批例外.md，
+                        该 run 记 batch_gate=bypassed，不是证据级
 EOF
 }
 
@@ -45,11 +46,16 @@ STAGE_NAME=""
 STAGE_EXPLICIT=0
 ALLOW_DIRTY=0
 ALLOW_OPEN_BATCHES=0
+ALLOW_OPEN_REASON=""
+BATCH_GATE="enforced"
 POSITIONAL=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --allow-dirty) ALLOW_DIRTY=1; shift ;;
-    --allow-open-batches) ALLOW_OPEN_BATCHES=1; shift ;;
+    --allow-open-batches=*) ALLOW_OPEN_BATCHES=1; ALLOW_OPEN_REASON="${1#--allow-open-batches=}"; shift ;;
+    --allow-open-batches)
+      echo "FAIL: --allow-open-batches 必须带理由：--allow-open-batches='<原因>'" >&2
+      exit 1 ;;
     --stage)
       [ $# -ge 2 ] || { echo "FAIL: --stage needs a value (e.g. --stage S2)" >&2; exit 1; }
       [ "$STAGE_EXPLICIT" -eq 0 ] || { echo "FAIL: --stage given twice" >&2; exit 1; }
@@ -68,6 +74,20 @@ FILTER=("$@")
 [ -n "$BATCH" ] || BATCH="$(date -u +%F)"
 
 trim() { local s="$1"; s="${s#"${s%%[![:space:]]*}"}"; s="${s%"${s##*[![:space:]]}"}"; printf '%s' "$s"; }
+
+if [ "$ALLOW_OPEN_BATCHES" -eq 1 ]; then
+  ALLOW_OPEN_REASON="$(trim "$ALLOW_OPEN_REASON")"
+  [ -n "$ALLOW_OPEN_REASON" ] || { echo "FAIL: --allow-open-batches 必须带非空理由" >&2; exit 1; }
+  EXC="$ROOT/docs/开发交付/开批例外.md"
+  [ -d "$(dirname "$EXC")" ] || { echo "FAIL: 缺 docs/开发交付；先 bootstrap 再开批" >&2; exit 1; }
+  if [ ! -f "$EXC" ]; then
+    printf '# 开批例外\n\n> `--allow-open-batches` 必须留理由；项目结束复审逐条裁决。\n\n| 时间 | 批次 | 理由 |\n|---|---|---|\n' > "$EXC"
+  fi
+  reason="${ALLOW_OPEN_REASON//|/\\|}"
+  printf '| %s | %s | %s |\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$BATCH" "$reason" >> "$EXC"
+  BATCH_GATE="bypassed"
+  echo "[警告] 开批例外已记录：$EXC"
+fi
 
 # ---- 阶段与位置参数：先校验再使用，缺上下文一律 FAIL，不折成 S0 --------------
 # 全量校验阶段字段：只在校中被选中的门禁上查，触发时 run 目录与部分 gate.json
@@ -336,10 +356,10 @@ while IFS='|' read -r name cmd re stage profile || [ -n "$name" ]; do
   fi
 done < "$CFG"
 
-python3 - "$BATCH" "$QUALITY" "$ROOT" "$run_dir" "$TMP" "$run_id" "$STAGE_NAME" "$CHECKPOINT" <<'PYEOF'
+python3 - "$BATCH" "$QUALITY" "$ROOT" "$run_dir" "$TMP" "$run_id" "$STAGE_NAME" "$CHECKPOINT" "$BATCH_GATE" <<'PYEOF'
 import json, os, subprocess, sys
 
-batch, quality, root, run_dir, manifest, run_id, stage, checkpoint = sys.argv[1:9]
+batch, quality, root, run_dir, manifest, run_id, stage, checkpoint, batch_gate = sys.argv[1:10]
 
 def git(*args):
     try:
@@ -414,6 +434,7 @@ n_skip = sum(1 for g in gates if g["status"] == "SKIP")
 overall = "FAIL" if n_fail else "PASS"
 
 doc = {"run_id": run_id, "batch": batch, "stage": stage, "checkpoint": checkpoint,
+       "batch_gate": batch_gate,
        "git": {"commit": commit, "branch": branch, "dirty": dirty},
        "overall": {"status": overall, "total": len(gates),
                    "pass": n_pass, "fail": n_fail, "skip": n_skip},
@@ -423,6 +444,8 @@ with open(path, "w", encoding="utf-8") as f:
     json.dump(doc, f, ensure_ascii=False, indent=1)
 print("summary json ->", path)
 print("overall:", overall, "total=%d pass=%d fail=%d skip=%d" % (len(gates), n_pass, n_fail, n_skip))
+if batch_gate == "bypassed":
+    print("[警告] 开批例外：本次 run 不是证据级（上一批未关闭，批次前置被绕过）")
 
 # 全 SKIP 与全 PASS 是同一行 overall=PASS：stage 未启用时最容易被当成已验收的证据
 if n_pass == 0 and n_fail == 0:

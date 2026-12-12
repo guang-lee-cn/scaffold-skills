@@ -27,6 +27,7 @@ thread.md.tpl|docs/开发交付/模板/卡线程.md|put
 qa-review-report.tpl|docs/开发交付/模板/QA评审报告.md|put
 dev-handoff.tpl|docs/开发交付/模板/Dev交接.md|put
 retrospective.tpl|docs/开发交付/模板/复盘报告.md|put
+retrospective-review.md.tpl|docs/开发交付/模板/复盘评审.md|put
 architect-weekly-summary.tpl|docs/开发交付/模板/架构师周总结.md|put
 design-review-report.tpl|docs/开发交付/模板/方案评审报告.md|put
 perf-measurement.md.tpl|docs/开发交付/模板/性能测量.md|put

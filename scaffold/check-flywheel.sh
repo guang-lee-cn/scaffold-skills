@@ -253,6 +253,20 @@ else
       bad "$(basename "$RETRO") 的批次指标还有占位没填"
     fi
   fi
+
+  # 5. 含 P0 / 逃逸 / 假绿的批次：复盘必须经独立评审
+  needs_review=0
+  grep -q 'P0' "$RETRO" && needs_review=1
+  awk -F'|' '/逃逸率/ { v=$3; gsub(/[ \t<>]/, "", v); split(v, a, "/"); if (a[1]+0 > 0) f=1 } END { exit(f ? 0 : 1) }' "$RETRO" && needs_review=1
+  awk -F'|' '/假绿次数/ { v=$3; gsub(/[ \t<>]/, "", v); if (v+0 > 0) f=1 } END { exit(f ? 0 : 1) }' "$RETRO" && needs_review=1
+  if [ "$needs_review" -eq 1 ]; then
+    review="$(dirname "$RETRO")/复盘评审.md"
+    if [ ! -f "$review" ]; then
+      bad "复盘含 P0/逃逸/假绿，缺独立评审：${review#"$DOCS"/}（模板：docs/开发交付/模板/复盘评审.md）"
+    elif ! grep -Eq '^## 结论[:：][[:space:]]*(认可|需补证|驳回)' "$review"; then
+      bad "$(basename "$review") 缺结论（认可/需补证/驳回）"
+    fi
+  fi
 fi
 
 # 3. 回流候选：这轮有没有新候选、有没有裁决。没有候选是合法结论，但必须写过
@@ -295,6 +309,12 @@ if [[ "$bdate" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [[ ! "$bdate" < "$CARD_BASE
   if [ "$found_dir" -eq 1 ] && [ "$found_card" -eq 0 ]; then
     bad "$bdate/ 有交付目录但没有 卡.md：没卡就没有判据与边界，规则无处携带（模板 templates/task-card.tpl）"
   fi
+fi
+
+EXC="$DOCS/开批例外.md"
+if [ -f "$EXC" ]; then
+  n_exc="$(grep -cE '^\| [0-9]{4}-[0-9]{2}-[0-9]{2}T' "$EXC" || true)"
+  [ "${n_exc:-0}" -gt 0 ] && todo "开批例外 ${n_exc} 条（项目结束复审逐条裁决）"
 fi
 
 echo "---"
