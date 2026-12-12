@@ -1,0 +1,7 @@
+# Rust 门禁示例（复制到 workflow/quality/gates.conf 后按项目替换）
+# 命令缺失 / 工具未装时 gate 应 FAIL，不静默跳过；缺工具按 deps.conf 上报。
+fmt|cargo fmt --check||S0
+clippy|cargo clippy --all-targets -- -D warnings||S0
+test|cargo test --all-targets||S0
+test-release|cargo test --release||S2
+audit|cargo audit||S3

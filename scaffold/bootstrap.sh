@@ -1,6 +1,6 @@
 #!/bin/bash
 # Scaffold 一键部署：骨架 + 占位 + 技能装载 + 自检
-# 用法：bash bootstrap.sh <项目名> [目标目录] [--force] [--force-ledgers] [--no-skills] [--no-git]
+# 用法：bash bootstrap.sh <项目名> [目标目录] [--lang cpp|rust|python] [--force] [--force-ledgers] [--no-skills] [--no-git]
 # 原则：公共流程与规范不在项目里复制副本，只留一份并在项目里放索引
 # 幂等：已存在的项目文件一律保留（重跑不会覆盖台账/状态/配置）；--force 才用模板覆盖
 # 活台账：进度 / 状态 / 台账 / 偏离 / 回流候选受保护，--force 不覆盖；确需重置加 --force-ledgers
@@ -8,9 +8,13 @@
 set -euo pipefail
 SCAFFOLD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$SCAFFOLD/.." && pwd)"
-NAME=""; DEST=""; FORCE=0; FORCE_LEDGERS=0; WITH_SKILLS=1; WITH_GIT=1
+NAME=""; DEST=""; LANG_CODE=""; FORCE=0; FORCE_LEDGERS=0; WITH_SKILLS=1; WITH_GIT=1
 while [ $# -gt 0 ]; do
   case "$1" in
+    --lang)
+      [ $# -ge 2 ] || { echo "--lang 需要值：cpp|rust|python" >&2; exit 1; }
+      LANG_CODE="$2"; shift 2 ;;
+    --lang=*) LANG_CODE="${1#--lang=}"; shift ;;
     --force) FORCE=1; shift ;;
     --force-ledgers) FORCE=1; FORCE_LEDGERS=1; shift ;;
     --no-skills) WITH_SKILLS=0; shift ;;
@@ -20,7 +24,14 @@ while [ $# -gt 0 ]; do
     *) if [ -z "$NAME" ]; then NAME="$1"; else DEST="$1"; fi; shift ;;
   esac
 done
-[ -n "$NAME" ] || { echo "用法: bash bootstrap.sh <项目名> [目标目录] [--force] [--force-ledgers] [--no-skills] [--no-git]"; exit 1; }
+[ -n "$NAME" ] || { echo "用法: bash bootstrap.sh <项目名> [目标目录] [--lang cpp|rust|python] [--force] [--force-ledgers] [--no-skills] [--no-git]"; exit 1; }
+case "$LANG_CODE" in
+  "") PROJECT_LANG="<语言/运行时>" ;;
+  c++|cpp|C++|CPP) LANG_CODE=cpp; PROJECT_LANG="C++17" ;;
+  rust|Rust) LANG_CODE=rust; PROJECT_LANG="Rust stable" ;;
+  python|Python|python3) LANG_CODE=python; PROJECT_LANG="Python 3" ;;
+  *) echo "未知语言: $LANG_CODE（只认 cpp/rust/python）" >&2; exit 1 ;;
+esac
 DEST="${DEST:-$PWD/$NAME}"
 mkdir -p "$DEST"
 DEST="$(cd "$DEST" && pwd)"
@@ -87,7 +98,11 @@ gen() {  # gen <目标>  —— 内容从 stdin 读；存在即保留（先读�
 # ── 质量飞轮：唯一必须落在项目里的部分（含项目自己的门禁命令与历史数据）
 put "$SCAFFOLD/quality/run_gate.sh.tpl"     "$DEST/quality/run_gate.sh" x
 put "$SCAFFOLD/quality/aggregate_quality.py" "$DEST/quality/aggregate_quality.py" x
-put "$SCAFFOLD/quality/gates.conf.example"  "$DEST/workflow/quality/gates.conf"
+GATES_SRC="$SCAFFOLD/quality/gates.conf.example"
+if [ -n "$LANG_CODE" ] && [ -f "$SCAFFOLD/quality/gates.conf.$LANG_CODE.example" ]; then
+  GATES_SRC="$SCAFFOLD/quality/gates.conf.$LANG_CODE.example"
+fi
+put "$GATES_SRC" "$DEST/workflow/quality/gates.conf"
 # 飞轮闸门跟门禁一起落在项目里：run_gate 开跑前要它判批次表，它自己也得能被关批时直接调
 put "$SCAFFOLD/check-flywheel.sh"           "$DEST/quality/check-flywheel.sh" x
 put "$SCAFFOLD/quality/commit-lint.sh"      "$DEST/quality/commit-lint.sh" x
@@ -102,6 +117,7 @@ gen "$DEST/pj-config.md" <<EOF
 > 搬完必须重跑一次 \`install-skills.sh\`（以及 \`--worktrees\`），再跑 \`check-deploy.sh\` 确认。
 
 项目名: $NAME
+语言/运行时: $PROJECT_LANG
 仓库: <git remote>
 分支/基线: $BRANCH
 账号/身份: <no-identity-不提交>
@@ -289,7 +305,7 @@ echo "--- 布设自检 ---"
 bash "$SCAFFOLD/check-deploy.sh" --project "$DEST" || true
 
 echo "下一步:"
-echo "  1) 填 pj-config.md 的 <占位>"
+echo "  1) 填 pj-config.md 的 <占位>（含 语言/运行时）"
 echo "     术语表按需填：workflow/交付/术语表.md（commit / 评审的白话解释落点）"
 echo "  2) 填 workflow/quality/gates.conf（换成本项目真实命令；示例是 C++ 口径）"
 echo "     可选：填 workflow/quality/deps.conf（门禁工具清单，check-deploy --deps 提前报缺失）"

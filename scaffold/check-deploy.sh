@@ -277,13 +277,21 @@ else
   n_gates="$(grep -vcE '^[[:space:]]*(#|$)' "$GC" || true)"
   # 零门禁 = 全链路假绿（run_gate 会 exit 1，这里提前说清是哪份文件）
   [ "${n_gates:-0}" -gt 0 ] || bad "workflow/quality/gates.conf 里没有任何门禁（只有注释/空行）"
-  if [ -f "$SCAFFOLD/quality/gates.conf.example" ] && cmp -s "$GC" "$SCAFFOLD/quality/gates.conf.example"; then
+  ex_files=( "$SCAFFOLD"/quality/gates.conf.example "$SCAFFOLD"/quality/gates.conf.*.example )
+  same_example=0
+  for ex in "${ex_files[@]}"; do
+    [ -f "$ex" ] || continue
+    if cmp -s "$GC" "$ex"; then same_example=1; break; fi
+  done
+  if [ "$same_example" -eq 1 ]; then
     bad "workflow/quality/gates.conf 还是示例原文（门禁命令没换成本项目的）"
   # 「还是示例」不能只靠与当前 example 字节比较：示例一改，老部署就全逃过检查（本轮实测过）。
   # 再看内容——所有门禁命令都还是示例里那几条，等于没换。口径只有一条，所以与上面是 elif。
-  elif [ -f "$SCAFFOLD/quality/gates.conf.example" ] && [ "${n_gates:-0}" -gt 0 ]; then
-    ex_cmds="$(grep -vE '^[[:space:]]*(#|$)' "$SCAFFOLD/quality/gates.conf.example" |
-      cut -d'|' -f2 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+  elif [ "${n_gates:-0}" -gt 0 ]; then
+    ex_cmds="$(for ex in "${ex_files[@]}"; do
+        [ -f "$ex" ] || continue
+        grep -vE '^[[:space:]]*(#|$)' "$ex"
+      done | cut -d'|' -f2 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | sort -u)"
     n_same=0; n_all=0
     while IFS='|' read -r nm cm _rest || [ -n "$nm" ]; do
       nm="$(printf '%s' "$nm" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"

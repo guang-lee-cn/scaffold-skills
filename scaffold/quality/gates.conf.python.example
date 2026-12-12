@@ -1,0 +1,4 @@
+# Python 门禁示例（复制到 workflow/quality/gates.conf 后按项目替换）
+# 第三方工具（ruff/mypy/pytest）未装时 gate 应 FAIL；缺工具按 deps.conf 上报。
+unit|python3 -m unittest discover -s tests -v||S0
+lint|python3 -m compileall -q src tests||S0

@@ -62,7 +62,7 @@ scaffold-skills/
 **项目脚手架**（在新项目里）：
 
 ```bash
-bash scaffold/bootstrap.sh <项目名>          # 骨架 + 装技能 + 装提交钩子 + 自检
+bash scaffold/bootstrap.sh <项目名> [--lang cpp|rust|python]  # 骨架 + 装技能 + 装提交钩子 + 自检
 ```
 
 首次布设四步（顺序别换）：

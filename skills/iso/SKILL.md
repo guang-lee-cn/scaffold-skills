@@ -82,7 +82,8 @@ description: 项目从想法走到交付的分层工作流（Insight → Strateg
 | 需要 | 读 |
 |---|---|
 | 方案文档的固定结构（章节 + 必答问题） | [design-proposal.tpl](../../scaffold/templates/design-proposal.tpl) |
-| 子系统实现纪律（契约优先 / 上下文隔离 / 注释 / 触发器） | `operations/cpp.md` |
+| 子系统实现纪律（语言无关：契约优先 / 上下文隔离 / 注释 / 触发器） | `operations/implementation.md` |
+| 语言补充（工具链 / 失败面 / 审查维度） | `operations/lang/cpp.md` · `operations/lang/rust.md` |
 | 集成与验收（只测契约 / 失败分类 / 回归证据） | `operations/integration.md` |
 | 门禁能力与四态判定 | `references/quality-gates.md` |
 | 基础层自研 vs 开源 | `references/oss-adoption.md` |

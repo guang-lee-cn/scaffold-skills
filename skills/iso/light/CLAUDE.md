@@ -20,7 +20,7 @@
 | [design.md](design.md) | 架构草图（可跳过） | 多模块需要先定边界 |
 | [implement.md](implement.md) | 实现阶段的产物与确认点 | 写代码 |
 | [deliver.md](deliver.md) | 测试与交付 | "测试""上线""交付" |
-| [lang/cpp.md](lang/cpp.md) · [go.md](lang/go.md) · [python.md](lang/python.md) | 语言速查 | 动手前的语法与惯例对照 |
+| [lang/cpp.md](lang/cpp.md) · [go.md](lang/go.md) · [python.md](lang/python.md) · [rust.md](lang/rust.md) | 语言速查 | 动手前的语法与惯例对照 |
 
 ## 可跳转
 
