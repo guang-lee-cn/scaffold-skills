@@ -8,6 +8,7 @@
 | bootstrap.sh | 一键布设（幂等：已存在的项目文件一律保留，`--force` 才覆盖；活台账另有 `--force-ledgers` 才重置） |
 | check-deploy.sh | 布设自检：入口文件 / 索引断链 / 占位未填 / 门禁未配 / 模板缺失 / 技能未装 / 技能库自检 / 角色定义未装 / 工作树无技能 / 提交钩子未生效 |
 | check-assets.sh | 模板清单自检：templates 下每个 `*.tpl` 都已登记、源存在、目标不重复；`--selftest` 真跑一次 bootstrap 断言逐条落盘 |
+| check-all.sh | 仓库级自检总入口：skill-lint / check-assets / commit-lint / check-flywheel / commit-evals / shell+python 语法；CI 同口径 |
 | quality/ | run_gate.sh.tpl（采集环，落 git.dirty 判定证据级）+ gates.conf.example + deps.conf.tpl + aggregate_quality.py（分析环 → trend.md）+ commit-lint.sh / commit-lint.conf.example（提交信息检查）；项目侧脚本留 `quality/`，配置落 `workflow/quality/` |
 | sop/ | 协作流程通用版（执行形态 + 两层门禁 + push 前置条件 + 缺陷/偏离 + 项目结束复审） |
 | templates/ | CLAUDE.md（AI 入口）/ 回流候选 / 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 周总结 / QA报告 / Dev交接 / 复盘 / 任务卡 / 设计提案 / 方案评审 / 性能测量 / 角色规范；`templates.manifest` 是部署清单唯一权威 |

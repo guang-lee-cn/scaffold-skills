@@ -79,6 +79,7 @@ bash scaffold/bootstrap.sh <项目名> [--lang cpp|rust|python]  # 骨架 + 装�
 ```bash
 bash scaffold/install-skills.sh --project <项目根>            # 按 <项目根>/skills/skills.conf 装载
 bash scaffold/install-skills.sh --project <项目根> --check    # 校验（清单 vs 实际链接）
+bash scaffold/check-all.sh                                   # 仓库级自检（CI 同口径）
 python3 scaffold/skill-lint.py                               # 技能库自检（frontmatter / catalog / 断链 / 重复 / router 默认清单）
 python3 scaffold/skill-lint.py --write                       # 重新生成 router/catalog.json
 ```
