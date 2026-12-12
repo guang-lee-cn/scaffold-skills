@@ -20,6 +20,7 @@
     8. 节级 TOC 一致性（错误——带 <!-- toc --> 标记的规范，TOC 条目数必须等于 ## 节数；
        漂移=锚点失效=「只读命中节」不可执行）
     9. 项目侧（--project）：router §1 引用未登记 → 警告；卡.md 必装技能名不可解析 → 错误
+    10. skills/README.md 技能表 ↔ catalog 路径一致（错误——人类索引不能长成第二数据源）
 
 不做的事：不校验措辞、不校验技能内容质量——那些靠评审。
 """
@@ -409,6 +410,46 @@ def check_project(project_root):
     return 1 if errs else 0
 
 
+def check_skills_readme():
+    """skills/README.md 的技能表必须与 catalog 路径一致。
+    它只是人类索引；不一致 = 第二个数据源，迟早给出错误答案。
+    """
+    readme = os.path.join(SKILLS, "README.md")
+    try:
+        with open(readme, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except FileNotFoundError:
+        return [f"{rel(readme)}: 不存在"]
+    start = next(
+        (i for i, ln in enumerate(lines) if ln.strip().startswith("| 技能 |")), None
+    )
+    if start is None:
+        return [f"{rel(readme)}: 找不到技能表"]
+    paths = []
+    for ln in lines[start + 2:]:
+        if not ln.strip().startswith("|"):
+            break
+        m = re.search(r"\]\(([^)]+)\)", ln)
+        if not m:
+            continue
+        link = m.group(1).strip().removesuffix("/")
+        link = link.removesuffix("/SKILL.md")
+        paths.append(link)
+    try:
+        with open(CATALOG, encoding="utf-8") as fh:
+            entries = json.load(fh).get("catalog", [])
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
+    want = {e["路径"] for e in entries if e.get("路径")}
+    got = set(paths)
+    errs = []
+    for p in sorted(want - got):
+        errs.append(f"skills/README.md 技能表缺 {p}（catalog 有）")
+    for p in sorted(got - want):
+        errs.append(f"skills/README.md 技能表多 {p}（catalog 无）")
+    return errs
+
+
 # 标记允许 `<!-- toc：说明 -->` 形态（前缀匹配），闭合标记必须精确 `<!-- /toc -->`
 TOC_BLOCK_RE = re.compile(r"<!-- toc[^>]*-->\s*(.*?)\s*<!-- /toc -->", re.S)
 
@@ -450,7 +491,7 @@ def main():
 
     fm_errs, fm_warns = check_frontmatter()
     errs = (fm_errs + check_catalog() + check_links() + check_router_coverage()
-            + check_router_manifest() + check_toc())
+            + check_router_manifest() + check_skills_readme() + check_toc())
     warns = fm_warns + find_duplicates() + check_zero_ref() + check_trigger_collision()
     for w in warns:
         print(f"[警告] {w}")
