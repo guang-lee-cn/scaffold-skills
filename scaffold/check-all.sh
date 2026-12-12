@@ -56,8 +56,8 @@ check_commit_type_enum() {
       awk -F': *' '/^type:/{print $2; exit}' "$f"
     done | sed '/^$/d' | sort -u)"
 
-  if [ -z "$md" ] || [ -z "$lint" ] || [ -z "$conf" ] || [ -z "$skill" ] || [ -z "$scenario" ]; then
-    echo "[FAIL] 无法完整提取 type 枚举：规范 / lint / conf 示例 / 技能表 / 评测场景"
+  if [ -z "$md" ] || [ -z "$lint" ] || [ -z "$skill" ] || [ -z "$scenario" ]; then
+    echo "[FAIL] 无法完整提取 type 枚举：规范 / lint / 技能表 / 评测场景"
     return 1
   fi
   if [ "$md" != "$lint" ]; then
@@ -65,7 +65,7 @@ check_commit_type_enum() {
     diff -u <(printf '%s\n' "$md") <(printf '%s\n' "$lint") || true
     mismatch=1
   fi
-  if [ "$md" != "$conf" ]; then
+  if [ -n "$conf" ] && [ "$md" != "$conf" ]; then
     echo "[FAIL] type 枚举分叉：commit-messages.md vs commit-lint.conf.example"
     diff -u <(printf '%s\n' "$md") <(printf '%s\n' "$conf") || true
     mismatch=1

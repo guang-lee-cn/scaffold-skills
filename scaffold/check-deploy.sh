@@ -511,6 +511,15 @@ if [ -f "$PROJECT/quality/commit-lint.sh" ]; then
   # 判据自己也可能坏：好样例被拒 / 坏样例放行，等于没有闸。用脚本内置自检验一次。
   bash "$PROJECT/quality/commit-lint.sh" --selftest >/dev/null 2>&1 \
     || bad "quality/commit-lint.sh --selftest 未通过：好样例被拒或坏样例放行（旧版脚本请重跑 bootstrap）"
+  # TYPES 冻结；项目配置覆盖会被 commit-lint 拒绝，但别等到提交才发现。
+  CL_CONF="$PROJECT/workflow/quality/commit-lint.conf"
+  if [ -f "$CL_CONF" ] && grep -qE '^[[:space:]]*TYPES=' "$CL_CONF"; then
+    ptypes="$(bash -c 'set -u; . "$1" >/dev/null 2>&1; printf "%s" "${TYPES:-}"' _ "$CL_CONF" 2>/dev/null || true)"
+    ctypes="$(sed -n "s/^TYPES='\(.*\)'$/\1/p" "$PROJECT/quality/commit-lint.sh" | head -1)"
+    if [ "$ptypes" != "$ctypes" ]; then
+      bad "workflow/quality/commit-lint.conf 覆盖 TYPES（${ptypes:-空}），与冻结枚举（${ctypes:-空}）分叉；删掉 TYPES 行"
+    fi
+  fi
 fi
 if git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
   top="$(git -C "$PROJECT" rev-parse --show-toplevel 2>/dev/null || true)"

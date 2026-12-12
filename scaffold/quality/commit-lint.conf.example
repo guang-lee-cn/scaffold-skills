@@ -7,8 +7,8 @@
 # MAX_BULLETS_HARD=6
 # 正文（不含 trailer）总行数上限
 # MAX_BODY_LINES=10
-# 合法 type 列表；必须与 scaffold/policies/commit-messages.md 一致，不要在此增删
-# TYPES='feat fix refactor perf test style chore docs merge revert'
+# TYPES 冻结，不要在此设置；枚举唯一权威是 scaffold/policies/commit-messages.md
+# 项目配置里的 TYPES 与内置列表不一致时，commit-lint.sh 会拒绝（exit 2）
 # 允许的 trailer key（中英文冒号均可）
 # TRAILERS='验证 Verify Fault Run Commit Result Scope Split Why-many Refs Signed-off-by'
 # 允许的 scope 列表；留空 = 不校验 scope

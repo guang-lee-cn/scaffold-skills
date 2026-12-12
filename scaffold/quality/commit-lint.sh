@@ -3,12 +3,12 @@
 # 用法：bash quality/commit-lint.sh <msg-file>      # 手工跑或给别的脚本调
 #       bash quality/commit-lint.sh --selftest       # 用内置好/坏样例自检判据
 #       bootstrap 会把它装成 commit-msg 钩子，提交时自动跑
-# 退出码：0 通过；1 违规（提交被拒）；2 用法错误
+# 退出码：0 通过；1 违规（提交被拒）；2 用法/配置错误
 # 可调项（可选，放 workflow/quality/commit-lint.conf，KEY=VALUE 一行一个）：
+# TYPES 冻结，不在可调项内；项目配置覆盖会被拒绝（exit 2）。
 #   MAX_BULLETS=4        正文分条默认上限；超过需 Split:/Why-many:
 #   MAX_BULLETS_HARD=6   正文分条硬上限；超过直接判红
 #   MAX_BODY_LINES=10    正文（不含 trailer）总行数上限
-#   TYPES='feat fix ...' 合法 type 列表
 #   TRAILERS='验证 Verify ...' 允许的 trailer key（中英文冒号均可）
 #   SCOPES='core storage' 允许的 scope 列表；留空 = 不校验 scope
 #   CHECK_IDS=1          是否禁内部编号（I-xx / DV-xx / Q14 / C3）；chore(quality) 归档自动豁免
@@ -24,6 +24,8 @@ MAX_BULLETS=4
 MAX_BULLETS_HARD=6
 MAX_BODY_LINES=10
 TYPES='feat fix refactor perf test style chore docs merge revert'
+CANONICAL_TYPES="$TYPES"
+readonly CANONICAL_TYPES
 TRAILERS='验证 Verify Fault Run Commit Result Scope Split Why-many Refs Signed-off-by'
 SCOPES="${SCOPES:-}"
 CHECK_IDS=1
@@ -173,6 +175,12 @@ if [ "${COMMIT_LINT_NO_CONF:-0}" != "1" ] && [ -f "$CONF" ]; then
   # shellcheck disable=SC1090
   . "$CONF"
 fi
+if [ "${TYPES:-}" != "$CANONICAL_TYPES" ]; then
+  echo "[拒绝] 项目配置覆盖 TYPES：$TYPES" >&2
+  echo "       枚举唯一权威：scaffold/policies/commit-messages.md；删掉项目配置里的 TYPES 行" >&2
+  exit 2
+fi
+TYPES="$CANONICAL_TYPES"
 [ "$MAX_BULLETS_HARD" -ge "$MAX_BULLETS" ] || MAX_BULLETS_HARD="$MAX_BULLETS"
 
 # 去掉注释行与空行；保留顺序。git 把填写的正文放在注释块之前。
