@@ -20,7 +20,7 @@
 - 复核者：QA（必填；架构师自评审不能替代，见 `sop/collaboration-flow.md` §4），复核判据：<原复现命令 / 独立用例 / QA 独立构建树记录>
 - 方案评审：<两份独立评审的报告路径 | 「未触发」+ 触发判据命令的空输出>（判据见 `policies/design-review-gate.md`）
 - 复用评估：<在哪个现有实现上改 / 仓内无候选的 grep 结论 / 纯新增>（判据见 `policies/top-principles.md` §1）
-- 必装技能：<按 `skills/router/SKILL.md` §3 角色表取；装载后回执写明装了哪几个>
+- 必装技能：<逗号分隔，如 `iso`, `comment-policy`；名字必须能在 `skills/skills.conf` 里解析；装载后回执写明装了哪几个>
 - 适用 policy：<本卡执行期必须遵守的 3–5 条，写 `policies/<文件>.md §n`；不写小节号视为未指定>
   *为什么写在这里*：执行者只读卡，不读 policies 目录。规则不随卡下发，等于没有下发。
   交付时按 router §2 留「命中痕迹」（policy 条款 + 文件:行号），与本节一一对应。

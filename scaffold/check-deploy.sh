@@ -308,6 +308,27 @@ else
   fi
 fi
 
+# 6b. 技能库自检：router / catalog / 默认清单三者一致
+if command -v python3 >/dev/null 2>&1 && [ -f "$SCAFFOLD/skill-lint.py" ]; then
+  if ! python3 "$SCAFFOLD/skill-lint.py" >/dev/null 2>&1; then
+    bad "技能库自检失败——跑 python3 $SCAFFOLD/skill-lint.py 看明细"
+  fi
+else
+  warn "跳过技能库自检：缺 python3 或 $SCAFFOLD/skill-lint.py"
+fi
+
+# 6c. 项目侧技能路由：router → 项目清单（警告）；卡.md 必装技能名（错误）
+if command -v python3 >/dev/null 2>&1 && [ -f "$SCAFFOLD/skill-lint.py" ]; then
+  routing_out="$(python3 "$SCAFFOLD/skill-lint.py" --project "$PROJECT" 2>&1)"; routing_rc=$?
+  if [ "$routing_rc" -ne 0 ]; then
+    [ -n "$routing_out" ] && printf '%s\n' "$routing_out"
+    bad "项目技能路由/任务卡自检失败（见上）"
+  elif [ -n "$routing_out" ]; then
+    printf '%s\n' "$routing_out"
+    warn "项目技能路由有提示（见上，不阻塞）"
+  fi
+fi
+
 # 7b. 角色定义装载（.claude/agents）。清单里没有 [agents] 分组是合法形态：不是每个项目都派子角色，
 # 所以这里只在「声明了却装不上」时报警；声明了就等于承认角色定义影响产出，装不上必须挡住。
 if grep -q '^\[agents\]' "$CONF" 2>/dev/null; then

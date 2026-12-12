@@ -4,13 +4,15 @@
 # 说明：
 #   [common]  公共技能库（skills 仓库任意一层含 SKILL.md 的目录）
 #   [project] 项目自有技能（<项目根>/skills/<name>/SKILL.md）
-# 行内 # 之后为注释；空行忽略。只登记本项目要用的，全量登记等于没登记。
+# 行内 # 之后为注释；空行忽略。默认列全公共技能，项目按需删行；删后跑 install-skills.sh --check。
 
 [common]
 router
 commit-message
 iso
 ai-code-review
+api-design-review
+class-design-review
 architecture-support-brief
 comment-policy
 cpp-exemplars
@@ -18,6 +20,7 @@ error-code-classification
 essential-tool-install
 notion-diagram
 report
+research
 review/incident-review
 test-naming-and-structure
 

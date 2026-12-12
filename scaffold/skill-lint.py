@@ -4,6 +4,7 @@
 用法：
     python3 scaffold/skill-lint.py           # 只检查，有错退出 1
     python3 scaffold/skill-lint.py --write   # 重新生成 skills/router/catalog.json
+    python3 scaffold/skill-lint.py --project <项目根>  # 项目侧：router→skills.conf、卡.md 必装技能名
 
 检查项：
     1. frontmatter：--- 包裹，含 name / description，description 单行且含「触发词：」；
@@ -14,10 +15,11 @@
     4. 内容完全相同的重复文件（警告）
     5. 零引用的 scaffold 资产：policies / templates / sop / agents / skills（警告——熵的度量，SOP §11.4 的删除候选）
     6. 触发词冲突（警告——两个技能抢同一个触发词，路由会靠猜）
-    7. router §1 覆盖率（错误——§1 是唯一手写路由表；catalog 有而 §1 无行 = 索引缺项
-       给出错误答案，且退役判据「连续两批复盘零命中」因不可达而失效，僵尸技能永驻）
+    7. router §1 覆盖率 + 默认清单覆盖（错误——§1 是唯一手写路由表；catalog 有而 §1 无行 =
+       索引缺项；§1 引用而默认 skills.conf.tpl [common] 未登记 = 新项目路由后装不上）
     8. 节级 TOC 一致性（错误——带 <!-- toc --> 标记的规范，TOC 条目数必须等于 ## 节数；
        漂移=锚点失效=「只读命中节」不可执行）
+    9. 项目侧（--project）：router §1 引用未登记 → 警告；卡.md 必装技能名不可解析 → 错误
 
 不做的事：不校验措辞、不校验技能内容质量——那些靠评审。
 """
@@ -265,6 +267,148 @@ def check_router_coverage():
     return errs
 
 
+def read_conf_section(path, section):
+    """读 skills.conf 的某个分组；行内 # 之后为注释。"""
+    entries = []
+    in_section = False
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            s = line.strip()
+            if s.startswith("["):
+                in_section = s == f"[{section}]"
+                continue
+            if in_section and s and not s.startswith("#"):
+                entries.append(s.split("#", 1)[0].strip())
+    return entries
+
+
+def router_table_lines():
+    """router §1 的表格行；router 不存在时返回 None。"""
+    router_path = os.path.join(SKILLS, "router", "SKILL.md")
+    try:
+        with open(router_path, encoding="utf-8") as fh:
+            text = fh.read()
+    except FileNotFoundError:
+        return None
+    section = text.split("## 1", 1)[-1].split("## 2", 1)[0] if "## 1" in text else text
+    return [ln for ln in section.splitlines() if ln.strip().startswith("|")]
+
+
+def check_router_manifest():
+    """router §1 引用的技能必须出现在默认 skills.conf.tpl 的 [common]。
+    默认模板是 bootstrap 部署的形状；缺一个 = 新项目按 router 路由却装不上。
+    项目可以按需裁剪，但默认模板必须完整。
+    """
+    errs = []
+    manifest_path = os.path.join(SCAFFOLD, "templates", "skills.conf.tpl")
+    try:
+        common = set(read_conf_section(manifest_path, "common"))
+    except FileNotFoundError:
+        return [f"{rel(manifest_path)}: 不存在"]
+    try:
+        with open(CATALOG, encoding="utf-8") as fh:
+            entries = json.load(fh).get("catalog", [])
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []  # catalog 缺失/坏由 check_catalog 报，不重复
+    table_lines = router_table_lines()
+    if table_lines is None:
+        return [f"{rel(os.path.join(SKILLS, 'router', 'SKILL.md'))}: 不存在"]
+    for e in entries:
+        name = e.get("name")
+        path = e.get("路径")
+        if not name or name == "router":
+            continue
+        if not any(re.search(re.escape(name), ln) for ln in table_lines):
+            continue  # check_router_coverage 会报，不重复
+        if name not in common and path not in common:
+            errs.append(
+                f"router §1 引用 {name}，但默认 skills.conf.tpl [common] 未登记"
+                "（新项目路由后装不上）"
+            )
+    return errs
+
+
+def find_task_cards(root):
+    """项目里的卡.md；跳过 .git / .claude / 依赖目录。"""
+    out = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(
+            d for d in dirnames if d not in SKIP_DIRS and d != ".claude"
+        )
+        if "卡.md" in filenames:
+            out.append(os.path.join(dirpath, "卡.md"))
+    return out
+
+
+def check_project(project_root):
+    """项目侧检查：
+    1) router §1 引用但 skills.conf 未登记 → 警告（项目可按需裁剪）。
+    2) 卡.md 的必装技能名不在清单/目录 → 错误（派发缺陷）。
+    """
+    project_root = os.path.abspath(project_root)
+    manifest_path = os.path.join(project_root, "skills", "skills.conf")
+    try:
+        common = read_conf_section(manifest_path, "common")
+        project = read_conf_section(manifest_path, "project")
+    except FileNotFoundError:
+        print(f"[错误] {os.path.relpath(manifest_path, project_root)}: 不存在")
+        return 1
+    allowed = set(common) | set(project)
+
+    try:
+        with open(CATALOG, encoding="utf-8") as fh:
+            entries = json.load(fh).get("catalog", [])
+    except (FileNotFoundError, json.JSONDecodeError):
+        entries = []
+    aliases = set(allowed)
+    for e in entries:
+        name = e.get("name")
+        path = e.get("路径")
+        if name:
+            aliases.add(name)
+        if path:
+            aliases.add(path)
+            aliases.add(os.path.basename(path))
+
+    table_lines = router_table_lines()
+    if table_lines is not None:
+        for e in entries:
+            name = e.get("name")
+            path = e.get("路径")
+            if not name or name == "router":
+                continue
+            if not any(re.search(re.escape(name), ln) for ln in table_lines):
+                continue
+            if name not in allowed and path not in allowed:
+                print(
+                    f"[警告] router §1 引用 {name}，但项目 skills.conf 未登记"
+                    "（若本项目用该阶段，补 [common]）"
+                )
+
+    errs = 0
+    for path in find_task_cards(project_root):
+        with open(path, encoding="utf-8") as fh:
+            for lineno, line in enumerate(fh, 1):
+                m = re.match(r"\s*-\s*必装技能[:：]\s*(.+)$", line)
+                if not m:
+                    continue
+                raw = m.group(1).strip()
+                if "<" in raw or ">" in raw:
+                    continue  # 模板占位
+                for token in re.split(r"[,，、]", raw):
+                    token = token.strip().strip("`").strip()
+                    token = token.split("（", 1)[0].strip()
+                    if not token or token in {"无", "none", "N/A"}:
+                        continue
+                    if token not in aliases:
+                        print(
+                            f"[错误] {os.path.relpath(path, project_root)}:{lineno} "
+                            f"必装技能「{token}」不在 skills.conf"
+                        )
+                        errs += 1
+    return 1 if errs else 0
+
+
 # 标记允许 `<!-- toc：说明 -->` 形态（前缀匹配），闭合标记必须精确 `<!-- /toc -->`
 TOC_BLOCK_RE = re.compile(r"<!-- toc[^>]*-->\s*(.*?)\s*<!-- /toc -->", re.S)
 
@@ -297,8 +441,16 @@ def main():
         print(f"已生成 {rel(CATALOG)}：{len(data['catalog'])} 条")
         return 0
 
+    if "--project" in sys.argv:
+        i = sys.argv.index("--project")
+        if i + 1 >= len(sys.argv):
+            print("用法: python3 scaffold/skill-lint.py --project <项目根>", file=sys.stderr)
+            return 2
+        return check_project(sys.argv[i + 1])
+
     fm_errs, fm_warns = check_frontmatter()
-    errs = fm_errs + check_catalog() + check_links() + check_router_coverage() + check_toc()
+    errs = (fm_errs + check_catalog() + check_links() + check_router_coverage()
+            + check_router_manifest() + check_toc())
     warns = fm_warns + find_duplicates() + check_zero_ref() + check_trigger_collision()
     for w in warns:
         print(f"[警告] {w}")

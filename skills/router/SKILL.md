@@ -40,6 +40,15 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 | 写提交信息 / 整理 git log / commit message | `commit-message` |
 | 门禁、台账、角色边界、停线 | `scaffold/sop` + `scaffold/policies`（不是技能） |
 
+## 1.1 阶段 → policy / 模板（最容易漏的两项）
+
+| 判定 | 读 |
+|---|---|
+| 方案评审 / 发卡前 | `scaffold/policies/design-review-gate.md` |
+| 写方案 / 设计提案 | `scaffold/templates/design-proposal.tpl` |
+
+其余 policy 索引在项目根 `docs/开发交付/工程流程.md`，本文件不复制。
+
 判据（反写）：**两个技能都能接住同一个请求时，先看谁给的是判据、谁给的是方法**——判据优先。仍分不出来，说明触发词该收窄，改 description，不留双重入口。
 
 ## 2. 派发：一包五样，缺项不得开工
@@ -66,7 +75,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 |---|---|---|
 | 架构师（常驻） | `router` + `iso` + 全部 policies；亲自实现时另装 `cpp-exemplars`、`comment-policy`、`test-naming-and-structure`（编码样本与注释纪律不在 policies 里） | 裁决权、唯一写状态文件、自己实现的卡不得自行充当独立评审 |
 | Dev | `iso`（`operations/cpp.md`）、`comment-policy`、`test-naming-and-structure`、`error-code-classification` | 文件范围、契约、禁止项、门禁命令、提交格式。**上下文已在架构师手里时不派** |
-| QA | `ai-code-review` | 评审对象的 commit、独立用例、finding schema、不许复用 Dev 的断言当唯一证据。这是「独立性」的主承担者，不可省 |
+| QA | `ai-code-review`；按评审对象加 `class-design-review` / `api-design-review` | 评审对象的 commit、独立用例、finding schema、不许复用 Dev 的断言当唯一证据。这是「独立性」的主承担者，不可省 |
 | 复盘 owner | `review/incident-review` | 证据包路径、三层根因要求 |
 
 **并行工作树**：技能装在 `<项目>/.claude/skills` 不会随 worktree 生成。用 `install-skills.sh --worktrees` 或 `--user`，否则执行现场没有规范，派发包里的"必装技能"是空话。
