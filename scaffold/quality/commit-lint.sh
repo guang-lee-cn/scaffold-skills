@@ -223,8 +223,7 @@ esac
 case "$SUBJECT" in
   Merge*|Revert*) : ;;
   *)
-    [ -n "$(printf '%s' "$BODY" | tr -d '[:space:]')" ] \
-      || err "正文为空：标题说「做了什么」，正文说「改了哪几处」"
+    # 正文可空：标题已说清单一改动时，不要求再写一遍。多条改动仍须分条。
 
     bullets="$(printf '%s\n' "$BODY" | grep -cE '^[0-9]+\. ' || true)"
     if [ "$bullets" -gt "$MAX_BULLETS_HARD" ]; then
