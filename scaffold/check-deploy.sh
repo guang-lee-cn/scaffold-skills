@@ -356,9 +356,19 @@ if [ -f "$QG" ]; then
   #       就是「有声明、无执行门」——该能力永远绿。gates.conf 本身是示例原文时跳过：
   #       那份文件已单独报过，再逐条点名只是把同一个根因说六遍。
   if [ -f "$GC" ] && [ "${gates_is_example:-0}" -eq 0 ]; then
+    # 聚合门禁（一条命令内部跑多个工具）允许 quality-gates.md 的命令列直接写
+    # gates.conf 的门禁名；按门禁名命中即视为该能力已接入，不再猜命令文本里的工具名。
+    gate_names="$(grep -vE '^[[:space:]]*#' "$GC" | awk -F'|' 'NF { n=$1; gsub(/^[[:space:]]+|[[:space:]]+$/, "", n); if (n != "") print n }')"
     while IFS= read -r qline; do
       [ -n "$qline" ] || continue
       qcap="$(printf '%s' "$qline" | cut -d'|' -f2 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+      qcmd="$(printf '%s' "$qline" | cut -d'|' -f5)"
+      covered=0
+      while IFS= read -r gname; do
+        [ -n "$gname" ] || continue
+        if printf '%s' "$qcmd" | grep -qF -- "$gname"; then covered=1; break; fi
+      done <<< "$gate_names"
+      [ "$covered" -eq 1 ] && continue
       qtool="$(printf '%s' "$qline" | cut -d'|' -f4 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | tr '/、' '  ')"
       case "$qtool" in *"<"*) continue ;; esac
       tname="$(printf '%s' "$qtool" | tr -d '`' | awk '{for(i=1;i<=NF;i++) if ($i ~ /^[A-Za-z][A-Za-z0-9._+-]*$/) {print $i; exit}}')"
