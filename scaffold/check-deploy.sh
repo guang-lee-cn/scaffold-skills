@@ -488,6 +488,16 @@ if [ -f "$GLOSSARY" ] && grep -q '<术语>' "$GLOSSARY"; then
   todo "术语表还有占位没填：workflow/交付/术语表.md（commit/评审的术语解释落点）"
 fi
 
+# 8e. 待办索引：README 是唯一入口，索引漏行等于条目没人管
+TODO_DIR="$PROJECT/workflow/交付/todo"
+if [ -f "$TODO_DIR/README.md" ]; then
+  n_idx="$(grep -cE '^\| *\[T-[0-9]{8}-' "$TODO_DIR/README.md" || true)"
+  n_todo="$(ls "$TODO_DIR"/T-*.md 2>/dev/null | wc -l || true)"
+  if [ "${n_todo:-0}" -gt "${n_idx:-0}" ]; then
+    todo "待办索引落后：索引 ${n_idx:-0} 行 / 条目 $n_todo 个，缺 $((n_todo-${n_idx:-0})) 行"
+  fi
+fi
+
 # 9. 证据链前置：没有仓库 / 没有 commit，run_gate 的 commit 永远为空，一条证据也攒不下
 if ! git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
   warn "不是 git 仓库：门禁 run 拿不到 commit，只能当调试记录（git init -b main 后做首次提交）"

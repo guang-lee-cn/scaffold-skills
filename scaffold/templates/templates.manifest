@@ -34,3 +34,5 @@ perf-measurement.md.tpl|workflow/交付/模板/性能测量.md|put
 skills.conf.tpl|skills/skills.conf|put
 deps.conf.tpl|workflow/quality/deps.conf|put
 quality-gates.md.tpl|docs/quality-gates.md|put
+todo-index.md.tpl|workflow/交付/todo/README.md|put
+todo-item.tpl|workflow/交付/模板/待办条目.md|put
