@@ -14,13 +14,13 @@
 | templates/ | CLAUDE.md（AI 入口）/ 回流候选 / 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 周总结 / QA报告 / Dev交接 / 复盘 / 任务卡 / 设计提案 / 方案评审 / 性能测量 / 质量门禁声明 / 角色规范；`templates.manifest` 是部署清单唯一权威 |
 | policies/ | 门禁口径唯一（防假绿）/ 泄漏归属判定 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律 / 约束与判据 / 技能写作原则 / 本地工作流仓库 |
 | install-skills.sh | 统一装载器：按 `<项目>/skills/skills.conf` 链接公共 / 第三方 / 项目自有技能，`--worktrees` 覆盖并行工作树 |
-| agents/ | 角色定义源（`qa.md` / `dev.md`）：身份、红线、工具白名单、开工先读、报告模板；模型按项目登记，不在此钉死；规范正文仍在 `workflow/交付/角色规范/` |
+| agents/ | 角色定义源（`qa.md` / `dev.md`）：身份、红线、工具白名单、开工先读、报告模板；模型按项目登记，不在此钉死；规范正文仍在 `workflow/delivery/roles/` |
 | install-agents.sh | 角色定义装载器：按清单 `[agents]` 分组把 `agents/<名>.md` 链进 `<项目>/.claude/agents/` |
 | skill-lint.py | 自检（frontmatter / catalog ↔ 目录 / 断链 / 重复 / 零引用 / 触发词冲突 / router ↔ 默认清单）；`--project` 查项目路由与卡.md 技能名；`--write` 生成 catalog |
 
 > 仓库内回归在仓库根 `evals/commit/`（不部署）；它不随 bootstrap 进入项目。
 > 仓库内回流审计在仓库根 `review/`（append-only，不部署）；日期是记录身份的一部分。
-> **项目侧布局**：本地状态在 `workflow/交付/`，门禁配置在 `workflow/quality/`；`quality/` 只放脚本与 `runs/`。
+> **项目侧布局**：本地状态在 `workflow/delivery/`，门禁配置在 `workflow/quality/`；`quality/` 只放脚本与 `runs/`。
 > **2026-12 路径迁移**：`scaffold/skills/skill-writing-principles.md` → `scaffold/policies/skill-writing-principles.md`；`scaffold/review/` → 仓库根 `review/`；`scaffold/quality/commit-evals/` → 仓库根 `evals/commit/`。已有项目的 `工程流程.md` 若还指旧路径，改指针或删掉该文件后重跑 bootstrap。
 
 ## 一条命令布设
@@ -37,7 +37,7 @@ bash scaffold/check-deploy.sh --project <项目根>    # 随时随地复查布�
 ```
 CLAUDE.md                        ← 入口：读什么、按什么主线走、五条硬约束、命令
 pj-config.md                     ← 项目参数唯一落点（含 SCAFFOLD_ROOT / 脚手架版本）
-workflow/交付/
+workflow/delivery/
   工程流程.md                   ← 唯一施工口径索引（细则指向 scaffold，不复制）
   开发状态.md / 问题台账.md / 偏离记录.md / 回流候选.md / 术语表.md
   角色规范/{Dev,QA}.md  模板/  外部案例库.md
@@ -68,7 +68,7 @@ skills/skills.conf               ← 技能清单（唯一权威，本地）
 ```
 采集  quality/run_gate.sh → runs/<日期>/<run-id>/summary.json（含 git.commit / branch / dirty）
 分析  python3 quality/aggregate_quality.py → trend.md（明细 + 逐门汇总 + 折线）
-回流  workflow/交付/回流候选.md →（项目结束）→ review/<日期>-…md → 改 scaffold
+回流  workflow/delivery/回流候选.md →（项目结束）→ review/<日期>-…md → 改 scaffold
 ```
 
 **证据级只有一个口径**：`summary.json.git.dirty == 0` 且 commit 非空。脏树上的 run 只能当调试记录。配了取数正则却匹配不到输出 = FAIL（指标消失不等于通过）。
@@ -134,7 +134,7 @@ bash scaffold/install-agents.sh --project <项目根> --list    # 只列声明�
 
 **写角色定义的四条约束**：
 
-1. 只写身份、红线、工具白名单、开工先读哪几份文件、报告模板；**规范正文不复制**，写指针指向 `workflow/交付/角色规范/<角色>.md`——双源必分叉。
+1. 只写身份、红线、工具白名单、开工先读哪几份文件、报告模板；**规范正文不复制**，写指针指向 `workflow/delivery/roles/<角色>.md`——双源必分叉。
 2. `tools:` 是结构性约束，不是建议：QA 不给自己写权限，就不存在「顺手改一行」的越界。只读网络工具（`WebFetch` / `WebSearch`）不算写权限。
 3. 报告模板给行数上限。角色定义的产出是可合并结论，不是过程叙事；没有上限就会把上下文用光在复述上。上限约束**结论区**，证据放附录或路径引用。
 4. **模型不在角色定义里钉死**。各角色用哪个模型按项目在 `pj-config.md` 登记，跨角色可不同；同一角色项目内保持稳定，换模型记一行理由。钉在文件里会让脚手架绑定某一代模型，也让跨模型独立评审不可用。
@@ -143,7 +143,7 @@ bash scaffold/install-agents.sh --project <项目根> --list    # 只列声明�
 
 ## 演进：谁能进来，谁必须出去
 
-**入口只有一个**：`workflow/交付/回流候选.md`（项目侧随手记）→ `review/`（项目结束裁决）。
+**入口只有一个**：`workflow/delivery/回流候选.md`（项目侧随手记）→ `review/`（项目结束裁决）。
 判定只有一句：**换一个项目还能用吗？**
 
 - 能 → 进 scaffold，落点写清（policies / templates / sop / quality / skills）
@@ -160,5 +160,5 @@ bash scaffold/install-agents.sh --project <项目根> --list    # 只列声明�
 - 门禁唯一口径、先 RUN 再 claim、实证定级（见 policies/）
 - 技能本体只有本仓 `../skills/` 一份；Scaffold 只提供装载器，不在项目里复制技能内容
 - 装载与布设都是幂等的：清单是唯一权威，手工 symlink 一律视为待清理的漂移
-- 流程与规范同理：`bootstrap.sh` 在项目里只生成 `workflow/交付/工程流程.md` 索引，不复制 policies / sop 正文
+- 流程与规范同理：`bootstrap.sh` 在项目里只生成 `workflow/delivery/工程流程.md` 索引，不复制 policies / sop 正文
 - 规范正文改了，项目不用重跑 bootstrap —— 项目里存的是索引，只有 `check-deploy.sh` 需要复查

@@ -9,7 +9,7 @@
 project/
 ├── docs/design/             # 产品仓库：方案与依赖（入库）
 ├── workflow/                # 本地 git：只放需要历史的状态
-│   ├── 交付/                # 进度、台账、开发状态、卡、模板、角色规范、工程流程索引
+│   ├── delivery/                # 进度、台账、开发状态、卡、模板、角色规范、工程流程索引
 │   │   └── todo/            # 待办：稳定 ID + 索引，四态（open/doing/blocked/closed）
 │   └── quality/             # gates.conf、commit-lint.conf、deps.conf
 ├── quality/                 # 脚手架脚本 + runs（本地，不入历史）
@@ -37,8 +37,8 @@ project/
 
 **进 `workflow/.git`：**
 
-- `交付/`：进度、问题台账、开发状态、卡、角色规范、模板、工程流程索引、开批例外。
-- `交付/todo/`：待办条目与索引 `README.md`；只是在跟踪的意图，不是执行单元（分工见 §2.1）。
+- `delivery/`：进度、问题台账、开发状态、卡、角色规范、模板、工程流程索引、开批例外。
+- `delivery/todo/`：待办条目与索引 `README.md`；只是在跟踪的意图，不是执行单元（分工见 §2.1）。
 - `workflow/quality/gates.conf`、`workflow/quality/commit-lint.conf`、`workflow/quality/deps.conf`：门禁命令、阶段、阈值；改它就是改质量底线，必须有历史。
 
 **不进：**
@@ -52,8 +52,8 @@ project/
 
 ### 2.1 待办与卡的分工
 
-- **待办**（`交付/todo/T-YYYYMMDD-<slug>.md`）：还没成形的意图、缺陷、疑点。只记状态与现象，不写验收判据、不指定执行者。
-- **卡**（`交付/<日期>/<卡号>/卡.md`）：已成形的执行单元。判据、边界、证据、并行文件清单都在卡上。
+- **待办**（`delivery/todo/T-YYYYMMDD-<slug>.md`）：还没成形的意图、缺陷、疑点。只记状态与现象，不写验收判据、不指定执行者。
+- **卡**（`delivery/<日期>/<卡号>/卡.md`）：已成形的执行单元。判据、边界、证据、并行文件清单都在卡上。
 
 转化与收口：
 
@@ -61,7 +61,7 @@ project/
 2. 卡关闭（评审通过、提交落地）后，待办改 `closed` 并写关联提交；不改状态的待办视为漏收口。
 3. 被否的待办不删：状态仍 `closed`，在「备注」写否决理由，避免同一想法被重复提出。
 
-`交付/todo/README.md` 是唯一入口：索引条目数必须等于 `T-*.md` 文件数。索引缺行等于没登记，文件缺索引等于没人管。
+`delivery/todo/README.md` 是唯一入口：索引条目数必须等于 `T-*.md` 文件数。索引缺行等于没登记，文件缺索引等于没人管。
 
 ## 3. 分支与 worktree
 
@@ -81,4 +81,4 @@ project/
 2. CI 里 bootstrap 脚手架，并从私有位置取 `gates.conf`。
 3. 工作流仓库推私有远程，CI 拉取；这就不再是“只留本地”。
 
-不要让 CI 在缺 `workflow/交付/进度.md` 时静默跳过——缺本地状态应直接失败。
+不要让 CI 在缺 `workflow/delivery/进度.md` 时静默跳过——缺本地状态应直接失败。

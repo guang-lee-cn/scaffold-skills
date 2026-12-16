@@ -28,7 +28,7 @@ usage() {
   产物：quality/runs/<日期>/<run-id>/{summary.json, <gate>/{gate.json,stdout.log,stderr.log}}
   --stage S<n>           启用到第 n 阶段的门（未到的记 SKIP(77)，不算 PASS）
   --allow-dirty          脏树也开跑（该 run 记 dirty>0，不是证据级）
-  --allow-open-batches=<原因>  上一批未关闭也开跑；必须写原因，记入 workflow/交付/开批例外.md，
+  --allow-open-batches=<原因>  上一批未关闭也开跑；必须写原因，记入 workflow/delivery/开批例外.md，
                         该 run 记 batch_gate=bypassed，不是证据级
 EOF
 }
@@ -78,8 +78,8 @@ trim() { local s="$1"; s="${s#"${s%%[![:space:]]*}"}"; s="${s%"${s##*[![:space:]
 if [ "$ALLOW_OPEN_BATCHES" -eq 1 ]; then
   ALLOW_OPEN_REASON="$(trim "$ALLOW_OPEN_REASON")"
   [ -n "$ALLOW_OPEN_REASON" ] || { echo "FAIL: --allow-open-batches 必须带非空理由" >&2; exit 1; }
-  EXC="$ROOT/workflow/交付/开批例外.md"
-  [ -d "$(dirname "$EXC")" ] || { echo "FAIL: 缺 workflow/交付；先 bootstrap 再开批" >&2; exit 1; }
+  EXC="$ROOT/workflow/delivery/开批例外.md"
+  [ -d "$(dirname "$EXC")" ] || { echo "FAIL: 缺 workflow/delivery；先 bootstrap 再开批" >&2; exit 1; }
   if [ ! -f "$EXC" ]; then
     printf '# 开批例外\n\n> `--allow-open-batches` 必须留理由；项目结束复审逐条裁决。\n\n| 时间 | 批次 | 理由 |\n|---|---|---|\n' > "$EXC"
   fi

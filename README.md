@@ -60,7 +60,7 @@ bash scaffold/bootstrap.sh <项目名> [--lang cpp|rust|python]  # 骨架 + 装�
 
 ## 演进原则
 
-- **单一源**：技能本体只有 `skills/` 一份，流程规范只有 `scaffold/` 一份。项目里不放副本，只放清单与索引（`bootstrap.sh` 生成的 `workflow/交付/工程流程.md` 就是索引，指向本仓路径；quality 门禁执行链是声明过的复制例外，见「目标与非目标」）
+- **单一源**：技能本体只有 `skills/` 一份，流程规范只有 `scaffold/` 一份。项目里不放副本，只放清单与索引（`bootstrap.sh` 生成的 `workflow/delivery/工程流程.md` 就是索引，指向本仓路径；quality 门禁执行链是声明过的复制例外，见「目标与非目标」）
 - `scaffold/` 只装**项目无关**资产；项目特定参数（命令、仓库、里程碑）一律进 `pj-config.md` + `gates.conf`
 - 门禁口径唯一、先 RUN 再 claim、实证定级（见 `scaffold/policies/`）
 - 换一个项目还能用的 → 回流本仓库；只有本项目用的 → 留在项目内

@@ -158,7 +158,7 @@ ENTRY="$PROJECT/CLAUDE.md"
 if [ ! -f "$ENTRY" ]; then
   bad "缺项目入口 CLAUDE.md（新 AI 无从下手）——重跑 bootstrap.sh 或从 templates/CLAUDE.md.tpl 补"
 else
-  for ref in pj-config.md workflow/交付/工程流程.md workflow/交付/开发状态.md workflow/交付/问题台账.md; do
+  for ref in pj-config.md workflow/delivery/工程流程.md workflow/delivery/开发状态.md workflow/delivery/问题台账.md; do
     [ -f "$PROJECT/$ref" ] || bad "CLAUDE.md 指向的 $ref 不存在"
   done
   # 存在不等于生效：项目原有 CLAUDE.md 会被 bootstrap 保留，入口也就没落盘
@@ -234,7 +234,7 @@ else
 fi
 
 # 3. 索引里的绝对路径（脚手架移动后最先断的就是这些）
-for f in "$PROJECT/CLAUDE.md" "$PROJECT/workflow/交付/工程流程.md"; do
+for f in "$PROJECT/CLAUDE.md" "$PROJECT/workflow/delivery/工程流程.md"; do
   [ -f "$f" ] || continue
   # shellcheck disable=SC2016  # 单引号是刻意的：正则里的反引号要被 grep 原样收到
   while IFS= read -r p; do
@@ -394,7 +394,7 @@ if grep -q '^\[agents\]' "$CONF" 2>/dev/null; then
     [ -f "$af" ] || continue
     while IFS= read -r p; do
       [ -e "$PROJECT/$p" ] || bad "agent $a.md 的开工先读路径不存在：$p"
-    done < <(grep -oE '`[^`]+`' "$af" 2>/dev/null | tr -d '`' | grep -E '^(pj-config\.md|workflow/交付/)' | sort -u)
+    done < <(grep -oE '`[^`]+`' "$af" 2>/dev/null | tr -d '`' | grep -E '^(pj-config\.md|workflow/delivery/)' | sort -u)
   done
   # 与技能同一判据：软链含绝对路径，进了库换台机器就是断链
   if git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
@@ -407,14 +407,14 @@ if grep -q '^\[agents\]' "$CONF" 2>/dev/null; then
 fi
 
 # 8. 回流入口与偏离台账
-[ -f "$PROJECT/workflow/交付/回流候选.md" ] || warn "缺 workflow/交付/回流候选.md（项目 → 脚手架无回路）"
-[ -f "$PROJECT/workflow/交付/偏离记录.md" ] || warn "缺 workflow/交付/偏离记录.md（偏离无台账，收尾无从回灌）"
+[ -f "$PROJECT/workflow/delivery/回流候选.md" ] || warn "缺 workflow/delivery/回流候选.md（项目 → 脚手架无回路）"
+[ -f "$PROJECT/workflow/delivery/偏离记录.md" ] || warn "缺 workflow/delivery/偏离记录.md（偏离无台账，收尾无从回灌）"
 
 # 8b. 进度：卡片状态的唯一落点。只查「卡片」表：「closed 必须有证据」「状态在枚举内」。
 # 不查里程碑表——它的列不同，状态又是枚举子集，混查会造出假阳性。
-PROG="$PROJECT/workflow/交付/进度.md"
+PROG="$PROJECT/workflow/delivery/进度.md"
 if [ ! -f "$PROG" ]; then
-  bad "缺 workflow/交付/进度.md（卡片做到哪没有落点，只能靠问人）"
+  bad "缺 workflow/delivery/进度.md（卡片做到哪没有落点，只能靠问人）"
 else
   prog_bad="$(awk -F'|' '
     /^## / { in_cards = ($0 ~ /^## 卡片/) ? 1 : 0; next }
@@ -438,7 +438,7 @@ fi
 # 本项目实测两次超限（台账 301 行 / 299 KB、开发状态 448 行 / 206 KB），直到 G 提才被发现。
 # 判据用总字节而不是行数：中文行与英文行差 3 倍，按行数算会被长行逃过去。
 # 超限只 warn 不 bad：新项目还没有归档可拆，把它做成错误会让检查从一开始就红。
-CHAIN_FILES="CLAUDE.md pj-config.md workflow/交付/工程流程.md workflow/交付/进度.md workflow/交付/开发状态.md workflow/交付/问题台账.md"
+CHAIN_FILES="CLAUDE.md pj-config.md workflow/delivery/工程流程.md workflow/delivery/进度.md workflow/delivery/开发状态.md workflow/delivery/问题台账.md"
 BUDGET_KB="${CHAIN_BUDGET_KB:-150}"
 chain_total=0; chain_detail=""
 for f in $CHAIN_FILES; do
@@ -453,13 +453,13 @@ if [ "$chain_total" -gt "$BUDGET_KB" ]; then
 fi
 # 拆过却没留索引 = 证据被埋：归档目录里有文件，主文件里就必须能查到往哪找，
 # 否则「台账唯一落点」变成了「有人记得就行」。
-ADIR="$PROJECT/workflow/交付/归档"
+ADIR="$PROJECT/workflow/delivery/archive"
 if [ -d "$ADIR" ] && [ -n "$(ls -A "$ADIR" 2>/dev/null)" ]; then
-  if [ -f "$PROJECT/workflow/交付/开发状态.md" ] && ! grep -q '归档' "$PROJECT/workflow/交付/开发状态.md"; then
-    bad "workflow/交付/归档/ 里已有文件，但 开发状态.md 没有归档索引（拆出去的东西查不回来）"
+  if [ -f "$PROJECT/workflow/delivery/开发状态.md" ] && ! grep -q '归档' "$PROJECT/workflow/delivery/开发状态.md"; then
+    bad "workflow/delivery/archive/ 里已有文件，但 开发状态.md 没有归档索引（拆出去的东西查不回来）"
   fi
-  if [ -f "$PROJECT/workflow/交付/问题台账.md" ] && ! grep -q '归档' "$PROJECT/workflow/交付/问题台账.md"; then
-    bad "workflow/交付/归档/ 里已有文件，但 问题台账.md 没有归档索引"
+  if [ -f "$PROJECT/workflow/delivery/问题台账.md" ] && ! grep -q '归档' "$PROJECT/workflow/delivery/问题台账.md"; then
+    bad "workflow/delivery/archive/ 里已有文件，但 问题台账.md 没有归档索引"
   fi
 fi
 
@@ -483,13 +483,13 @@ if [ -f "$MANIFEST" ]; then
 fi
 
 # 8b. 术语表：存在但仍是模板占位，commit 的「白话解释」就没有落点
-GLOSSARY="$PROJECT/workflow/交付/术语表.md"
+GLOSSARY="$PROJECT/workflow/delivery/术语表.md"
 if [ -f "$GLOSSARY" ] && grep -q '<术语>' "$GLOSSARY"; then
-  todo "术语表还有占位没填：workflow/交付/术语表.md（commit/评审的术语解释落点）"
+  todo "术语表还有占位没填：workflow/delivery/术语表.md（commit/评审的术语解释落点）"
 fi
 
 # 8e. 待办索引：README 是唯一入口，索引漏行等于条目没人管
-TODO_DIR="$PROJECT/workflow/交付/todo"
+TODO_DIR="$PROJECT/workflow/delivery/todo"
 if [ -f "$TODO_DIR/README.md" ]; then
   n_idx="$(grep -cE '^\| *\[T-[0-9]{8}-' "$TODO_DIR/README.md" || true)"
   n_todo="$(ls "$TODO_DIR"/T-*.md 2>/dev/null | wc -l || true)"
