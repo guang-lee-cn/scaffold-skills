@@ -251,6 +251,31 @@ def check_trigger_collision():
     return warns
 
 
+def check_dimension_overlap():
+    """两个技能的 references/dimensions.md 出现同名维度 = 同一判据存两处，容易各自演化分叉。
+
+    同名不必然是重复：公开面与实现面可以同名（判"承诺写没写"与判"做没做对"是两件事）。
+    所以只报提示，由人判该合并还是该改标题分层，不自动合并。
+    """
+    warns = []
+    owners = {}
+    for d in skill_dirs():
+        ref = os.path.join(d, "references", "dimensions.md")
+        if not os.path.isfile(ref):
+            continue
+        name = entry_for(d)["name"]
+        with open(ref, encoding="utf-8") as fh:
+            for line in fh:
+                m = re.match(r"^##\s+\d+\s+(.+?)\s*$", line)
+                if m:
+                    owners.setdefault(m.group(1), []).append(name)
+    for dim, names in sorted(owners.items()):
+        uniq = sorted(set(names))
+        if len(uniq) > 1:
+            warns.append(f"维度重名「{dim}」: {' / '.join(uniq)}（同名不必然是重复，需判：合并或改标题分层）")
+    return warns
+
+
 def check_router_coverage():
     """router §1 = 唯一手写路由表。catalog 有而 §1 表格行无 → 一条信号双修两病：
     索引缺项（router 定位是索引，缺项给的是错误答案而非空答案）+ 退役不可达
@@ -508,7 +533,8 @@ def main():
     fm_errs, fm_warns = check_frontmatter()
     errs = (fm_errs + check_catalog() + check_links() + check_router_coverage()
             + check_router_manifest() + check_skills_readme() + check_toc())
-    warns = fm_warns + find_duplicates() + check_zero_ref() + check_trigger_collision()
+    warns = (fm_warns + find_duplicates() + check_zero_ref() + check_trigger_collision()
+             + check_dimension_overlap())
     for w in warns:
         print(f"[警告] {w}")
     for e in errs:

@@ -59,7 +59,6 @@
 
 - 本目录入库的只有：标题、作者、日期、链接、我们自己的摘要。
 - 全文由 `fetch.sh` 下载到 `_cache/`，已 `.gitignore`；不入库、不再分发。
-- 现有 `docs/AI Native SDLC Playbook_designv2.pdf` 只在本地，未入库；如需版本化，先确认转载授权与仓库体积。
 - 需要引用原文时，以原始 URL 为准。
 
 ## 维护
