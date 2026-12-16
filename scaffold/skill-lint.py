@@ -276,6 +276,56 @@ def check_dimension_overlap():
     return warns
 
 
+def check_dimension_index():
+    """SKILL.md 的维度概览与 references/dimensions.md 的标题是同一份东西的两处，必须一致。
+
+    数字或名字对不上 = 读者按概览跳到正文找不到对应维度；改了标题忘改概览则静默腐化。
+    比名时剥掉尾部括注（括注是补充说明，见 class 的 12 演进性（新增一类实体要改几处））。
+    """
+    errs = []
+
+    def norm(s):
+        s = re.sub(r"\s*[（(][^）)]*[）)]\s*$", "", s)
+        s = re.sub(r"\s*/\s*", "/", s)
+        return re.sub(r"\s+", " ", s).strip()
+
+    for d in skill_dirs():
+        dm = os.path.join(d, "references", "dimensions.md")
+        sk = os.path.join(d, "SKILL.md")
+        if not (os.path.isfile(dm) and os.path.isfile(sk)):
+            continue
+        name = entry_for(d)["name"]
+        head = {}
+        with open(dm, encoding="utf-8") as fh:
+            for line in fh:
+                m = re.match(r"^##\s+(\d+)\s+(.+?)\s*$", line)
+                if m:
+                    head[int(m.group(1))] = norm(m.group(2))
+        if len(head) < 3:
+            continue
+        with open(sk, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+        segs = []
+        for line in lines:
+            if re.match(r"^\d+\s+\S", line) and "·" in line:
+                segs.extend(line.split("·"))
+        idx = {}
+        for seg in segs:
+            m = re.match(r"^\s*(\d+)\s+(.+?)\s*$", seg)
+            if m:
+                idx[int(m.group(1))] = norm(m.group(2))
+        if len(idx) < 3:
+            continue
+        for n in sorted(set(head) | set(idx)):
+            if n not in idx:
+                errs.append(f"{name}: SKILL.md 概览缺维度 {n}（正文为「{head[n]}」）")
+            elif n not in head:
+                errs.append(f"{name}: SKILL.md 概览有维度 {n}「{idx[n]}」，正文无对应标题")
+            elif head[n] != idx[n]:
+                errs.append(f"{name}: 维度 {n} 名称不一致（概览「{idx[n]}」/ 正文「{head[n]}」）")
+    return errs
+
+
 def check_router_coverage():
     """router §1 = 唯一手写路由表。catalog 有而 §1 表格行无 → 一条信号双修两病：
     索引缺项（router 定位是索引，缺项给的是错误答案而非空答案）+ 退役不可达
@@ -532,7 +582,8 @@ def main():
 
     fm_errs, fm_warns = check_frontmatter()
     errs = (fm_errs + check_catalog() + check_links() + check_router_coverage()
-            + check_router_manifest() + check_skills_readme() + check_toc())
+            + check_router_manifest() + check_skills_readme() + check_toc()
+            + check_dimension_index())
     warns = (fm_warns + find_duplicates() + check_zero_ref() + check_trigger_collision()
              + check_dimension_overlap())
     for w in warns:
