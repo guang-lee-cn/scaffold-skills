@@ -36,7 +36,7 @@
 | rpc_api / RPC Core / Requester-Replier / RPC 通道 / ①② | 蓝（整条通路同色，穿过共享节点时线仍蓝） |
 | pubsub_api / pubsub 端点 / pubsub 通道 / ③ | 青（整条通路同色） |
 | 平台 / 外部配置（虚线注入） | 紫 |
-| Facade Context / Participant（共享节点） | **中性**（白底灰边 + 双色小色条），不占色相 |
+| 门面上下文 / Participant（共享节点） | **中性**（白底灰边 + 双色小色条），不占色相 |
 | 通信域 / 通道外框 | 黄绿 |
 | 域总线（进程→域的中性汇入线） | 中性灰（图例注明） |
 
