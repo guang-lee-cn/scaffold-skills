@@ -271,6 +271,7 @@ fi
 
 # 5. 门禁配置
 GC="$PROJECT/workflow/quality/gates.conf"
+gates_is_example=0
 if [ ! -f "$GC" ]; then
   bad "缺 workflow/quality/gates.conf"
 else
@@ -284,6 +285,7 @@ else
     if cmp -s "$GC" "$ex"; then same_example=1; break; fi
   done
   if [ "$same_example" -eq 1 ]; then
+    gates_is_example=1
     bad "workflow/quality/gates.conf 还是示例原文（门禁命令没换成本项目的）"
   # 「还是示例」不能只靠与当前 example 字节比较：示例一改，老部署就全逃过检查（本轮实测过）。
   # 再看内容——所有门禁命令都还是示例里那几条，等于没换。口径只有一条，所以与上面是 elif。
@@ -301,6 +303,7 @@ else
       printf '%s\n' "$ex_cmds" | grep -qxF "$cm" && n_same=$((n_same+1))
     done < "$GC"
     if [ "$n_all" -gt 0 ] && [ "$n_same" -eq "$n_all" ]; then
+      gates_is_example=1
       bad "workflow/quality/gates.conf 的命令全部来自示例（没换成本项目的）"
     fi
   fi
@@ -323,6 +326,29 @@ if [ -f "$QG" ]; then
   # C7 是否适用取决于项目有没有公开面，脚本判不了，缺失只提示：
   # 无公开面的项目应写「不适用 + 理由」，留空等于让读者猜。
   grep -qE '^\|[[:space:]]*C7([[:space:]]|\|)' "$QG" || warn "docs/quality-gates.md 未声明 C7 API 契约面（无公开面请写「不适用 + 理由」）"
+
+  # 5a-2. 声明 ↔ 执行对账：quality-gates.md 写了工具，gates.conf 里没有对应命令，
+  #       就是「有声明、无执行门」——该能力永远绿。gates.conf 本身是示例原文时跳过：
+  #       那份文件已单独报过，再逐条点名只是把同一个根因说六遍。
+  if [ -f "$GC" ] && [ "${gates_is_example:-0}" -eq 0 ]; then
+    while IFS= read -r qline; do
+      [ -n "$qline" ] || continue
+      qcap="$(printf '%s' "$qline" | cut -d'|' -f2 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+      qtool="$(printf '%s' "$qline" | cut -d'|' -f4 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | tr '/、' '  ')"
+      case "$qtool" in *"<"*) continue ;; esac
+      tname="$(printf '%s' "$qtool" | tr -d '`' | awk '{for(i=1;i<=NF;i++) if ($i ~ /^[A-Za-z][A-Za-z0-9._+-]*$/) {print $i; exit}}')"
+      case "$tname" in
+        bash|sh|python|python3|cmake|make|ctest|node)
+          tname="$(printf '%s' "$qtool" | tr -d '`' | awk '{for(i=2;i<=NF;i++) if ($i ~ /^[A-Za-z][A-Za-z0-9._+-]*$/ && $i !~ /^-/) {print $i; exit}}')" ;;
+        # 编译器由构建系统调用：声明写编译器名、执行是 cmake 门，属正常
+        gcc|g++|clang|clang++|cc|c++|ld|ar) tname="" ;;
+      esac
+      [ -n "$tname" ] || continue
+      # 注释里提到不算接线：写「clang-tidy 配置在 .clang-tidy」不等于有门跑它
+      grep -vE '^[[:space:]]*#' "$GC" | grep -qiF -- "$tname" ||
+        warn "$qcap 声明了 $tname，但 gates.conf 里没有对应命令——该能力没有执行门"
+    done <<< "$(grep -E '^\|[[:space:]]*C[1-7]' "$QG")"
+  fi
 fi
 
 # 5b. 工具依赖（workflow/quality/deps.conf 不存在就整段跳过）

@@ -134,8 +134,9 @@ def check_frontmatter():
         desc = fm.get("description", "")
         if "触发" not in desc:
             warns.append(f"{rel(p)}: description 无触发词，只能按名调用")
-        if len(desc) > 400:
-            warns.append(f"{rel(p)}: description {len(desc)} 字，占用上下文偏多")
+        n_desc = len(desc.encode("utf-8"))
+        if n_desc > 600:
+            warns.append(f"{rel(p)}: description {n_desc} 字节，占用上下文偏多（每条每轮都在窗口里）")
         if SEQ_RE.search(desc):
             warns.append(f"{rel(p)}: description 含步骤序列词，疑似流程摘要——只写何时用")
     return errs, warns
@@ -406,9 +407,14 @@ def check_project(project_root):
                 raw = m.group(1).strip()
                 if "<" in raw or ">" in raw:
                     continue  # 模板占位
+                # 只校验「纯技能名列表」。卡是人写的 markdown，正文一旦夹带说明文字，
+                # 切分必然把句子当技能名——实测「cpp-exemplars。」「交接注明取舍）。」
+                # 「router+iso+policies」全被当成技能名报错，一条真问题都没有。
+                # 含中文、括号、+ / 的行由人读，脚本不判。
+                if not re.fullmatch(r"[\s`,a-zA-Z0-9\-，、]+", raw):
+                    continue
                 for token in re.split(r"[,，、]", raw):
                     token = token.strip().strip("`").strip()
-                    token = token.split("（", 1)[0].strip()
                     if not token or token in {"无", "none", "N/A"}:
                         continue
                     if token not in aliases:
