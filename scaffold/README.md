@@ -42,12 +42,12 @@ workflow/delivery/
   开发状态.md / 问题台账.md / 偏离记录.md / 回流候选.md / 术语表.md
   角色规范/{Dev,QA}.md  模板/  外部案例库.md
 workflow/quality/                ← gates.conf + commit-lint.conf.example + deps.conf（本地 git 管）
-docs/quality-gates.md            ← C1–C6 质量能力声明（工具 / 命令 / 阈值 / 降级）
+docs/quality-gates.md            ← C1–C7 质量能力声明（工具 / 命令 / 阈值 / 降级）
 quality/                         ← run_gate.sh + aggregate_quality.py + commit-lint.sh + check-flywheel.sh + runs/（本地，不入历史）
 skills/skills.conf               ← 技能清单（唯一权威，本地）
 ```
 
-之后只剩三件事要人填：`pj-config.md` 的占位、`workflow/quality/gates.conf` 的命令、`docs/quality-gates.md` 的 C1–C6 工具与阈值。`check-deploy.sh` 会把没填的列成待办，把断了索引列成错误。
+之后只剩三件事要人填：`pj-config.md` 的占位、`workflow/quality/gates.conf` 的命令、`docs/quality-gates.md` 的 C1–C7 工具与阈值。`check-deploy.sh` 会把没填的列成待办，把断了索引列成错误。
 
 ### 首次布设的四步与预期现象
 

@@ -4,6 +4,9 @@
 - **RAII**：禁止裸 `new/delete`，用 `std::unique_ptr` / `std::shared_ptr`
 - **const 正确**：不修改的参数用 `const T&`，不修改成员的方法加 `const`
 - **类设计**：头文件 <= 150 行，源文件 <= 250 行，公有方法 <= 9 个（纯数据类型不受限）
+- **函数规模（触发器）**：嵌套 <= 4 层、圈复杂度 <= 15、入参 <= 5、函数体 <= 80 行；超线不判不合格，须在评审记录写「为什么需要 / 能否拆 / 代价」，缺判断按未通过
+- **可读性看信息块密度，不看行数**：80 行线性流程优于 30 行深层嵌套；`token/NLOC` 常态 4–7，显著偏高说明一行塞了多件事（只进测量报告，不作通过条件）
+- **注释**：只写「为什么 / 已知限制 / TODO」三样；判据与四分类见 [comment-policy](../../../comment-policy/SKILL.md)
 - **编译**：`-Wall -Wextra -Werror` 零警告
 - **风格**：Google C++ Style Guide
 - **测试**：Google Test，命名 `TEST_F(ClassName, Given_When_Then)`

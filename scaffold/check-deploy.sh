@@ -308,7 +308,7 @@ fi
 [ -f "$PROJECT/quality/run_gate.sh" ] || bad "缺 quality/run_gate.sh"
 [ -f "$PROJECT/quality/aggregate_quality.py" ] || bad "缺 quality/aggregate_quality.py（CLAUDE.md 的分析环命令跑不了）"
 
-# 5a. 质量能力声明：C1-C6 是项目侧判据，缺声明 = 该能力不可判。
+# 5a. 质量能力声明：C1-C7 是项目侧判据，缺声明 = 该能力不可判。
 # 新项目由 bootstrap 落模板；老项目重跑 bootstrap 后补齐。占位是待办，缺行是错误。
 QG="$PROJECT/docs/quality-gates.md"
 # 缺文件由 8d 的模板部署一致性检查报；这里只判文件存在时的内容。
@@ -320,6 +320,9 @@ if [ -f "$QG" ]; then
     grep -qE "^\|[[:space:]]*$c([[:space:]]|\|)" "$QG" || miss="$miss $c"
   done
   [ -z "$miss" ] || bad "docs/quality-gates.md 缺能力行：$miss"
+  # C7 是否适用取决于项目有没有公开面，脚本判不了，缺失只提示：
+  # 无公开面的项目应写「不适用 + 理由」，留空等于让读者猜。
+  grep -qE '^\|[[:space:]]*C7([[:space:]]|\|)' "$QG" || warn "docs/quality-gates.md 未声明 C7 API 契约面（无公开面请写「不适用 + 理由」）"
 fi
 
 # 5b. 工具依赖（workflow/quality/deps.conf 不存在就整段跳过）

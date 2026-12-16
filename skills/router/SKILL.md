@@ -47,7 +47,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 |---|---|
 | 方案评审 / 发卡前 | `scaffold/policies/design-review-gate.md` |
 | 写方案 / 设计提案 | `scaffold/templates/design-proposal.tpl` |
-| 配质量能力 / C1–C6 工具与阈值 | 项目 `docs/quality-gates.md`；模板 `scaffold/templates/quality-gates.md.tpl` |
+| 配质量能力 / C1–C7 工具与阈值 | 项目 `docs/quality-gates.md`；模板 `scaffold/templates/quality-gates.md.tpl` |
 
 其余 policy 索引在项目根 `workflow/delivery/工程流程.md`，本文件不复制。
 
