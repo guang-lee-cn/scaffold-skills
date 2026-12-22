@@ -1,6 +1,6 @@
 ---
 name: test-naming-and-structure
-description: 测试用例命名、结构规范与用例设计完备性。编写/评审测试时判定：用例名是否行为语义（GWT）、内部变量/helper 是否领域语义化、流程是否该抽函数（AA-FCP）、断言放哪；以及等价类/边界值/状态迁移/正交组合是否覆盖。触发词：测试命名/用例命名/GWT/AA-FCP/Rule of Three/测试结构/helper/活文档/测试设计/用例完备性/等价类/边界值/正交组合/覆盖矩阵。
+description: 测试用例命名、结构规范与用例设计完备性。编写/评审测试时判定：用例名是否行为语义（GWT）、内部变量/helper 是否领域语义化、流程是否该抽函数（AA-FCP）、断言放哪；以及等价类/边界值/状态迁移/正交组合/数据分布是否覆盖。触发词：测试命名/用例命名/GWT/AA-FCP/Rule of Three/测试结构/helper/活文档/测试设计/用例完备性/等价类/边界值/正交组合/覆盖矩阵/造数形态/数据分布/部分缺失。
 ---
 
 # 测试用例命名与结构
@@ -10,6 +10,7 @@ description: 测试用例命名、结构规范与用例设计完备性。编写/
 | 需要 | 读 |
 |---|---|
 | 决定该有哪些用例：等价类、边界值、状态迁移、正交/成对组合、覆盖说明 | [references/test-design-completeness.md](references/test-design-completeness.md) |
+| 决定该造什么数据：行为承诺抽谓词、谓词真值四形态、存量分布假设、假覆盖识别 | [references/data-shape-and-assumptions.md](references/data-shape-and-assumptions.md) |
 
 ## 术语对齐
 

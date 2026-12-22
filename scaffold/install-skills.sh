@@ -1,7 +1,7 @@
 #!/bin/bash
 # 统一技能装载器：按项目清单把公共 / 项目自有技能链接到 .claude/skills
 # 用法：
-#   bash install-skills.sh --project <项目根> [--user] [--worktrees] [--check] [--dry-run] [--list] [--prune] [--force]
+#   bash install-skills.sh --project <项目根> [--user] [--target-dir <dir>] [--worktrees] [--check] [--dry-run] [--list] [--prune] [--force]
 # 清单：<项目根>/skills/skills.conf（格式见 templates/skills.conf.tpl）
 #       [agents] 分组不属于本脚本，由 install-agents.sh 装载，这里跳过且不计入声明数
 # 源库：$SKILLS_ROOT，默认 <本脚本所在仓库>/skills
@@ -19,13 +19,15 @@ DRY=0
 CHECK=0
 LIST=0
 WORKTREES=0
+TARGET_DIR=""
 
 usage() {
   cat >&2 <<'EOF'
 用法：
-  bash install-skills.sh --project <项目根> [--user] [--worktrees] [--check] [--dry-run] [--list] [--prune] [--force]
+  bash install-skills.sh --project <项目根> [--user] [--target-dir <dir>] [--worktrees] [--check] [--dry-run] [--list] [--prune] [--force]
   --skills-root <dir>   覆盖源库（默认 $SKILLS_ROOT 或 ~/code/scaffold-skills/skills）
   --user               装到 ~/.claude/skills（并行工作树的兜底）
+  --target-dir <dir>   显式指定技能装载目录（非 Claude Agent 适配用；不与 --user/--worktrees 同用）
   --worktrees          同时装进该项目的每棵 git worktree
 清单：<项目根>/skills/skills.conf（格式见 templates/skills.conf.tpl）
 退出码：0 全部就绪；1 参数/清单错误；2 有缺失或冲突（--check 同）
@@ -40,6 +42,9 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || usage 1
       PROJECT="$2"; shift 2 ;;
     --user) LEVEL="user"; shift ;;
+    --target-dir)
+      [ $# -ge 2 ] || usage 1
+      TARGET_DIR="$2"; shift 2 ;;
     --worktrees) WORKTREES=1; shift ;;
     --skills-root)
       [ $# -ge 2 ] || usage 1
@@ -69,7 +74,23 @@ MANIFEST="$PROJECT/skills/skills.conf"
   exit 1
 }
 
-if [ "$LEVEL" = "user" ]; then
+if [ "$LEVEL" = "user" ] && [ -n "$TARGET_DIR" ]; then
+  echo "--user 与 --target-dir 不能同时给（装载目标二选一）" >&2
+  usage 1
+fi
+if [ "$WORKTREES" -eq 1 ] && [ -n "$TARGET_DIR" ]; then
+  echo "--worktrees 与 --target-dir 不能同时给（worktree 路径由项目布局决定）" >&2
+  usage 1
+fi
+
+if [ -n "$TARGET_DIR" ]; then
+  case "$TARGET_DIR" in
+    /*) TARGET="$TARGET_DIR" ;;
+    *) TARGET="$PWD/$TARGET_DIR" ;;
+  esac
+  # 规整路径但不要求目录已存在（--check/--dry-run 只读）
+  TARGET="$(realpath -m -- "$TARGET")"
+elif [ "$LEVEL" = "user" ]; then
   TARGET="$HOME/.claude/skills"
 else
   TARGET="$PROJECT/.claude/skills"

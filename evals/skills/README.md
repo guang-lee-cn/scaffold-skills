@@ -27,7 +27,9 @@ bash evals/skills/run.sh /path/to/candidates
 
 `example-good` 应全过，`example-bad` 应全失败；这也是 `check-all` 的 CI 口径之一。
 
-`--check` 要求每个非 `example-*` 模型目录有一份 `expected.txt`（每行 `<场景id> PASS|FAIL`）。候选与期望不一致 → 退出 1；期望文件缺失、格式错误，或期望与候选对不上 → 退出 3；用法错误 → 退出 2。当前仓库还没有真实模型候选，`--check` 只跑内置样例；补 `candidates/<模型>/` 时要同时补期望文件。
+`--check` 要求每个非 `example-*` 模型目录有一份 `expected.txt`（每行 `<场景id> PASS|FAIL`）。候选与期望不一致 → 退出 1；期望文件缺失、格式错误，或期望与候选对不上 → 退出 3；用法错误 → 退出 2。
+
+模型不显式指定：`candidates/<name>/` 只是按需回归夹具，不是接入或交付前提；没有真实候选时以 `skill-lint`、`check-all.sh` 与人工复核为准。仓库只提供牵引，Agent 加载后自行完成部署与入口适配。
 
 期望是基线，不是目标；结果变化先归因到候选、评分器或场景，再改 `expected.txt`。
 
@@ -59,7 +61,8 @@ forbid:
 
 ## 当前覆盖
 
-- `router`：3 个路由场景
+- `router`：4 个路由场景
+- `implementation-discipline`：1 个编码纪律场景
 - `ai-code-review`：3 个代码审查场景
 - `iso`：3 个洞察/策略场景
 

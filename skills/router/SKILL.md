@@ -25,6 +25,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 | 判定（用户说了什么） | 技能 |
 |---|---|
 | 项目启动 / 分析需求 / 做架构 / 拆子系统 / 实现 / 集成 / 准备上线 | `iso` |
+| 开始编码实现、修 bug、重构；TDD、异常注入、防过度抽象与过度防御、Walking Skeleton 取舍 | `implementation-discipline` |
 | 代码审查、finding、评审收口 | `ai-code-review` |
 | 类/结构体设计评审（成员聚合、不变式、依赖方向、演进性） | `class-design-review` |
 | 公共 API 面评审、接口冻结、ABI 与导出面、API 演化/废弃、配置面契约 | `api-design-review` |
@@ -77,8 +78,8 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 
 | 角色 | 必装 | 派发时必须交代 |
 |---|---|---|
-| 架构师（常驻） | `router` + `iso` + 全部 policies；亲自实现时另装 `cpp-exemplars`、`comment-policy`、`test-naming-and-structure`（编码样本与注释纪律不在 policies 里） | 裁决权、唯一写状态文件、自己实现的卡不得自行充当独立评审 |
-| Dev | `iso`（`operations/implementation.md` + `operations/lang/<语言>.md`）、`comment-policy`、`test-naming-and-structure`、`error-code-classification` | 文件范围、契约、禁止项、门禁命令、提交格式。**上下文已在架构师手里时不派** |
+| 架构师（常驻） | `router` + `iso` + 全部 policies；亲自实现时另装 `implementation-discipline`、`cpp-exemplars`、`comment-policy`、`test-naming-and-structure`（编码样本、实现纪律与注释纪律不在 policies 里） | 裁决权、唯一写状态文件、自己实现的卡不得自行充当独立评审 |
+| Dev | `iso`（`operations/implementation.md` + `operations/lang/<语言>.md`）、`implementation-discipline`、`comment-policy`、`test-naming-and-structure`、`error-code-classification` | 文件范围、契约、禁止项、门禁命令、提交格式。**上下文已在架构师手里时不派** |
 | QA | `ai-code-review`；按评审对象加 `class-design-review` / `api-design-review` | 评审对象的 commit、独立用例、finding schema、不许复用 Dev 的断言当唯一证据。这是「独立性」的主承担者，不可省 |
 | 复盘 owner | `review/incident-review` | 证据包路径、三层根因要求 |
 

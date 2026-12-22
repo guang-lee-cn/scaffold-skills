@@ -10,6 +10,7 @@
 router
 commit-message
 iso
+implementation-discipline
 ai-code-review
 api-design-review
 class-design-review

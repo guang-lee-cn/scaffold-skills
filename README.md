@@ -31,7 +31,7 @@
 scaffold-skills/
 ├── scaffold/                       # 项目脚手架（项目无关资产）
 │   ├── bootstrap.sh                # 一键部署到新项目（只落骨架，不复制规范正文）
-│   ├── install-skills.sh           # 技能装载器（按项目清单软链到 .claude/skills）
+│   ├── install-skills.sh           # 技能装载器（按项目清单软链到 .claude/skills，可用 --target-dir 适配其他 Agent）
 │   ├── skill-lint.py               # 技能库自检 + catalog 生成
 │   ├── policies/                   # 门禁口径 / 泄漏归属 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律 / 技能写作原则
 │   ├── quality/                    # run_gate.sh.tpl 门禁采集 + gates.conf.example + aggregate_quality.py 趋势分析 + commit-lint.sh / commit-lint.conf.example
@@ -39,7 +39,7 @@ scaffold-skills/
 │   └── templates/                  # 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 设计提案 / QA 报告 / Dev 交接 / 复盘
 ├── skills/                         # 技能库（唯一源；清单见 skills/README.md，计数以 skills/router/catalog.json 为准）
 ├── evals/commit/                   # 仓库内回归（不部署）：提交信息行为回归
-├── evals/skills/                   # 仓库内回归（不部署）：router / iso / ai-code-review
+├── evals/skills/                   # 仓库内回归（不部署）：router / iso / ai-code-review / implementation-discipline
 ├── 3rd/                            # 第三方技能库监控与引用（不部署）
 └── review/                         # 仓库内回流审计（append-only，不部署）
 ```
@@ -57,6 +57,8 @@ bash scaffold/bootstrap.sh <项目名> [--lang cpp|rust|python]  # 骨架 + 装�
 首次布设：填 `pj-config.md`、`workflow/quality/gates.conf` 与 `docs/quality-gates.md`，再跑 `bash quality/run_gate.sh <批次名> --stage S0`。四步细节、预期现象与成功判据见 [scaffold/README.md](scaffold/README.md)。
 
 **技能库**：标准 skill 目录 `<组>/<skill-name>/SKILL.md`；装载走清单，不手工 symlink。装载、校验与仓库自检命令见 [scaffold/README.md](scaffold/README.md)，清单与路由见 [skills/README.md](skills/README.md)。
+
+**Agent 接入约定**：默认按 Claude Code 布局（`<项目>/.claude/skills` + `CLAUDE.md`）。其他 Agent 加载本仓时，按其自身约定指定技能根与项目入口（可复用 `install-skills.sh --target-dir`），本仓只提供技能清单、路由与装载器作为牵引，不枚举模型、不维护模型专用目录。
 
 ## 演进原则
 

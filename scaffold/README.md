@@ -110,9 +110,10 @@ bash scaffold/install-skills.sh --project <项目根> --check      # 校验清�
 bash scaffold/install-skills.sh --project <项目根> --worktrees  # 并行工作树一并装载
 bash scaffold/install-skills.sh --project <项目根> --prune      # 清理断链
 bash scaffold/install-skills.sh --project <项目根> --user       # 装到 ~/.claude/skills
+bash scaffold/install-skills.sh --project <项目根> --target-dir <目录>  # 装到其他 Agent 的技能目录（不与 --user/--worktrees 同用）
 ```
 
-默认装到 `<项目>/.claude/skills`。`--force` 覆盖同名实体目录；`--dry-run` 只打印。缺失源或冲突返回 2，不静默跳过。
+默认装到 `<项目>/.claude/skills`。`--force` 覆盖同名实体目录；`--dry-run` 只打印。缺失源或冲突返回 2，不静默跳过。非 Claude Agent 用 `--target-dir <目录>` 指向其技能根；项目入口按该 Agent 约定读取同一份项目文件，装载器只负责把技能软链到指定目录。
 
 **并行执行形态必看**：SOP §1 要求 subagent 在隔离工作树里干活，而 `.claude/` 不会随工作树生成。只在主检出装过 = 执行现场没有技能。用 `--worktrees` 或 `--user`。
 
