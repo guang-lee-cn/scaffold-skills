@@ -244,19 +244,24 @@ gen "$DEST/workflow/delivery/工程流程.md" <<EOF
 EOF
 
 # ── 本地-only：装载产物、工作流状态、门禁脚本/run 都不进产品仓库
-GI="$DEST/.gitignore"
+# 写 .git/info/exclude 而非跟踪的 .gitignore：脚手架布局是本机事实，不随产品仓分发
+GI="$DEST/.git/info/exclude"
+if [ ! -d "$DEST/.git" ]; then
+  GI="$DEST/.gitignore" # 尚未 git init：暂落 .gitignore，init 后建议迁 info/exclude
+fi
 LOCAL_ONLY='/.claude/
 /workflow/
 /quality/
 /skills/
 /CLAUDE.md
 /pj-config.md'
+mkdir -p "$(dirname "$GI")"
 if [ ! -f "$GI" ]; then
-  printf '%s\n' "$LOCAL_ONLY" > "$GI"; echo "[写入] .gitignore"; written=$((written+1))
+  printf '%s\n' "$LOCAL_ONLY" > "$GI"; echo "[写入] $GI"; written=$((written+1))
 else
   for ig in $LOCAL_ONLY; do
     if ! grep -qxF "$ig" "$GI"; then
-      printf '%s\n' "$ig" >> "$GI"; echo "[追加] .gitignore: $ig"; written=$((written+1))
+      printf '%s\n' "$ig" >> "$GI"; echo "[追加] $GI: $ig"; written=$((written+1))
     fi
   done
 fi
