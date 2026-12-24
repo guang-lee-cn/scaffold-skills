@@ -18,7 +18,7 @@
 ## 发现（finding schema）
 | id | 位置 | 类别 | 问题 | 证据 | 定级 | 修复建议 |
 |---|---|---|---|---|---|---|
-<!-- id: {agent}-{P0|P1|P2|P3}-{n}; 证据须可追溯（代码原文/工具输出/版本对证据）；删除缺失类附 git show 双版本 -->
+<!-- schema 与状态机见 `__SCAFFOLD_ROOT__/skills/ai-code-review/SKILL.md` §3；证据须可追溯（代码原文/工具输出/版本对证据）；删除缺失类附 git show 双版本 -->
 
 ## 门禁证据（交叉核验）
 - <按 run_gate.sh 口径复验结果>

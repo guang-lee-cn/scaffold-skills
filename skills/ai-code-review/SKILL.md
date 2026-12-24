@@ -38,7 +38,7 @@ description: AI 多角色代码审查流水线。当需要多 AI 协作审查代
 ```
 id: {agent}-{P0|P1|P2|P3}-{n}    # agent 前缀消歧
 位置: file:line
-类别: 契约偏差/并发/内存/逻辑/可维护性/测试/文档
+类别: 契约偏差/并发/内存/逻辑/可维护性/测试/文档/CI（Nit 发现标 "Nit:" 前缀，不占 P 级编号）
 问题: 一句话
 证据: 代码原文或工具输出引用（可追溯）；**删除/缺失/新增类 finding 必须附版本对证据（旧版有→新版无，如 git show 双版本对比）——评审报告实证护栏（复盘模式 10）**
 定级: P0/P1/P2/P3                # 见 references/grading.md
@@ -57,10 +57,10 @@ open → confirm（实现AI实证核验：成立/撤回/降级）
 
 这六个状态只活在评审文件里。登记进问题台账时按下表映射，台账的枚举是唯一 schema：
 `open`/`confirm`/`reply` → `open`；`fix` → `fixing`；`verify` → `verifying`；`close` → `closed`。
-Nit 级发现只写评审文件的 Nit 表，不进台账正文（`references/grading.md`），项目收尾时按技术债一次登记。
+Nit 级发现只写评审文件的 Nit 表，不进台账正文（`references/grading.md`），项目收尾时按技术债一次登记。多 AI 合并去重映射表见 `references/finding-format.md`。
 
 ### 3.3 权威状态文件（唯一权威源——所有角色读它对齐）
-- 路径：`<日期>/<卡号>/评审.md`（与卡同目录，见 `sop/collaboration-flow.md` §9.1）
+- 路径：`workflow/delivery/<日期>/<卡号>/评审.md`（与卡同目录，见 `sop/collaboration-flow.md` §9.1）
 - 内容：全部发现 + 状态 + 待拍板项 + 轮次——持续更新——防多 AI 信息不同步
 
 ### 3.4 G 输入处理（协作者三问）
@@ -91,7 +91,7 @@ Nit 级发现只写评审文件的 Nit 表，不进台账正文（`references/gr
 
 ## 6. 续接
 
-1. 读 `<日期>/<卡号>/评审.md`（权威状态）
+1. 读 `workflow/delivery/<日期>/<卡号>/评审.md`（权威状态）
 2. 读 references/review-plan.md（范围与纪律）
 2.5 读 references/dimensions.md（评审清单 + 归属——P1 逐维覆盖）
 3. 从 P2（未完成阶段）继续

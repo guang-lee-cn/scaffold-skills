@@ -24,6 +24,7 @@
 | [test-naming-and-structure/](test-naming-and-structure/SKILL.md) | 用例命名（GWT）、结构（AA-FCP）与设计完备性（等价类/边界/组合） |
 | [comment-policy/](comment-policy/SKILL.md) | 注释四分类：留契约、迁决策、删复述、删治理 |
 | [error-code-classification/](error-code-classification/SKILL.md) | 错误码两面判定：契约面 vs 观测面 |
+| [observability-design/](observability-design/SKILL.md) | 观测面设计与评审：边界账本、信号契约、统一输出、多进程与 AI 分析 |
 | [cpp-exemplars/](cpp-exemplars/SKILL.md) | 成熟 C++ 项目真实片段，作编码对照 |
 | [notion-diagram/](notion-diagram/SKILL.md) | 文档风格架构图（SVG） |
 | [essential-tool-install/](essential-tool-install/SKILL.md) | 关键工具缺失时报给人装，不降级跳过 |

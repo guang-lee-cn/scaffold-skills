@@ -41,7 +41,7 @@
 
 ### 2.1 规模触发器（不是禁止线）
 
-写法和三要素（阈值 / 超限判断 / 谁看）见 `policies/constraints-and-criteria.md` §2.1，此处只填本项目的阈值。
+写法和三要素（阈值 / 超限判断 / 谁看）见 `__SCAFFOLD_ROOT__/scaffold/policies/constraints-and-criteria.md` §2.1，此处只填本项目的阈值。
 
 | 触发器 | 阈值 | 来源 |
 |---|---|---|
@@ -110,11 +110,11 @@
 
 ### 4.1 Action Plan
 
-落点 `<日期>/<卡号>/thread.md` 的「计划」段，写：步骤、预计文件、验证命令、依赖、风险、与卡不符处。架构师确认前不开工。
+落点 `workflow/delivery/<日期>/<卡号>/thread.md` 的「计划」段，写：步骤、预计文件、验证命令、依赖、风险、与卡不符处。架构师确认前不开工。
 
 ### 4.2 呈现
 
-每个切片在 `<日期>/<卡号>/thread.md` 的「日志」段追加一条：改了什么、为什么、跑了什么命令、结果如何、遗留什么。卡片完成时汇总成 `<日期>/<卡号>/交接.md`。
+每个切片在 `workflow/delivery/<日期>/<卡号>/thread.md` 的「日志」段追加一条：改了什么、为什么、跑了什么命令、结果如何、遗留什么。卡片完成时汇总成 `workflow/delivery/<日期>/<卡号>/交接.md`。
 
 ### 4.3 卡住规则
 
@@ -122,7 +122,7 @@
 
 ### 4.4 交接
 
-落点 `<日期>/<卡号>/交接.md`。
+落点 `workflow/delivery/<日期>/<卡号>/交接.md`。
 
 - 卡号、分支、commit hash 列表。
 - 改动文件与行为变化。
@@ -147,7 +147,7 @@
 
 Dev 特有：
 
-- 提交前先填任务卡的「提交意图」；commit message 从五字段渲染，不写类名/函数名/裸指标（`policies/commit-messages.md`）。
+- 提交前先填任务卡的「提交意图」；commit message 从五字段渲染，不写类名/函数名/裸指标（`__SCAFFOLD_ROOT__/scaffold/policies/commit-messages.md`）。
 - 已进入评审的 commit 不改写；修复用新 commit。
 - 不混装格式化、重构、功能、测试。
 - 不 push、不 force push、不删他人分支。

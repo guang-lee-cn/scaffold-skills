@@ -21,7 +21,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch, WebSearch
 
 ## 开工先读（相对项目根）
 
-- `pj-config.md` —— 仓库、分支、里程碑、脚手架位置、QA 独立构建参数
+- `pj-config.md` —— 仓库、分支、脚手架位置、QA 独立构建参数
 - `workflow/delivery/工程流程.md` —— 施工口径（评审、缺陷、归档、提交格式）
 - `workflow/delivery/roles/QA.md` —— 本角色的判据与边界，**唯一源，本文件不重复它的内容**
 - 独立验证的执行规则（worktree / `BUILD_DIR` / 域号 / 锁）见角色规范的「独立验证执行」一节

@@ -52,11 +52,12 @@ description: 技术调研执行层：8 大思考接口、完整研究流程、�
 
 ### G.2 证据清单（每个结论挂证据定位 + 徽章）
 
-| 结论# | 结论 | 证据定位(文件:行/测试名/条目号) | 徽章[TV/HV/LA] | 置信度(GROUNDED/INFERRED/SPECULATIVE) |
+| 结论# | 结论 | 证据定位(文件:行/测试名/条目号) | 徽章[TV/HV/LA] | 置信度(GROUNDED/INFERRED/SPECULATIVE/ABSENT) |
 |---|---|---|---|---|
 | C1 | … | src/…:120 | TV | GROUNDED |
 
 徽章规则：`[TV]` 工具验证 / `[HV]` 人工复核 / `[LA]` 模型推断待复核（默认）。
+置信度规则：`GROUNDED` 直接证据 / `INFERRED` 推导待验证 / `SPECULATIVE` 需人工确认、不得进结论 / `ABSENT` 未分析，显式缺口。
 
 ### G.3 数字登记表（每个进报告的数字先入表）
 

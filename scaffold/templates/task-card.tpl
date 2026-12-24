@@ -1,6 +1,6 @@
 # 任务卡 <卡号> —— <一句话名称>
 
-> 写法依据 `policies/constraints-and-criteria.md`：只写目标与边界，不写实现手段。
+> 写法依据 `__SCAFFOLD_ROOT__/scaffold/policies/constraints-and-criteria.md`：只写目标与边界，不写实现手段。
 > 层级：<工程级 | 商业级>（决定判据严格程度）
 
 ## 摘要（≤10 行，读者只读这一节也应能开工）
@@ -10,23 +10,23 @@
 - **验收判据**：<2–3 条，可机械检查>
 - **关联**：<方案/裁决路径> · <判据文件:行号> · <上游卡>
 
-> 依据 `policies/agent-comms-media.md` §4.1：首屏四段固定，细节放后面各节，读者按需下钻。
+> 依据 `__SCAFFOLD_ROOT__/scaffold/policies/agent-comms-media.md` §4.1：首屏四段固定，细节放后面各节，读者按需下钻。
 
 ## 0. 角色与必装技能
 
 > 这一节管「谁做、带什么规范进场」。缺这一节，角色信息只存在于对话里，对话一压缩就没了。
 
 - 执行者：<Dev / QA / 复盘 owner>，worktree 与分支：<路径 / 分支名>
-- 复核者：QA（必填；架构师自评审不能替代，见 `sop/collaboration-flow.md` §4），复核判据：<原复现命令 / 独立用例 / QA 独立构建树记录>
-- 方案评审：<两份独立评审的报告路径 | 「未触发」+ 触发判据命令的空输出>（判据见 `policies/design-review-gate.md`）
-- 复用评估：<在哪个现有实现上改 / 仓内无候选的 grep 结论 / 纯新增>（判据见 `policies/top-principles.md` §1）
+- 复核者：QA（必填；架构师自评审不能替代，见 `__SCAFFOLD_ROOT__/scaffold/sop/collaboration-flow.md` §4），复核判据：<原复现命令 / 独立用例 / QA 独立构建树记录>
+- 方案评审：<两份独立评审的报告路径 | 「未触发」+ 触发判据命令的空输出>（判据见 `__SCAFFOLD_ROOT__/scaffold/policies/design-review-gate.md`）
+- 复用评估：<在哪个现有实现上改 / 仓内无候选的 grep 结论 / 纯新增>（判据见 `__SCAFFOLD_ROOT__/scaffold/policies/top-principles.md` §1）
 - 必装技能：<技能名，逗号分隔，如 iso, comment-policy；这一行只写名字，说明放下一行>
 - 装载回执：<装了哪几个；缺回执 = 派发缺陷>
-- 适用 policy：<本卡执行期必须遵守的 3–5 条，写 `policies/<文件>.md §n`；不写小节号视为未指定>
+- 适用 policy：<本卡执行期必须遵守的 3–5 条，写 `__SCAFFOLD_ROOT__/scaffold/policies/<文件>.md §n`；不写小节号视为未指定>
   *为什么写在这里*：执行者只读卡，不读 policies 目录。规则不随卡下发，等于没有下发。
   交付时按 router §2 留「命中痕迹」（policy 条款 + 文件:行号），与本节一一对应。
 - 边界外：<不许碰的文件 / 层 / 其他卡范围>
-- 通信落点：`<日期>/<卡号>/thread.md`（追加写；提问与裁决都进这里，聊天里的结论不算数）
+- 通信落点：`workflow/delivery/<日期>/<卡号>/thread.md`（追加写；提问与裁决都进这里，聊天里的结论不算数）
 
 ## 1. 目标
 
@@ -55,27 +55,27 @@
 | 能力收窄 | <新路径承载不了的输入字段，逐个决定 承载 / 拒收 / 记偏离> | <卡面清单 + 拒收用例> |
 
 **反证**（每条判据一行，缺这行视为未写判据）：基线 commit / 命令 / 基线预期失败输出。
-判据在三问上站不住就重写：什么现象算错、尺子在基线上是否给出另一个值、把实现改坏哪个用例会红（`policies/top-principles.md` §3）。
-判据里的数字（用例数、skip 数、门禁数、文件数）必须附产生它的命令，不许凭记忆写（`top-principles.md` §5）。
+判据在三问上站不住就重写：什么现象算错、尺子在基线上是否给出另一个值、把实现改坏哪个用例会红（`__SCAFFOLD_ROOT__/scaffold/policies/top-principles.md` §3）。
+判据里的数字（用例数、skip 数、门禁数、文件数）必须附产生它的命令，不许凭记忆写（`__SCAFFOLD_ROOT__/scaffold/policies/top-principles.md` §5）。
 
 ## 4. 证据
 
-- 卡目录：`<日期>/<卡号>/`——本卡的全部产物只放这里（布局见 `sop/collaboration-flow.md` §9.1）
+- 卡目录：`workflow/delivery/<日期>/<卡号>/`——本卡的全部产物只放这里（布局见 `__SCAFFOLD_ROOT__/scaffold/sop/collaboration-flow.md` §9.1）
 - 门禁：`quality/runs/<日期>/<run-id>/`
 - 用例：<新增或修改的用例名>
-- 交接：`<日期>/<卡号>/交接.md`
-- 评审：`<日期>/<卡号>/评审.md`（QA 记录与 ai-code-review 的权威状态都写在这一份）
+- 交接：`workflow/delivery/<日期>/<卡号>/交接.md`
+- 评审：`workflow/delivery/<日期>/<卡号>/评审.md`（QA 记录与 ai-code-review 的权威状态都写在这一份）
 - 独立复核：<QA worktree 路径 / BUILD_DIR / 命令 / 结果>（交叉验证，不是证据级 run）
-- 对弈：`<日期>/对弈/<决策-id>.md`（仅触发时，触发条件见 `policies/design-review-gate.md`）
+- 对弈：`workflow/delivery/<日期>/对弈/<决策-id>.md`（仅触发时，触发条件见 `__SCAFFOLD_ROOT__/scaffold/policies/design-review-gate.md`）
 - 验证装置：<本卡涉及的门禁执行体 / 移植腿 SDK / 用例入口，须与被测对象**同源迁移**，逐项列出；缺一项就是隐式依赖>
 
 ### 4.1 先红后绿证据（行为改动必填）
 
-- 红：注入点或变异位置必须落在**缺陷路径上**（三问见 `policies/constraints-and-criteria.md` §2.6）；按序号注入的还要断言这一次打中的是哪一类分配 / 分支，失败时打印完整序列。
+- 红：注入点或变异位置必须落在**缺陷路径上**（三问见 `__SCAFFOLD_ROOT__/scaffold/policies/constraints-and-criteria.md` §2.6）；按序号注入的还要断言这一次打中的是哪一类分配 / 分支，失败时打印完整序列。
 - 绿：同一注入去掉缺陷后必绿；相关用例必红、无关用例必绿、**未执行 = 不可判**。
 - 证据形态：门禁自己产出、已入仓的 run 目录（`git ls-files` 能列出其 `summary.json`，`commit` 等于被证明的提交、`dirty == 0`）。辅助脚本产物与终端粘贴一律不收。
 - 追补卡（缺陷已合并之后才发现）：卡只含注释与用例，用变异证明用例对该缺陷敏感。
-- 兜底：用例里为绕过已知失败模式加的兜底（先扫一遍、先 sleep、重试一次）必须写「去掉它是红还是绿」，并留一条不带兜底的用例（`top-principles.md` §3）。
+- 兜底：用例里为绕过已知失败模式加的兜底（先扫一遍、先 sleep、重试一次）必须写「去掉它是红还是绿」，并留一条不带兜底的用例（`__SCAFFOLD_ROOT__/scaffold/policies/top-principles.md` §3）。
 
 ### 4.2 提交意图（commit 前填）
 
@@ -85,7 +85,7 @@
 - 不做什么:
 - 证据（run id / 用例名 / PR）:
 
-> commit message 从这五个字段渲染；没有 commit 的卡写「无」。规则见 `policies/commit-messages.md`，方法与反例见 skill `commit-message`。
+> commit message 从这五个字段渲染；没有 commit 的卡写「无」。规则见 `__SCAFFOLD_ROOT__/scaffold/policies/commit-messages.md`，方法与反例见 skill `commit-message`。
 
 ## 5. 风险与提醒（可选）
 

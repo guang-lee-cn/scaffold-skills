@@ -24,7 +24,7 @@
 
 错误码、返回值、异常三种表达方式在契约里只能出现一种。失败路径必须有对应用例；只测 happy path 等于没测。
 
-返回码与观测的分工见 `skills/error-code-classification/`。
+返回码与错误码观测面分工见 `skills/error-code-classification/`；观测面设计、计数/日志/快照契约与多进程验收的方法与参考见 `skills/observability-design/`。
 
 ## 4. 注释
 

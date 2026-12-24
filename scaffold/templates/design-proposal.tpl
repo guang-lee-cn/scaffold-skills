@@ -3,7 +3,7 @@
 > 用法：评审版至少保留 0–6、10、12、13；7–9、11、14 可放附录或链接。这一节不适用就写「不适用 + 理由」，不要留空。
 > 唯一版本：本文件是方案的唯一权威；旧版 / 备份放 `docs/archive/` 并标「非权威」，不要复制正文。
 > 术语：项目术语以 `workflow/delivery/术语表.md` 为准；本文件不另写定义。
-> 评审规则：方案评审按 `policies/design-review-gate.md`；任务卡按 `templates/task-card.tpl`。
+> 评审规则：方案评审按 `__SCAFFOLD_ROOT__/scaffold/policies/design-review-gate.md`；任务卡按 `__SCAFFOLD_ROOT__/scaffold/templates/task-card.tpl`。
 
 ## 0. 元信息与单一源
 
@@ -114,17 +114,17 @@
 - 仓内：用能力名 / API 名 / 关键类型做 `grep`，指得出 `file:line`。
 - 开源：搜包管理器（vcpkg / conan / npm / pip / cargo 等）、代码托管与 issue、标准或参考实现、awesome list；检索词写进方案。
 - 候选记录：名称 + 版本 + 许可证 + 最近发布 / 活跃度 + 下游真实使用（star 数不算）。
-- 评估：功能覆盖、许可证、维护活跃、验证密度（≥3 项有据）、与既有栈耦合、集成代价、性能边界、替换代价；细则见脚手架 `skills/iso/references/oss-adoption.md`。
+- 评估：功能覆盖、许可证、维护活跃、验证密度（≥3 项有据）、与既有栈耦合、集成代价、性能边界、替换代价；细则见脚手架 `__SCAFFOLD_ROOT__/skills/iso/references/oss-adoption.md`。
 - 决定：直接用 / 引入并适配 / 借语义自研 / 纯自研。自研写天花板、触发条件、升级路径；验证密度不足写验证债与补偿测试面。
 
-> 没找到候选也要写「已检索，无候选」+ 检索词 + 结果；空着等于没评估。见 `top-principles.md` §1。
+> 没找到候选也要写「已检索，无候选」+ 检索词 + 结果；空着等于没评估。见 `__SCAFFOLD_ROOT__/scaffold/policies/top-principles.md` §1。
 
 ## 7. 接口与契约
 
 - 契约长什么样：<IDL / API / CLI / 配置 / 文件格式>；唯一权威路径：<路径>
-- 配置面：<键 / 默认值 / 优先级 / 校验 / 兼容>；判据见 `skills/api-design-review/references/config-surface.md`
+- 配置面：<键 / 默认值 / 优先级 / 校验 / 兼容>；判据见 `__SCAFFOLD_ROOT__/skills/api-design-review/references/config-surface.md`
 - 错误怎么表达：<返回值 / 错误码 / 异常，三选一>；分层：<框架 / 业务 / 数据>
-- 新旧版本怎么兼容：<允许的变更 / 破坏性变更 / 废弃流程>；判据见 `skills/api-design-review/references/evolution.md`
+- 新旧版本怎么兼容：<允许的变更 / 破坏性变更 / 废弃流程>；判据见 `__SCAFFOLD_ROOT__/skills/api-design-review/references/evolution.md`
 - 谁负责校验：<前置条件；非法输入返回什么>
 - 谁在调用：<file:line 或 grep 结论>
 
@@ -142,7 +142,7 @@
 - 并发模型：<线程 / 连接 / 队列 / 锁；谁是唯一写者>
 - 队列满 / 超时 / 拒绝时怎么办：<具体行为>
 - 容量假设：<数据量 / 峰值 / 增长>
-- 怎么测：<工具 / 数据集 / 环境 / 基线 / 样本数；见 `templates/perf-measurement.md.tpl`>
+- 怎么测：<工具 / 数据集 / 环境 / 基线 / 样本数；见 `__SCAFFOLD_ROOT__/scaffold/templates/perf-measurement.md.tpl`>
 - 资源上限：<CPU / 内存 / 句柄 / 磁盘>
 
 ## 10. 失败与观测
@@ -155,9 +155,12 @@
 
 ### 10.2 观测面
 
-- 做到哪一层：<记录 / 分析 / 决策>
-- 谁会用这些数据：<具体角色或环节；没有就写「本批无消费者 + 接手人 / 时点」>
-- 什么数据能证明判断错了：<含对象与可比较对象>
+方案至少保留以下设计输入槽位；涉及观测面改动时，再按 `__SCAFFOLD_ROOT__/skills/observability-design/SKILL.md` 的产出格式展开（技能只提供方法参考，验收只认槽位与已声明的可证伪判据）。
+
+- 价值层：<记录 / 分析 / 决策；本批不做分析面时写接手者 / 时点>
+- 消费者：<具体角色或环节；没有就写「本批无消费者 + 接手者 / 时点」>
+- 可证伪判断：<含对象与可比较对象；未覆盖时写接手者>
+- 已有能力：<涉及 / 复用 / 绕开本仓哪些能力；无仓内候选写理由>
 
 ## 11. 安全与合规
 

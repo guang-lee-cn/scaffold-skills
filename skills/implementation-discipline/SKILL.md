@@ -44,6 +44,7 @@ description: 编码实现纪律：契约与测试清单前置、主体功能红�
 | 模块边界、依赖方向、变更耦合、跨模块故障面 | `../iso/references/module-boundaries.md` |
 | 测试命名、结构、设计完备性与数据形态 | `../test-naming-and-structure/SKILL.md` |
 | 错误码契约面与观测面分工 | `../error-code-classification/SKILL.md` |
+| 观测面设计、日志/计数/快照契约与多进程验收 | `../observability-design/SKILL.md` |
 
 ## 边界
 

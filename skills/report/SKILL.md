@@ -32,8 +32,8 @@ description: 技术调研/研究类报告的**呈现层**规范：把研究结�
 
 ### L2 追溯层：结论凭什么信
 
-1. **验证徽章**：`[TV]` 工具验证 / `[HV]` 人工复核 / `[LA]` 模型推断待复核。每条结论挂徽章，未复核默认 `[LA]`。
-2. **置信度分级**：GROUNDED（直接证据）/ INFERRED（推导待验证）/ SPECULATIVE（需人工确认）/ ABSENT（未分析，显式缺口）。
+1. **验证徽章**：每条结论挂徽章，未复核默认 `[LA]`；`[TV]` / `[HV]` / `[LA]` 的适用口径沿用 [research/SKILL.md](../research/SKILL.md)「审计钩子」的证据清单，本报告不另定义。
+2. **置信度分级**：沿用同一证据清单的 `GROUNDED` / `INFERRED` / `SPECULATIVE` / `ABSENT`；报告不另立等级，缺证据项标 `ABSENT` 并写入缺口。
 3. **四层抽象追溯**（面向总监章节）：L0 技术事实（原文，进附录）→ L1 影响 → L2 项目风险 → L3 行动项；每层可回溯，不可追溯的结论不写。
 4. **防造**：未知写 `TBD`，估算标 `[ESTIMATED]`，训练知识标 `[FROM TRAINING - verify independently]`；不编造趋势与对比；无基线全部标 NEW。
 

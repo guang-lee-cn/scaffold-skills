@@ -17,7 +17,7 @@
 | 8 | 风格 | 格式/一致性 | 排版、uncrustify | 自动门禁 |
 | 9 | 静态/内存 | 静态分析/内存安全 | cppcheck/valgrind/ASan/TSan：未初始化、泄漏、越界、数据竞争 | 自动门禁 |
 | 10 | QoS/容量 | depth/预算/背压 | depth 联动、抖动缓冲、总驻留预算、流控 | 人工 + 工具辅助 |
-| 11 | 可观测 | 事件链/资源 | trace_id、statistics 桥接、L1/L2/L3 观测 | 人工 |
+| 11 | 可观测 | 观测面完整性 | 边界账本、日志/计数/快照与定界定位；验收判据以项目规范/方案声明为准，方法参考 [observability-design](../../observability-design/SKILL.md) | 人工 |
 | 12 | 契约/ABI | 生命周期/导出面 | attach 悬垂、close 幂等、nm 导出、ABI 稳定 | 自动门禁（nm）+ 人工 |
 | 13 | 构建/集成 | 编译/链接/门禁 | CMake 目标、ctest 集成、门禁链 | 自动门禁 |
 | 14 | 文档 | 同步/交付 | 方案/内部设计同步、交付说明 | 人工 |

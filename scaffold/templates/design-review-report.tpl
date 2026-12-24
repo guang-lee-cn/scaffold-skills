@@ -1,20 +1,19 @@
 # 方案评审 —— <卡号 / 方案名>
 
-> 一份报告只出自**一个**评审者。两份评审不合并、不互相参考（`policies/design-review-gate.md`）。
-> 落点：`<日期>/<卡号>/方案评审-<评审者>.md`。卡面 §0 的「方案评审」一行写这两份路径，或写「未触发」加判据命令的空输出。
+> 一份报告只出自**一个**评审者。两份评审不合并、不互相参考（`__SCAFFOLD_ROOT__/scaffold/policies/design-review-gate.md`）。
+> 落点：`workflow/delivery/<日期>/<卡号>/方案评审-<评审者>.md`。卡面 §0 的「方案评审」一行写这两份路径，或写「未触发」加判据命令的空输出。
 
 ## 0. 评审对象（provenance）
 
 - 方案文档 / 契约：<路径>
-- commit 范围：`<BASE>..<HEAD>`（BASE 取法见 `policies/design-review-gate.md` 的触发小节）
+- commit 范围：`<BASE>..<HEAD>`（BASE 取法见 `__SCAFFOLD_ROOT__/scaffold/policies/design-review-gate.md` 的触发小节）
 - 评审者与独立性声明：<谁 / 有没有看过另一份评审或提案者的口头结论>
-- 观测面声明（**摘自方案，评审者不代填**；口径见 `policies/design-review-gate.md` §观测面的价值分层）：
+- 观测面声明（**摘自方案，评审者不代填**；结果判据见 `__SCAFFOLD_ROOT__/scaffold/policies/design-review-gate.md`，方法参考 `__SCAFFOLD_ROOT__/skills/observability-design/SKILL.md`）：
   价值层=<记录 / 分析 / 决策> · 消费者=<角色或环节 / 无，接手者与时点> ·
   可证伪判断=<判断句 / 未覆盖，写明接手者>
 - 涉及的现有能力：<引用项目能力清单条目 / 「无仓内候选」＋理由>
 
 > 方案未写「观测面声明」或「涉及的现有能力」两栏，即提 **P1 缺口**，不是由评审者补写。
-> 只答「日志 / 导出够不够」不算答了观测面两问。
 
 ## 1. 结论
 
@@ -35,4 +34,4 @@
 
 ## 4. 对弈（仅在触发时填）
 
-<主张 / 反例 / 裁决三段，落点 `<日期>/对弈/<决策-id>.md`，这里只写指针。>
+<主张 / 反例 / 裁决三段，落点 `workflow/delivery/<日期>/对弈/<决策-id>.md`，这里只写指针。>

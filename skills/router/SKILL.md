@@ -32,7 +32,8 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 | 子系统边界、模块依赖方向、变更耦合 | `iso`（`references/module-boundaries.md`） |
 | 写用例、评审用例命名与结构、测试设计完备性 | `test-naming-and-structure` |
 | 注释该留不该留 | `comment-policy` |
-| 返回码 / 错误模型 / 观测面分工 | `error-code-classification` |
+| 观测面设计 / 可观测框架 / 日志与计数规范 / 多进程观测 / AI 定界定位 | `observability-design` |
+| 返回码 / 错误模型 / 错误分类 | `error-code-classification` |
 | 画架构图 / 分层图 / 流程图（SVG） | `notion-diagram` |
 | 写报告、方案答辩包 | `report` / `architecture-support-brief` |
 | 技术调研、选型评估、深度调研（产出素材，成文交 `report`） | `research` |
@@ -58,7 +59,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 
 **先判该不该派，再判包齐不齐**。只有两种需求买得到角色（判据与成本见 `sop/collaboration-flow.md` §1）：**独立性**（要它推翻某个结论，同时答得出「推翻什么」）与**并行**（去掉它主线会停）。其余请求自己执行、按 §1 选技能——派出去要重述上下文、回来要复核产出，换不到这两样就是净亏。
 
-架构师派活时**不发实现步骤**，发一张派发包——就是 `scaffold/templates/task-card.tpl` 的 §0–§4（角色与必装技能 / 目标 / 边界 / 验收判据 / 证据），落盘到 `<日期>/<卡号>/卡.md`（卡目录布局见 `sop/collaboration-flow.md` §9.1）。派发包与任务卡是同一件东西的两种叫法，不另立模板。
+架构师派活时**不发实现步骤**，发一张派发包——就是 `scaffold/templates/task-card.tpl` 的 §0–§4（角色与必装技能 / 目标 / 边界 / 验收判据 / 证据），落盘到 `workflow/delivery/<日期>/<卡号>/卡.md`（卡目录布局见 `sop/collaboration-flow.md` §9.1）。派发包与任务卡是同一件东西的两种叫法，不另立模板。
 
 **为什么落盘**：对话会被压缩、会被新任务挤出，文件不会。角色信息只存在于对话里，等于没派。
 
@@ -78,9 +79,9 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 
 | 角色 | 必装 | 派发时必须交代 |
 |---|---|---|
-| 架构师（常驻） | `router` + `iso` + 全部 policies；亲自实现时另装 `implementation-discipline`、`cpp-exemplars`、`comment-policy`、`test-naming-and-structure`（编码样本、实现纪律与注释纪律不在 policies 里） | 裁决权、唯一写状态文件、自己实现的卡不得自行充当独立评审 |
-| Dev | `iso`（`operations/implementation.md` + `operations/lang/<语言>.md`）、`implementation-discipline`、`comment-policy`、`test-naming-and-structure`、`error-code-classification` | 文件范围、契约、禁止项、门禁命令、提交格式。**上下文已在架构师手里时不派** |
-| QA | `ai-code-review`；按评审对象加 `class-design-review` / `api-design-review` | 评审对象的 commit、独立用例、finding schema、不许复用 Dev 的断言当唯一证据。这是「独立性」的主承担者，不可省 |
+| 架构师（常驻） | `router` + `iso` + `observability-design` + 全部 policies；亲自实现时另装 `implementation-discipline`、`cpp-exemplars`、`comment-policy`、`test-naming-and-structure`（编码样本、实现纪律与注释纪律不在 policies 里） | 裁决权、唯一写状态文件、自己实现的卡不得自行充当独立评审 |
+| Dev | `iso`（`operations/implementation.md` + `operations/lang/<语言>.md`）、`implementation-discipline`、`observability-design`、`comment-policy`、`test-naming-and-structure`、`error-code-classification` | 文件范围、契约、禁止项、门禁命令、提交格式。**上下文已在架构师手里时不派** |
+| QA | `ai-code-review`；按评审对象加 `class-design-review` / `api-design-review` / `observability-design` | 评审对象的 commit、独立用例、finding schema、不许复用 Dev 的断言当唯一证据。这是「独立性」的主承担者，不可省 |
 | 复盘 owner | `review/incident-review` | 证据包路径、三层根因要求 |
 
 **并行工作树**：技能装在 `<项目>/.claude/skills` 不会随 worktree 生成。用 `install-skills.sh --worktrees` 或 `--user`，否则执行现场没有规范，派发包里的"必装技能"是空话。

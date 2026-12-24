@@ -104,6 +104,15 @@ gen() {  # gen <目标>  —— 内容从 stdin 读；存在即保留（先读�
   echo "[写入] ${dst#"$DEST"/}"; written=$((written+1))
 }
 
+# sed 替换值转义：分支名/路径里的 \ & # 在 s#...#...# 中会破坏模板或发生反向引用
+sed_repl_escape() { printf '%s' "$1" | sed 's/[\\&#]/\\&/g'; }
+SED_NAME="$(sed_repl_escape "$NAME")"
+SED_REPO="$(sed_repl_escape "$REPO")"
+SED_LANG="$(sed_repl_escape "$PROJECT_LANG")"
+SED_BRANCH="$(sed_repl_escape "$BRANCH")"
+SED_REV="$(sed_repl_escape "$SCAFFOLD_REV")"
+SED_TAG="$(sed_repl_escape "$SCAFFOLD_TAG")"
+
 # ── 质量飞轮：唯一必须落在项目里的部分（含项目自己的门禁命令与历史数据）
 put "$SCAFFOLD/quality/run_gate.sh.tpl"     "$DEST/quality/run_gate.sh" x
 put "$SCAFFOLD/quality/aggregate_quality.py" "$DEST/quality/aggregate_quality.py" x
@@ -116,55 +125,6 @@ put "$GATES_SRC" "$DEST/workflow/quality/gates.conf"
 put "$SCAFFOLD/check-flywheel.sh"           "$DEST/quality/check-flywheel.sh" x
 put "$SCAFFOLD/quality/commit-lint.sh"      "$DEST/quality/commit-lint.sh" x
 put "$SCAFFOLD/quality/commit-lint.conf.example" "$DEST/workflow/quality/commit-lint.conf.example"
-
-# ── 项目参数唯一落点
-gen "$DEST/pj-config.md" <<EOF
-# pj-config（新项目唯一参数落点）
-
-> 由 bootstrap 生成。脚手架位置变动时，改 \`SCAFFOLD_ROOT\` 这一行**足以**让规范路径继续生效，
-> 但已装载的技能是绝对路径软链、\`install-skills.sh\` 的源库默认也写死在 \$HOME 下：
-> 搬完必须重跑一次 \`install-skills.sh\`（以及 \`--worktrees\`），再跑 \`check-deploy.sh\` 确认。
-
-项目名: $NAME
-语言/运行时: $PROJECT_LANG
-仓库: <git remote>
-分支/基线: $BRANCH
-账号/身份: <no-identity-不提交>
-里程碑: <M0-M7 占位>
-SCAFFOLD_ROOT: $REPO
-脚手架版本: $SCAFFOLD_REV
-脚手架标签: $SCAFFOLD_TAG
-门禁: 见 workflow/quality/gates.conf
-文档: workflow/delivery/（开发状态.md 唯一接口，架构师唯一写者）
-项目特有 skills: 项目根 skills/（本项目独有；公共可复用的走 回流候选.md）
-术语表: workflow/delivery/术语表.md
-执行形态: <单检出 | git worktree 并行（需 install-skills.sh --worktrees）>
-QA 独立验证: <独立 worktree | 仅独立 BUILD_DIR | 不支持>（不填按不支持）
-QA 构建树: <worktree 根 / BUILD_DIR；仓库外或 .gitignore>
-QA 专用域号段: <a-b | 无>
-重构建锁: </tmp/<项目>-build.lock>
-环境类型: <wsl2 | linux-desktop | ssh-remote>（决定 tool-bridge.md 走哪条分支）
-产物落点:
-  设计文档: <路径>          # 没有就写「无」
-  评审记录: workflow/delivery/<日期>/<卡号>/评审.md
-  复盘报告: workflow/delivery/<日期>/复盘报告-<批次>.md
-  门禁产物: quality/runs/<日期>/<run-id>/
-EOF
-
-# pj-config 保留（重跑）时只刷新版本行：这一行是布设快照，不是项目内容。
-# 不刷新的话 check-deploy 的「脚手架已更新」警告会永久挂着，警告就被训练成噪声。
-PJ_FILE="$DEST/pj-config.md"
-if grep -q '^脚手架版本:' "$PJ_FILE"; then
-  sed "s|^脚手架版本:.*|脚手架版本: $SCAFFOLD_REV|" "$PJ_FILE" > "$PJ_FILE.tmp" \
-    && mv "$PJ_FILE.tmp" "$PJ_FILE"
-fi
-if grep -q '^脚手架标签:' "$PJ_FILE"; then
-  sed "s|^脚手架标签:.*|脚手架标签: $SCAFFOLD_TAG|" "$PJ_FILE" > "$PJ_FILE.tmp" \
-    && mv "$PJ_FILE.tmp" "$PJ_FILE"
-elif grep -q '^脚手架版本:' "$PJ_FILE"; then
-  sed "/^脚手架版本:/a 脚手架标签: $SCAFFOLD_TAG" "$PJ_FILE" > "$PJ_FILE.tmp" \
-    && mv "$PJ_FILE.tmp" "$PJ_FILE"
-fi
 
 # ── 模板部署（清单唯一权威：新增模板先登记 templates.manifest，再跑 check-assets.sh）
 # 手写 put 列表的代价实测过：两个模板被引用、被写进策略，却从没被部署到任何新项目。
@@ -179,69 +139,35 @@ while IFS='|' read -r tpl_rel tpl_dest tpl_mode || [ -n "$tpl_rel" ]; do
   [ -f "$tpl_src" ] || { echo "模板清单指向不存在的源：$tpl_rel" >&2; exit 1; }
   case "$tpl_mode" in
     put)          put "$tpl_src" "$DEST/$tpl_dest" ;;
-    gen:project)  sed -e "s#__PROJECT__#$NAME#g" "$tpl_src" | gen "$DEST/$tpl_dest" ;;
-    gen:claude)   sed -e "s#__PROJECT__#$NAME#g" -e "s#__SCAFFOLD_ROOT__#$REPO#g" \
+    gen:project)  sed -e "s#__PROJECT__#$SED_NAME#g" "$tpl_src" | gen "$DEST/$tpl_dest" ;;
+    gen:claude)   sed -e "s#__PROJECT__#$SED_NAME#g" -e "s#__SCAFFOLD_ROOT__#$SED_REPO#g" \
                     "$tpl_src" | gen "$DEST/$tpl_dest" ;;
-    *) echo "模板清单的模式非法：$tpl_rel|$tpl_mode（只认 put / gen:project / gen:claude）" >&2
+    gen:full)     sed -e "s#__PROJECT__#$SED_NAME#g" \
+                      -e "s#__SCAFFOLD_ROOT__#$SED_REPO#g" \
+                      -e "s#__PROJECT_LANG__#$SED_LANG#g" \
+                      -e "s#__BRANCH__#$SED_BRANCH#g" \
+                      -e "s#__SCAFFOLD_REV__#$SED_REV#g" \
+                      -e "s#__SCAFFOLD_TAG__#$SED_TAG#g" \
+                      "$tpl_src" | gen "$DEST/$tpl_dest" ;;
+    *) echo "模板清单的模式非法：$tpl_rel|$tpl_mode（只认 put / gen:project / gen:claude / gen:full）" >&2
        exit 1 ;;
   esac
 done < "$TPL_MANIFEST"
 
-# ── 流程索引：指向唯一源，不复制正文
-gen "$DEST/workflow/delivery/工程流程.md" <<EOF
-# 工程流程 —— $NAME
-
-> 通用流程与规范不在本项目复制，唯一源见下表。本文件只写本项目特有的增删，差异记进 \`偏离记录.md\`。
-> 脚手架位置以 \`pj-config.md\` 的 \`SCAFFOLD_ROOT\` 为准（当前：\`$REPO\`）。下面路径是生成时的快照，移动后跑 \`check-deploy.sh\` 会报。
-
-| 内容 | 唯一源 |
-|---|---|
-| 最高准则（约束一切 SOP 与技能） | \`$REPO/scaffold/policies/top-principles.md\` |
-| 协作流程（执行形态 / 角色 / 门禁 / 复审） | \`$REPO/scaffold/sop/collaboration-flow.md\` |
-| 方案评审门禁 | \`$REPO/scaffold/policies/design-review-gate.md\` |
-| Git 规范（粒度 / 放行 / 历史） | \`$REPO/scaffold/policies/git-rules.md\` |
-| 门禁口径（防假绿） | \`$REPO/scaffold/policies/single-gate-definition.md\` |
-| 泄漏归属判定 | \`$REPO/scaffold/policies/leak-attribution.md\` |
-| Token 纪律 | \`$REPO/scaffold/policies/token-discipline.md\` |
-| 调研先行与外部案例库 | \`$REPO/scaffold/policies/research-first.md\` |
-| 并行工作树、构建隔离与资源护栏 | \`$REPO/scaffold/policies/parallel-worktrees-and-dispatch.md\` |
-| Agent 协作介质与裁剪 | \`$REPO/scaffold/policies/agent-comms-media.md\` |
-| 跨环境文件操作与命令执行（wsl2 / 本地 / 远程） | \`$REPO/scaffold/policies/tool-bridge.md\` |
-| 规范该写什么（约束/判据/手段）、DoD 四块、规则的准入与退役 | \`$REPO/scaffold/policies/constraints-and-criteria.md\` |
-| 本地工作流仓库（历史与边界） | \`$REPO/scaffold/policies/workflow-repo.md\` |
-| 角色规范骨架（Dev / QA） | \`$REPO/scaffold/templates/role-dev.tpl\`、\`role-qa.tpl\` |
-| 提交信息格式 | \`$REPO/scaffold/policies/commit-messages.md\` |
-| 技能写作原则 | \`$REPO/scaffold/policies/skill-writing-principles.md\` |
-
-## 事实归属（一条事实只有一个落点）
-
-> 同一条事实写两处，两处迟早不一致；读的人不知道信哪一份。下表是硬约束，不靠记性。
-
-| 事实 | 唯一落点 | 禁止复制到 |
-|---|---|---|
-| 卡片状态与证据 | \`进度.md\` | 开发状态.md、任务卡正文 |
-| 缺陷状态、根因、修复提交 | \`问题台账.md\` | 开发状态.md、进度.md |
-| 决策、裁决、批次叙事 | \`开发状态.md\` | 进度.md、问题台账.md |
-| 与规范不一致的做法 | \`偏离记录.md\` | 开发状态.md |
-| 项目 → 脚手架的候选 | \`回流候选.md\` | 开发状态.md、复盘报告 |
-| 门禁命令与阶段 | \`workflow/quality/gates.conf\` | 工程流程.md、pj-config.md |
-
-判据：删掉一份文档，另一份还能不能回答它本来要回答的问题？不能，就是重复。
-
-## 本项目特有
-
-- 门禁命令：\`workflow/quality/gates.conf\`
-- 里程碑与仓库：\`pj-config.md\`
-- 项目自有技能：\`skills/skills.conf\` 的 \`[project]\` 段
-- 方案模板：\`workflow/delivery/templates/设计提案.md\`（章节 + 必答问题；正式方案路径仍由 pj-config 产物落点声明）
-- 术语表：\`workflow/delivery/术语表.md\`（commit / 评审 / 文档共用；术语唯一落点）
-- 回流候选：\`回流候选.md\`（项目 → 脚手架的唯一入口）
-- 进度：\`进度.md\`（卡片状态唯一落点；发卡加行、关卡拉证据）
-- 批末飞轮自检：\`bash quality/check-flywheel.sh --project .\`（复盘 + 规则命中表 + 批次指标 + 回流裁决，非 0 不得关批）
-- 批次门禁：\`quality/run_gate.sh\` 开跑前查 \`进度.md\` 的批次表，上一批没关闭就拒绝（exit 3）——飞轮靠这条强制转
-- QA 独立验证：独立 worktree + 独立 \`BUILD_DIR\`，不写被测树、不替代批次门禁；参数见 \`pj-config.md\`
-- 提交信息检查：commit-msg 钩子（按 \`core.hooksPath\` 落位）→ \`quality/commit-lint.sh\`（格式 / 分条上限 / 禁代号与署名）
-EOF
+# pj-config 保留（重跑）时只刷新版本行：这一行是布设快照，不是项目内容。
+# 不刷新的话 check-deploy 的「脚手架已更新」警告会永久挂着，警告就被训练成噪声。
+PJ_FILE="$DEST/pj-config.md"
+if grep -q '^脚手架版本:' "$PJ_FILE"; then
+  sed "s#^脚手架版本:.*#脚手架版本: $SED_REV#" "$PJ_FILE" > "$PJ_FILE.tmp" \
+    && mv "$PJ_FILE.tmp" "$PJ_FILE"
+fi
+if grep -q '^脚手架标签:' "$PJ_FILE"; then
+  sed "s#^脚手架标签:.*#脚手架标签: $SED_TAG#" "$PJ_FILE" > "$PJ_FILE.tmp" \
+    && mv "$PJ_FILE.tmp" "$PJ_FILE"
+elif grep -q '^脚手架版本:' "$PJ_FILE"; then
+  sed "/^脚手架版本:/a 脚手架标签: $SCAFFOLD_TAG" "$PJ_FILE" > "$PJ_FILE.tmp" \
+    && mv "$PJ_FILE.tmp" "$PJ_FILE"
+fi
 
 # ── 本地-only：装载产物、工作流状态、门禁脚本/run 都不进产品仓库
 # 写 .git/info/exclude 而非跟踪的 .gitignore：脚手架布局是本机事实，不随产品仓分发

@@ -11,7 +11,7 @@
 | check-all.sh | 仓库级自检总入口：skill-lint / check-assets / commit-lint / check-flywheel / commit-evals / shell+python 语法；CI 同口径 |
 | quality/ | run_gate.sh.tpl（采集环，落 git.dirty 判定证据级）+ gates.conf.example + deps.conf.tpl + aggregate_quality.py（分析环 → trend.md）+ commit-lint.sh / commit-lint.conf.example（提交信息检查）；项目侧脚本留 `quality/`，配置落 `workflow/quality/` |
 | sop/ | 协作流程通用版（执行形态 + 两层门禁 + push 前置条件 + 缺陷/偏离 + 项目结束复审） |
-| templates/ | CLAUDE.md（AI 入口）/ 回流候选 / 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 周总结 / QA报告 / Dev交接 / 复盘 / 任务卡 / 设计提案 / 方案评审 / 性能测量 / 质量门禁声明 / 角色规范；`templates.manifest` 是部署清单唯一权威 |
+| templates/ | pj-config / 工程流程 / CLAUDE.md（AI 入口）/ 回流候选 / 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 周总结 / QA报告 / Dev交接 / 复盘 / 任务卡 / 设计提案 / 方案评审 / 性能测量 / 质量门禁声明 / 角色规范；`templates.manifest` 是部署清单唯一权威 |
 | policies/ | 门禁口径唯一（防假绿）/ 泄漏归属判定 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律 / 约束与判据 / 技能写作原则 / 本地工作流仓库 |
 | install-skills.sh | 统一装载器：按 `<项目>/skills/skills.conf` 链接公共 / 第三方 / 项目自有技能，`--worktrees` 覆盖并行工作树 |
 | agents/ | 角色定义源（`qa.md` / `dev.md`）：身份、红线、工具白名单、开工先读、报告模板；模型按项目登记，不在此钉死；规范正文仍在 `workflow/delivery/roles/` |
@@ -22,6 +22,8 @@
 > 仓库内回流审计在仓库根 `review/`（append-only，不部署）；日期是记录身份的一部分。
 > **项目侧布局**：本地状态在 `workflow/delivery/`，门禁配置在 `workflow/quality/`；`quality/` 只放脚本与 `runs/`。
 > **2026-12 路径迁移**：`scaffold/skills/skill-writing-principles.md` → `scaffold/policies/skill-writing-principles.md`；`scaffold/review/` → 仓库根 `review/`；`scaffold/quality/commit-evals/` → 仓库根 `evals/commit/`。已有项目的 `工程流程.md` 若还指旧路径，改指针或删掉该文件后重跑 bootstrap。
+
+**已有项目升级**：`bootstrap.sh` 默认保留已存在的项目文件，重跑只刷新 `pj-config.md` 的版本/标签行，模板结构升级不会自动覆盖。先对照 `scaffold/templates/` 或看 `git diff`，确认后用 `bootstrap --force` 覆盖；活台账默认仍受保护，只有确需重置时才加 `--force-ledgers`。
 
 ## 一条命令布设
 
@@ -157,7 +159,7 @@ bash scaffold/install-agents.sh --project <项目根> --list    # 只列声明�
 2. **冲突闸**：两个技能共享同一触发词 → 警告。路由歧义要显式，不许悄悄长出来
 
 ## 原则
-- Scaffold 只装**项目无关**资产；项目特定参数（命令/仓库/里程碑/阈值）一律进 pj-config.md + gates.conf + docs/quality-gates.md
+- Scaffold 只装**项目无关**资产；项目特定参数分落到唯一落点：仓库/分支/环境进 `pj-config.md`，门禁命令进 `gates.conf`，质量能力与阈值进 `docs/quality-gates.md`，里程碑计划与状态进 `进度.md`
 - 门禁唯一口径、先 RUN 再 claim、实证定级（见 policies/）
 - 技能本体只有本仓 `../skills/` 一份；Scaffold 只提供装载器，不在项目里复制技能内容
 - 装载与布设都是幂等的：清单是唯一权威，手工 symlink 一律视为待清理的漂移

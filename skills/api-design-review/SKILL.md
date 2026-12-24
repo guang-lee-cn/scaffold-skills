@@ -15,6 +15,7 @@ description: 公共 API 面的红绿判定：这组公开接口能不能冻结�
 |---|---|
 | 冻结之后要改：源码/二进制/行为兼容、废弃、移除条件 | [references/evolution.md](references/evolution.md) |
 | 配置面评审：默认值、优先级、校验、未接线开关、兼容 | [references/config-surface.md](references/config-surface.md) |
+| 错误模型两面分类与承载方式 | `../error-code-classification/SKILL.md` |
 | 每一维的判据与红/黄形态 | [references/dimensions.md](references/dimensions.md) |
 
 ## 术语对齐

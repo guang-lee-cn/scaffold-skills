@@ -217,7 +217,7 @@ else
   if [ -n "$rec_tag" ]; then
     cur_tag="$(git -C "${root:-$REPO}" describe --tags --always 2>/dev/null || true)"
     if [ -z "$cur_tag" ]; then
-      bad "SCAFFOLD_ROOT 不是 git 仓库或无法识别版本：pj-config 记 $rec_tag"
+      warn "SCAFFOLD_ROOT 不是 git 仓库或无法识别版本（pj-config 记 $rec_tag）：无法核验版本"
     elif [ "$rec_tag" != "$cur_tag" ]; then
       bad "脚手架版本不一致：pj-config 记 $rec_tag / SCAFFOLD_ROOT 是 $cur_tag（生产项目应指向记录的 tag worktree）"
     elif printf '%s' "$cur_tag" | grep -q -- '-g[0-9a-f]'; then
@@ -233,18 +233,34 @@ else
   fi
 fi
 
-# 3. 索引里的绝对路径（脚手架移动后最先断的就是这些）
-for f in "$PROJECT/CLAUDE.md" "$PROJECT/workflow/delivery/工程流程.md"; do
+# 3. 模板索引里的绝对路径（脚手架移动后最先断的就是这些）
+# 扫描全部已部署模板目标，不只 CLAUDE/工程流程：gen:claude 会把根路径写入多份角色/模板文件。
+scan_files=()
+if [ -f "$SCAFFOLD/templates/templates.manifest" ]; then
+  while IFS='|' read -r _src _dst _mode || [ -n "$_src" ]; do
+    _src="$(trim "$_src")"; _dst="$(trim "$_dst")"
+    case "$_src" in ''|'#'*) continue ;; esac
+    case "$_dst" in *.md|*.conf)
+      [ -f "$PROJECT/$_dst" ] && scan_files+=("$PROJECT/$_dst")
+      ;;
+    esac
+  done < "$SCAFFOLD/templates/templates.manifest"
+else
+  scan_files=("$PROJECT/CLAUDE.md" "$PROJECT/workflow/delivery/工程流程.md")
+fi
+for f in "${scan_files[@]}"; do
   [ -f "$f" ] || continue
+  rel="${f#"$PROJECT"/}"
   # shellcheck disable=SC2016  # 单引号是刻意的：正则里的反引号要被 grep 原样收到
   while IFS= read -r p; do
+    case "$p" in *'<'*|*'*'*) continue ;; esac  # 路径模板占位，不是可解析引用
     [ -e "$p" ] && continue
     case "$p" in
       */scaffold/skills/skill-writing-principles.md)
-        bad "$(basename "$f") 索引断链 -> $p（旧路径；改为 $REPO/scaffold/policies/skill-writing-principles.md，或删掉该文件后重跑 bootstrap）"
+        bad "$rel 索引断链 -> $p（旧路径；改为 $REPO/scaffold/policies/skill-writing-principles.md，或删掉该文件后重跑 bootstrap）"
         ;;
       *)
-        bad "$(basename "$f") 索引断链 -> $p"
+        bad "$rel 索引断链 -> $p"
         ;;
     esac
   done < <(grep -oE '`/[^`]+`' "$f" 2>/dev/null | tr -d '`' | sort -u)

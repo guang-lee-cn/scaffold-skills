@@ -5,7 +5,7 @@
 
 ## 一、开工前按序读这一条链
 
-1. `pj-config.md` —— 仓库 / 分支 / 里程碑 / 账号身份 / `SCAFFOLD_ROOT`
+1. `pj-config.md` —— 仓库 / 分支 / 账号身份 / `SCAFFOLD_ROOT`
 2. `workflow/delivery/工程流程.md` —— **本项目的唯一施工口径**（主线、两层门禁、角色边界、push 条件）
 3. `docs/quality-gates.md` —— C1–C7 质量能力声明（工具 / 命令 / 阈值 / 降级）
 4. `workflow/delivery/进度.md` —— 卡片做到哪了、下一步是什么（一屏；**问「现在做到哪」之前先读它**）
