@@ -73,6 +73,7 @@ accepted_total = ok_total + fail_total + dropped_on_stop_total + pending
 
 ## 6. 日志规则
 
+- 语言：日志消息、`detail` 等自然语言只使用英文，不输出中文；字段名与枚举保持英文 ASCII。
 - 保留：进程/模块 start/stop、配置加载失败、连接成功/失败/断开与重试状态迁移、订阅失败、退出丢弃汇总。
 - 删除或降级：每条消息的 accepted/rejected/成功日志；改由计数与快照承担。
 - 采样/限频：首次出现、时间窗限频或采样明细；启动时未开启采样时不得逐条输出。
