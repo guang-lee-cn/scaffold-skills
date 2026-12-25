@@ -14,6 +14,7 @@ description: 观测面设计与评审的验收面。设计或评审模块/系统
 - 分层、定界定位、完整性判据与调研依据：[methodology.md](references/methodology.md)
 - 统一输出信封、命名/转义、快照、多进程与 AI 契约：[contract.md](references/contract.md)
 - 模块边界账本、信号选择、线程/成本、日志规则与验收场景：[module-recipe.md](references/module-recipe.md)
+- 可判定断言、守恒式与验证档位：[formalizable-checks](../implementation-discipline/references/formalizable-checks.md)
 
 ## 验收面
 

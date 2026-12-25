@@ -8,7 +8,7 @@ description: 类与结构体设计的红绿判定：成员聚合是否成簇、�
 ## 定位
 
 判"设计是否站得住"，不判"业务是否正确"，不教"该怎么写"。要正向样本 → `cpp-exemplars`；
-技能只给**判据与产出格式**，改法留给执行者。
+技能只给**判据与产出格式**，改法留给执行者。H1 的类型承载与验证档位见 [formalizable-checks](../implementation-discipline/references/formalizable-checks.md)；字段平铺等无形式规格的取舍只作触发器，不冒充形式化性质。
 
 ## 术语对齐（先对齐，否则判定会飘）
 

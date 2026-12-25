@@ -43,6 +43,7 @@ description: 编码实现纪律：正向设计优先（条件与契约先于实�
 | 需要 | 读 |
 |---|---|
 | TDD 循环、异常注入、Walking Skeleton 方法与反模式 | [references/tdd-and-failure-injection.md](references/tdd-and-failure-injection.md) |
+| 可判定性质、形式化验证与静态检查的档位边界 | [references/formalizable-checks.md](references/formalizable-checks.md) |
 | 模块边界、依赖方向、变更耦合、跨模块故障面 | `../iso/references/module-boundaries.md` |
 | 测试命名、结构、设计完备性与数据形态 | `../test-naming-and-structure/SKILL.md` |
 | 错误码契约面与观测面分工 | `../error-code-classification/SKILL.md` |
