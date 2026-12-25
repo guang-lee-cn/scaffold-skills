@@ -479,9 +479,7 @@ else
 fi
 
 # 8c. 常驻链预算：链上文件每轮对话都要读，它们的大小直接决定推理空间。
-# 为什么要有这条：CLAUDE.md 写了「规则类文件各自 ≤200 行」，但没有任何执行路径——
-# 本项目实测两次超限（台账 301 行 / 299 KB、开发状态 448 行 / 206 KB），直到 G 提才被发现。
-# 判据用总字节而不是行数：中文行与英文行差 3 倍，按行数算会被长行逃过去。
+# 常驻链预算判据用总字节而不是行数：中文行与英文行差 3 倍，按行数算会被长行逃过去。
 # 超限只 warn 不 bad：新项目还没有归档可拆，把它做成错误会让检查从一开始就红。
 CHAIN_FILES="CLAUDE.md pj-config.md workflow/delivery/工程流程.md workflow/delivery/进度.md workflow/delivery/开发状态.md workflow/delivery/问题台账.md"
 BUDGET_KB="${CHAIN_BUDGET_KB:-150}"
