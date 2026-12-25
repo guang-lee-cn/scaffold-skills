@@ -4,7 +4,7 @@
 
 ## 1. 目录边界
 
-产品仓库：`docs/design/`、`docs/figures/`、`docs/参考/` 入库。本地-only：`workflow/`（本地 git：delivery 下进度/台账/状态/卡/模板/角色规范/工程流程索引、todo/；quality 下 gates.conf、commit-lint.conf、deps.conf）、`quality/`（脚手架脚本与 runs，不入历史）、`skills/`（清单与项目技能，不入历史）、`CLAUDE.md`、`pj-config.md`、`.claude/`。产品 `.gitignore` 必须忽略 `/.claude/`、`/workflow/`、`/quality/`、`/skills/`、`/CLAUDE.md`、`/pj-config.md`。本地-only 目录各带 README 说明不在产品 git 中（在其目录跑 git log 会向上显示产品记录）。
+产品仓库：`docs/design/`、`docs/figures/`、`docs/参考/` 入库。本地-only：`workflow/`（本地 git：delivery 下进度/台账/状态/卡/模板/角色规范/工程流程索引、todo/；quality 下 gates.conf、commit-lint.conf、deps.conf）、`quality/`（脚手架脚本与 runs，不入历史）、`skills/`（清单与项目技能，不入历史）、`CLAUDE.md`、`pj-config.md`、`.claude/`。产品 `.gitignore` 必须忽略 `/.claude/`、`/workflow/`、`/quality/`、`/skills/`、`/CLAUDE.md`、`/pj-config.md`。本地-only 目录各带 README 说明不在产品 git 中。
 
 ## 2. 工作流仓库放什么
 
