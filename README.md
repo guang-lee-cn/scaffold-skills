@@ -1,84 +1,116 @@
 # scaffold-skills
 
-人机协作开发的公共资产库：一套**项目脚手架**（`scaffold/`）+ 一套 **AI Agent 技能库**（`skills/`）。两块都可以单独拿去用，按需部署到具体项目。
+人机协作开发的公共资产库，由两部分组成：
+
+- **项目脚手架**（[`scaffold/`](scaffold/README.md)）：协作 SOP、质量门禁、文档模板与纪律类 policies，可一条命令布设到新项目。
+- **技能库**（[`skills/`](skills/README.md)）：可被 Claude Code 等 Agent 加载的 `SKILL.md` 资产，覆盖任务路由、ISO 流程、编码纪律、设计评审、观测面与事故复盘。
+
+## 核心机制
+
+- **门禁口径唯一**：门禁结果以 `summary.json` 为准，要求 `git.dirty == 0` 且 commit 非空；配置了取数正则却匹配不到输出时记 FAIL，指标消失不视为通过。
+- **单一源**：流程、规范与技能正文只在 `scaffold/`、`skills/` 维护；项目侧只保留索引、清单与配置。`quality/` 门禁执行链与 `workflow/quality/` 项目配置按设计复制到项目运行。
+- **上下文受控**：常驻阅读链（入口 → 工程流程 → 进度 → 开发状态 → 台账）采用指针引用，不复制规范正文，单文件控制在 200 行内。
+- **结果可验证**：技能只约定流程、判据与产出格式；每种判据按验证强度分级，测试与动态检查作为证伪证据，高风险不变量、并发协议与安全边界声明验证档位。
+
+## 目录
 
 | 目录 | 作用 |
 |---|---|
-| [`scaffold/`](scaffold/README.md) | 项目无关的协作基座：协作 SOP、质量门禁采集与分析、文档模板、纪律类 policies；`bootstrap.sh` 5 分钟部署到新项目 |
-| [`skills/`](skills/README.md) | AI 工作流技能库：可被 Claude Code 等 agent 直接加载的 `SKILL.md` 资产（派发路由、提交信息、ISO、代码审查、事故复盘、研究呈现、架构图等） |
-
-## 目标与非目标
-
-让「人 + AI agent」在一个项目里协作时不靠默契，把三件事固化成可机械检查的东西：
-
-- **防假绿**——门禁结果只有一个口径：`summary.json` 里 `git.dirty == 0` 且 commit 非空；配了取数正则却匹配不到算 FAIL，指标消失不等于通过
-- **防双源分叉**——规范、技能、流程正文各只有一份。项目侧只存**索引、清单、参数**（`工程流程.md` / `skills.conf` / `pj-config.md` + `gates.conf`），从不存副本
-- **防上下文膨胀**——常驻链（入口 → 工程流程 → 进度 → 开发状态 → 台账）每个文件控制在 200 行内，超出就拆专题、链上留指针
-
-**非目标**，明确不做，免得误用：
-
-- **不是包管理器**——不替项目下载或安装工具。缺依赖时产出精确命令交给人执行，不由脚手架动宿主
-- **不把规范与技能复制进项目仓库**——policies / sop / templates 与 `skills/` 不进项目，项目侧永远是指针（`SCAFFOLD_ROOT` + 软链 + 清单）。唯一例外是 `quality/` 执行链（run_gate / aggregate_quality / check-flywheel / commit-lint）与 `workflow/quality/` 的项目配置（gates.conf / commit-lint.conf / deps.conf）：门禁要随项目跑、`runs/` 数据落项目，bootstrap 以副本落盘（见 `bootstrap.sh`「质量飞轮」注释）。代价是项目**不能独立搬移**：换机器、换人、进 CI 之前必须重跑 `bootstrap.sh` 与两个装载器
-- **不提供实现步骤**——技能只写流程与验收面，具体怎么写代码属于项目自己
-- **不提供代码结构度量**——CK/LCOM、include 图、ABI diff 全在项目侧（如 dds 的 `expected_symbols.list` 与 gate），本仓只写纪律与判据，不带度量工具
-- **不适合没有证据需求的项目**——一次性脚本、不设门禁的场景，用这套是纯开销
-
-**布设成功的定义**（三条都要满足）：① `bash scaffold/check-deploy.sh --project <根>` 输出「错误 0」并退出 0；② `pj-config.md`、`workflow/quality/gates.conf` 与 `docs/quality-gates.md` 没有未填占位；③ 至少一个阶段的门禁真跑通过一次，且那个 run 的 `summary.json.git.dirty == 0`。
+| [`scaffold/`](scaffold/README.md) | 项目无关的协作基座：SOP、质量门禁、模板、policies、部署与自检脚本 |
+| [`skills/`](skills/README.md) | 技能库唯一源；技能清单与计数以 `skills/router/catalog.json` 为准 |
+| [`evals/`](evals) | 仓库内提交信息与技能行为回归，不部署到项目 |
+| [`3rd/`](3rd/README.md) | 第三方技能库监控与引用，不部署 |
+| [`review/`](review) | 仓库内审计记录，只追加，不部署 |
+| [`docs/`](docs) | 方法论文档索引、问题与路线图 |
 
 ## 目录结构
 
 ```text
 scaffold-skills/
-├── scaffold/                       # 项目脚手架（项目无关资产）
-│   ├── bootstrap.sh                # 一键部署到新项目（只落骨架，不复制规范正文）
-│   ├── install-skills.sh           # 技能装载器（按项目清单软链到 .claude/skills，可用 --target-dir 适配其他 Agent）
-│   ├── skill-lint.py               # 技能库自检 + catalog 生成
-│   ├── policies/                   # 门禁口径 / 泄漏归属 / git 规范 / 方案评审门禁 / 调研先行 / token 纪律 / 技能写作原则
-│   ├── quality/                    # run_gate.sh.tpl 门禁采集 + gates.conf.example + aggregate_quality.py 趋势分析 + commit-lint.sh / commit-lint.conf.example
-│   ├── sop/collaboration-flow.md       # 执行形态 + 两层门禁 + 缺陷/偏离 + 项目结束复审
-│   └── templates/                  # 开发状态 / 问题台账 / 偏离记录 / 外部案例库 / 术语表 / 设计提案 / QA 报告 / Dev 交接 / 复盘
-├── skills/                         # 技能库（唯一源；清单见 skills/README.md，计数以 skills/router/catalog.json 为准）
-├── evals/commit/                   # 仓库内回归（不部署）：提交信息行为回归
-├── evals/skills/                   # 仓库内回归（不部署）：router / iso / ai-code-review / implementation-discipline
-├── 3rd/                            # 第三方技能库监控与引用（不部署）
-└── review/                         # 仓库内回流审计（append-only，不部署）
+├── scaffold/
+│   ├── bootstrap.sh                # 一键布设项目骨架
+│   ├── install-skills.sh           # 按清单装载技能
+│   ├── install-agents.sh           # 装载角色定义
+│   ├── check-deploy.sh             # 布设自检
+│   ├── check-assets.sh             # 模板清单自检
+│   ├── check-all.sh                # 仓库级自检总入口
+│   ├── skill-lint.py               # 技能库自检与 catalog 生成
+│   ├── agents/                     # QA / Dev 角色定义源
+│   ├── policies/                   # 最高准则、门禁口径、评审门禁、写作原则等
+│   ├── quality/                    # 门禁采集、聚合、提交信息检查
+│   ├── sop/                        # 协作流程
+│   └── templates/                  # 项目侧文档与配置模板
+├── skills/                         # Agent 技能库
+├── evals/                          # 仓库内回归
+├── 3rd/                            # 第三方技能库监控
+├── docs/                           # 文档索引与路线图
+└── review/                         # 仓库内审计
 ```
 
 ## 快速开始
 
-**项目脚手架**（在新项目里）：
+平台前提：POSIX shell（bash）与符号链接；Windows 在 WSL 内执行。
 
-> 平台前提：POSIX shell（bash）+ 符号链接；Windows 请在 WSL 内执行。
+**布设项目脚手架**：
 
 ```bash
-bash scaffold/bootstrap.sh <项目名> [--lang cpp|rust|python]  # 骨架 + 装技能 + 装提交钩子 + 自检
+bash scaffold/bootstrap.sh <项目名> [--lang cpp|rust|python]
+bash scaffold/check-deploy.sh --project <项目根>
 ```
 
-首次布设：填 `pj-config.md`、`workflow/quality/gates.conf` 与 `docs/quality-gates.md`，再跑 `bash quality/run_gate.sh <批次名> --stage S0`。四步细节、预期现象与成功判据见 [scaffold/README.md](scaffold/README.md)。
+`bootstrap.sh` 会落定项目骨架、技能清单、角色定义与提交钩子，并执行自检。首次布设后填写三处项目参数：
 
-**技能库**：标准 skill 目录 `<组>/<skill-name>/SKILL.md`；装载走清单，不手工 symlink。装载、校验与仓库自检命令见 [scaffold/README.md](scaffold/README.md)，清单与路由见 [skills/README.md](skills/README.md)。
+1. `pj-config.md`：仓库、分支、环境与产物落点
+2. `workflow/quality/gates.conf`：各质量门的实际命令
+3. `docs/quality-gates.md`：C1–C7 质量能力所用的工具、命令与阈值
 
-**Agent 接入约定**：默认按 Claude Code 布局（`<项目>/.claude/skills` + `CLAUDE.md`）。其他 Agent 加载本仓时，按其自身约定指定技能根与项目入口（可复用 `install-skills.sh --target-dir`），本仓只提供技能清单、路由与装载器作为牵引，不枚举模型、不维护模型专用目录。
+随后运行一次门禁：
 
-## 演进原则
+```bash
+bash quality/run_gate.sh <批次名> --stage S0
+```
 
-- **单一源**：技能本体只有 `skills/` 一份，流程规范只有 `scaffold/` 一份。项目里不放副本，只放清单与索引（`bootstrap.sh` 生成的 `workflow/delivery/工程流程.md` 就是索引，指向本仓路径；quality 门禁执行链是声明过的复制例外，见「目标与非目标」）
-- `scaffold/` 只装**项目无关**资产；项目特定参数分落到唯一落点：仓库/分支/环境进 `pj-config.md`，门禁命令进 `gates.conf`，里程碑计划与状态进 `进度.md`
-- 门禁口径唯一、先 RUN 再 claim、实证定级（见 `scaffold/policies/`）
-- 换一个项目还能用的 → 回流本仓库；只有本项目用的 → 留在项目内
-- 与规范不一致但决定照做的 → 记进项目的偏离记录，项目结束复审时逐条裁决
+**布设完成判据**：
 
-## 延伸阅读
+1. `bash scaffold/check-deploy.sh --project <根>` 输出「错误 0」并退出 0；
+2. `pj-config.md`、`workflow/quality/gates.conf`、`docs/quality-gates.md` 无未填占位；
+3. 至少一次门禁运行通过，且对应 `summary.json` 为 PASS、`git.dirty == 0`、commit 非空。
 
-- [AI 工程方法论文档索引](docs/ai-engineering/README.md)：Claude / OpenAI 公开原文与访谈；全文只进本地缓存，不入库。
-- [外部评审（2026-12-12）](review/2026-12-12-scaffold-skills-external-review.md)：只读取证与分级缺陷，含与 2026-10-31 评审的对照。
-- [硬化路线图](docs/roadmap.md)：pre-1.0 的待办与优先级。
-- [第三方技能库](3rd/README.md)：superpowers / pstack 等外部技能的监控、pin 与选摘边界。
+**装载技能**：
+
+技能清单为唯一权威，编辑 `<项目>/skills/skills.conf` 后执行：
+
+```bash
+bash scaffold/install-skills.sh --project <项目根>
+bash scaffold/install-skills.sh --project <项目根> --check
+```
+
+装载、校验与更多选项见 [scaffold/README.md](scaffold/README.md) 与 [skills/README.md](skills/README.md)。默认按 Claude Code 布局（`<项目>/.claude/skills` + `CLAUDE.md`）；其他 Agent 可通过 `--target-dir` 适配技能根。
+
+## 仓库自检
+
+```bash
+python3 scaffold/skill-lint.py
+bash scaffold/check-all.sh
+```
+
+`check-all.sh` 覆盖技能 lint、模板与部署自检、提交信息回归、技能行为回归及 shell/python 语法检查。
+
+## 维护约束
+
+- 项目无关的资产放 `scaffold/` 或 `skills/`；仅单项目使用的规则留在项目内。
+- 技能与规范只在唯一源修改，项目侧不保留副本；修改后跑仓库自检。
+- 门禁口径、先 RUN 再 claim、证据落盘等约束以 `scaffold/policies/` 为准。
+- 项目偏离规范时记入项目偏离记录，项目结束复审后再决定是否回流本仓。
+
+## 文档
+
+- [项目脚手架说明](scaffold/README.md)
+- [技能库说明](skills/README.md)
+- [AI 工程方法论文档索引](docs/ai-engineering/README.md)
+- [问题与路线图](docs/roadmap.md)
+- [第三方技能库](3rd/README.md)
 
 ## 许可
 
 自有内容采用 MIT 协议，见 [LICENSE](LICENSE)。
-
-第三方技能包 `agent-skills`（Addy Osmani，MIT）曾以 `ad-` 前缀镜像在此，2026-10-26 移除：它按开发生命周期给实现步骤，与本仓「技能只写流程与验收面」的原则相斥。需要时按 git 历史取回（`git log -- skills/agent-skills`）。
-
-原独立技能仓库 `guang-lee-cn/skills` 已于 2026-10-25 并入本仓 `skills/`，此后只维护本仓一份。
