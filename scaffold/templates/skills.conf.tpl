@@ -34,6 +34,6 @@ test-naming-and-structure
 # 角色定义：装载到 <项目根>/.claude/agents/<名字>.md，一行一个，源在 __SCAFFOLD_ROOT__/scaffold/agents/<名字>.md
 # 装载：bash __SCAFFOLD_ROOT__/scaffold/install-agents.sh --project <项目根>
 # 校验：bash __SCAFFOLD_ROOT__/scaffold/install-agents.sh --project <项目根> --check
-# 角色规范正文不写进 agent 文件（双源必分叉），agent 文件只写身份、红线、工具白名单、开工先读哪几份文件、报告模板
+# 角色规范正文不写进 agent 文件（双源必分叉），agent 文件只写身份、红线、参考入口、报告模板；tools 可选，缺省继承全部工具
 qa
 dev

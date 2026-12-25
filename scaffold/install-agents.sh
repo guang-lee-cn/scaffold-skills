@@ -75,8 +75,8 @@ while IFS= read -r raw || [ -n "$raw" ]; do
     missing=$((missing+1))
     continue
   fi
-  # frontmatter 是唯一必须的结构：没有 name/description/tools 的 agent 会被静默按默认工具放行
-  for key in name description tools; do
+  # frontmatter 必须含 name/description；tools 可选，缺省继承主线程全部工具（含 MCP/扩展）
+  for key in name description; do
     head -12 "$src" | grep -q "^$key:" \
       || { echo "[缺失] agents/$line 的 frontmatter 少了 $key:"; missing=$((missing+1)); }
   done
