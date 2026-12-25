@@ -1,6 +1,6 @@
 # Rust 语言补充（重工程）
 
-> 通用实现纪律见 [../implementation.md](../implementation.md)；轻量速查见 [../../light/lang/rust.md](../../light/lang/rust.md)。
+> 通用实现纪律见 [../implementation.md](../implementation.md)。
 
 - **工具链**：rustup + stable；项目声明 MSRV，CI 固定版本。
 - **构建/测试**：`cargo build --locked`、`cargo test --all-targets`、`cargo test --release`；需要更快可加 `cargo nextest`。

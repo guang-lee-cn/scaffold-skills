@@ -1,6 +1,6 @@
 # C++ 语言补充（重工程）
 
-> 通用实现纪律见 [../implementation.md](../implementation.md)；轻量速查见 [../../light/lang/cpp.md](../../light/lang/cpp.md)。
+> 通用实现纪律见 [../implementation.md](../implementation.md)。
 
 - **标准**：C++17 起步；STL 优先于手写轮子。
 - **构建**：CMake；`-Wall -Wextra -Werror`，零 warning。
