@@ -15,7 +15,7 @@
 | [router/](router/SKILL.md) | 阶段 → 技能路由；派发包五样；角色 → 必备技能表 |
 | [commit-message/](commit-message/SKILL.md) | 提交信息：场景骨架、好坏对照、四问自检 |
 | [iso/](iso/SKILL.md) | 项目从想法到交付：I/S/O 三阶段、子系统边界与变更耦合、重工程与轻原型两轨 |
-| [implementation-discipline/](implementation-discipline/SKILL.md) | 编码实现纪律：主体功能红绿推进、异常注入补必要防护、边界一次解析、防过度抽象/防御、Walking Skeleton 按风险可选 |
+| [implementation-discipline/](implementation-discipline/SKILL.md) | 编码实现纪律：正向设计与修复回流、主体功能红绿推进、异常注入补必要防护、边界一次解析、防过度抽象/防御、Walking Skeleton 按风险可选 |
 | [ai-code-review/](ai-code-review/SKILL.md) | 多角色审查流水线：实现 AI + 2 审查 AI + 独立校验 |
 | [review/incident-review/](review/incident-review/SKILL.md) | 事故复盘纪律（SRE × 中文复盘三源） |
 | [architecture-support-brief/](architecture-support-brief/SKILL.md) | 评审答辩包：结论前置、可独立阅读 |

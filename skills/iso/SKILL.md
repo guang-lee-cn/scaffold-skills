@@ -84,7 +84,7 @@ description: 项目从想法走到交付的分层工作流（Insight → Strateg
 | 方案文档的固定结构（章节 + 必答问题） | [design-proposal.tpl](../../scaffold/templates/design-proposal.tpl) |
 | 子系统边界、依赖方向、变更耦合、跨模块故障面 | `references/module-boundaries.md` |
 | 子系统实现纪律（语言无关：契约优先 / 上下文隔离 / 注释 / 规模 / 触发器） | `operations/implementation.md` |
-| 编码实现纪律（主体红绿、异常注入、防过度抽象/防御、Walking Skeleton 取舍） | `../implementation-discipline/SKILL.md` |
+| 编码实现纪律（正向设计、主体红绿、异常注入、防过度抽象/防御、Walking Skeleton 取舍） | `../implementation-discipline/SKILL.md` |
 | 语言补充（工具链 / 失败面 / 审查维度） | `operations/lang/cpp.md` · `operations/lang/rust.md` |
 | 集成与验收（只测契约 / 失败分类 / 回归证据） | `operations/integration.md` |
 | 门禁能力与四态判定 | `references/quality-gates.md` |

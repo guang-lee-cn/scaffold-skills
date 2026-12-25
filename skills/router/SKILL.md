@@ -17,6 +17,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 | **Falsifiability** | 什么现象算错 / 尺子在基线上给出别的值吗 / 把实现改坏哪个用例会红 |
 | **Single Source of Truth** | 一处定义、他处引用；复制即分叉 |
 | **Assertions and Attribution** | 每条说法指得回 file:line 或命令输出；症状不等于病灶，归因落到方案/标准/执行三层 |
+| **Forward Design** | 先写条件与契约再写实现；不用防御分支、通用抽象和兜底逻辑补设计空白 |
 
 派活时不需要复述全文，但**派发包里出现与准则冲突的要求（另起一套、只测一条路径、两处写同一规则）要被指出来**——冲突是派发方的缺陷。
 
@@ -25,7 +26,7 @@ description: 派发与路由调度。决定当前阶段该用哪个技能，以�
 | 判定（用户说了什么） | 技能 |
 |---|---|
 | 项目启动 / 分析需求 / 做架构 / 拆子系统 / 实现 / 集成 / 准备上线 | `iso` |
-| 开始编码实现、修 bug、重构；TDD、异常注入、防过度抽象与过度防御、Walking Skeleton 取舍 | `implementation-discipline` |
+| 开始编码实现、修 bug、重构；正向设计、TDD、异常注入、防过度抽象与过度防御、Walking Skeleton 取舍 | `implementation-discipline` |
 | 代码审查、finding、评审收口 | `ai-code-review` |
 | 类/结构体设计评审（成员聚合、不变式、依赖方向、演进性） | `class-design-review` |
 | 公共 API 面评审、接口冻结、ABI 与导出面、API 演化/废弃、配置面契约 | `api-design-review` |
