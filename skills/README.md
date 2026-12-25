@@ -6,13 +6,13 @@
 
 ## 入口
 
-先把 [router/](router/SKILL.md) 装上。它回答两件事：当前阶段该用哪个技能；架构师派活时必须把哪五样装进派发包（角色与必装技能 / 目标 / 边界 / 验收判据 / 证据落点）。没有这一层，角色信息只活在对话里，压缩一次就没了。
+先把 [router/](router/SKILL.md) 装上。它回答两件事：当前阶段该用哪个技能；架构师派活时必须把哪五样装进派发包（角色与技能边界 / 目标 / 边界 / 验收判据 / 证据落点；QA 的技能、文档、验证方式自选，只在报告列使用记录）。没有这一层，角色信息只活在对话里，压缩一次就没了。
 
 ## 现有技能（清单与计数以 [router/catalog.json](router/catalog.json) 为准，由 `skill-lint.py --write` 生成）
 
 | 技能 | 管什么 |
 |---|---|
-| [router/](router/SKILL.md) | 阶段 → 技能路由；派发包五样；角色 → 必备技能表 |
+| [router/](router/SKILL.md) | 阶段 → 技能路由；派发包五样；角色 → 技能入口表（QA 自选） |
 | [commit-message/](commit-message/SKILL.md) | 提交信息：场景骨架、好坏对照、四问自检 |
 | [iso/](iso/SKILL.md) | 项目从想法到交付：I/S/O 三阶段、子系统边界与变更耦合、重工程与轻原型两轨 |
 | [implementation-discipline/](implementation-discipline/SKILL.md) | 编码实现纪律：正向设计与修复回流、主体功能红绿推进、异常注入补必要防护、边界一次解析、防过度抽象/防御、Walking Skeleton 按风险可选 |
