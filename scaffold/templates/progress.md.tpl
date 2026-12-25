@@ -6,6 +6,7 @@
 > 更新时机：**发卡时加一行，卡关闭时改状态并补证据**，与关闭提交放在同一个 commit 里。
 > 状态只允许：`planned` / `open` / `fixing` / `verifying` / `closed` / `wontfix`（与台账同枚举）。
 > 证据列必须可点：commit 短哈希、run 目录、评审报告路径三者取一；空或 `—` 不算证据。
+> **活跃窗口**：只保留当前批次、未关闭卡片与最新几条已关闭卡片；按天 + 20KB 切割，旧条目移入 `archive/YYYY-MM-DD/进度-*.md`（规则见 `__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md`）。
 
 ## 里程碑（计划与状态唯一落点）
 
@@ -36,3 +37,7 @@
 ## 下一步
 
 - <当前要做的一张卡 + 等谁>
+
+## 归档索引
+
+> 活跃区只保留当前窗口；归档不可变，按日期/序号查找（`archive/YYYY-MM-DD/进度-*.md`）。

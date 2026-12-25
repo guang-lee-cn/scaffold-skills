@@ -10,6 +10,7 @@
 | 方案评审门禁 | `__SCAFFOLD_ROOT__/scaffold/policies/design-review-gate.md` |
 | Git 规范（粒度 / 放行 / 历史） | `__SCAFFOLD_ROOT__/scaffold/policies/git-rules.md` |
 | 门禁口径（防假绿） | `__SCAFFOLD_ROOT__/scaffold/policies/single-gate-definition.md` |
+| 记录轮转与常驻窗口（按天 + 大小切割、归档索引） | `__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md` |
 | 泄漏归属判定 | `__SCAFFOLD_ROOT__/scaffold/policies/leak-attribution.md` |
 | Token 纪律 | `__SCAFFOLD_ROOT__/scaffold/policies/token-discipline.md` |
 | 调研先行与外部案例库 | `__SCAFFOLD_ROOT__/scaffold/policies/research-first.md` |
@@ -49,6 +50,7 @@
 - 术语表：`workflow/delivery/术语表.md`（commit / 评审 / 文档共用；术语唯一落点）
 - 回流候选：`回流候选.md`（项目 → 脚手架的唯一入口）
 - 进度：`进度.md`（卡片状态唯一落点；发卡加行、关卡拉证据）
+- 记录轮转：`quality/rotate_records.py --project .`（进度/台账按天 + 20KB 切割，归档 `workflow/delivery/archive/YYYY-MM-DD/`，规则见 `__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md`）
 - 批末飞轮自检：`bash quality/check-flywheel.sh --project .`（复盘 + 规则命中表 + 批次指标 + 回流裁决，非 0 不得关批）
 - 批次门禁：`quality/run_gate.sh` 开跑前查 `进度.md` 的批次表，上一批没关闭就拒绝（exit 3）——飞轮靠这条强制转
 - QA 验证：技能/文档/验证方式自选；硬边界：不写被测树、不替代批次门禁；隔离与共享资源参数见 `pj-config.md`

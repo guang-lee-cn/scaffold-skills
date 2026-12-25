@@ -2,6 +2,7 @@
 
 > 唯一写者：架构师。每条缺陷一行，**先记录后修复**，不静默修。
 > 终止态只有两个：`closed`（改了且验证过）、`wontfix`（不修，必须写理由）。其余状态都是进行中的中间态。
+> **活跃窗口**：只保留未终止项；`closed` / `wontfix` 补齐根因栏与反例检验后当日复盘归档，与进度同日期/序号（`archive/YYYY-MM-DD/问题台账-*.md`，规则见 `__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md`）。
 
 ## 状态机
 
@@ -46,3 +47,7 @@ open → fixing → verifying → closed
 - 口头修、台账不记
 - 用 `wontfix` 掩盖「还没查清」
 - 只写「已修复」不写验证方式
+
+## 归档索引
+
+> 活跃区只保留未终止项；归档不可变，按日期/序号查找（`archive/YYYY-MM-DD/问题台账-*.md`）。

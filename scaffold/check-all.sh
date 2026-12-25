@@ -100,6 +100,7 @@ run "deploy smoke" deploy_smoke
 run "check-assets --selftest" bash "$SCAFFOLD/check-assets.sh" --selftest
 run "commit-lint --selftest" bash "$SCAFFOLD/quality/commit-lint.sh" --selftest
 run "check-flywheel --selftest" bash "$SCAFFOLD/check-flywheel.sh" --selftest
+run "rotate-records --selftest" python3 "$SCAFFOLD/quality/rotate_records.py" --selftest
 run "commit-evals --selftest" bash "$REPO/evals/commit/run.sh" --selftest
 run "commit-evals --check" bash "$REPO/evals/commit/run.sh" --check
 run "skill-evals --selftest" bash "$REPO/evals/skills/run.sh" --selftest
@@ -132,6 +133,7 @@ echo "== python syntax"
 python_files=(
   "$SCAFFOLD/skill-lint.py"
   "$SCAFFOLD/quality/aggregate_quality.py"
+  "$SCAFFOLD/quality/rotate_records.py"
   "$REPO/evals/commit/score.py"
   "$REPO/evals/skills/score.py"
   "$REPO/3rd/check-updates.py"

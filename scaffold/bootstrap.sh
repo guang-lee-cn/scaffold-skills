@@ -116,6 +116,7 @@ SED_TAG="$(sed_repl_escape "$SCAFFOLD_TAG")"
 # ── 质量飞轮：唯一必须落在项目里的部分（含项目自己的门禁命令与历史数据）
 put "$SCAFFOLD/quality/run_gate.sh.tpl"     "$DEST/quality/run_gate.sh" x
 put "$SCAFFOLD/quality/aggregate_quality.py" "$DEST/quality/aggregate_quality.py" x
+put "$SCAFFOLD/quality/rotate_records.py"   "$DEST/quality/rotate_records.py" x
 GATES_SRC="$SCAFFOLD/quality/gates.conf.example"
 if [ -n "$LANG_CODE" ] && [ -f "$SCAFFOLD/quality/gates.conf.$LANG_CODE.example" ]; then
   GATES_SRC="$SCAFFOLD/quality/gates.conf.$LANG_CODE.example"

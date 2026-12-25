@@ -2,6 +2,7 @@
 
 > 卡片状态不在这里：**「做到哪了」只看 `进度.md`**（一屏，发卡加行、关卡拉证据）。
 > 本文件写的是「为什么这么定」——裁决、批次范围、作废记录、下一步方向；不写卡片状态。
+> 历史归档入口：`workflow/delivery/archive/`（进度/问题台账按 `__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md` 切割）。
 
 ## STATE（当前状态）
 - 当前阶段：<里程碑/阶段>

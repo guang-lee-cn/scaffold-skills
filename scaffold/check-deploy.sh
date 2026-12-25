@@ -326,6 +326,7 @@ else
 fi
 [ -f "$PROJECT/quality/run_gate.sh" ] || bad "缺 quality/run_gate.sh"
 [ -f "$PROJECT/quality/aggregate_quality.py" ] || bad "缺 quality/aggregate_quality.py（CLAUDE.md 的分析环命令跑不了）"
+[ -f "$PROJECT/quality/rotate_records.py" ] || bad "缺 quality/rotate_records.py（进度/台账无法按天+20KB 轮转）"
 
 # 5a. 质量能力声明：C1-C7 是项目侧判据，缺声明 = 该能力不可判。
 # 新项目由 bootstrap 落模板；老项目重跑 bootstrap 后补齐。占位是待办，缺行是错误。
@@ -480,9 +481,10 @@ fi
 
 # 8c. 常驻链预算：链上文件每轮对话都要读，它们的大小直接决定推理空间。
 # 常驻链预算判据用总字节而不是行数：中文行与英文行差 3 倍，按行数算会被长行逃过去。
-# 超限只 warn 不 bad：新项目还没有归档可拆，把它做成错误会让检查从一开始就红。
+# 常驻链总预算超限只 warn：未到归档条件的当前批也会计入；单记录文件超 20KB 下面单独 bad，必须先切归档。
 CHAIN_FILES="CLAUDE.md pj-config.md workflow/delivery/工程流程.md workflow/delivery/进度.md workflow/delivery/开发状态.md workflow/delivery/问题台账.md"
-BUDGET_KB="${CHAIN_BUDGET_KB:-150}"
+BUDGET_KB="${CHAIN_BUDGET_KB:-60}"
+RECORD_MAX_KB="${RECORD_MAX_KB:-20}"
 chain_total=0; chain_detail=""
 for f in $CHAIN_FILES; do
   [ -f "$PROJECT/$f" ] || continue
@@ -494,6 +496,14 @@ done
 if [ "$chain_total" -gt "$BUDGET_KB" ]; then
   warn "常驻链 ${chain_total}KB > 预算 ${BUDGET_KB}KB（超出的应拆到归档，只留当前批与未决）${chain_detail:+；主因：$chain_detail}"
 fi
+# 活跃记录文件按天 + 大小切割：单文件超过 20KB 必须先归档，不靠下一次检查再拆。
+for f in workflow/delivery/进度.md workflow/delivery/问题台账.md; do
+  [ -f "$PROJECT/$f" ] || continue
+  bytes=$(( $(wc -c < "$PROJECT/$f") ))
+  if [ "$bytes" -gt $((RECORD_MAX_KB * 1024)) ]; then
+    bad "$f 超过 ${RECORD_MAX_KB}KB：先运行 python3 quality/rotate_records.py --project . 切割归档"
+  fi
+done
 # 拆过却没留索引 = 证据被埋：归档目录里有文件，主文件里就必须能查到往哪找，
 # 否则「台账唯一落点」变成了「有人记得就行」。
 ADIR="$PROJECT/workflow/delivery/archive"
@@ -501,9 +511,11 @@ if [ -d "$ADIR" ] && [ -n "$(ls -A "$ADIR" 2>/dev/null)" ]; then
   if [ -f "$PROJECT/workflow/delivery/开发状态.md" ] && ! grep -q '归档' "$PROJECT/workflow/delivery/开发状态.md"; then
     bad "workflow/delivery/archive/ 里已有文件，但 开发状态.md 没有归档索引（拆出去的东西查不回来）"
   fi
-  if [ -f "$PROJECT/workflow/delivery/问题台账.md" ] && ! grep -q '归档' "$PROJECT/workflow/delivery/问题台账.md"; then
-    bad "workflow/delivery/archive/ 里已有文件，但 问题台账.md 没有归档索引"
-  fi
+  for f in 进度.md 问题台账.md; do
+    [ -f "$PROJECT/workflow/delivery/$f" ] || continue
+    grep -q 'archive/' "$PROJECT/workflow/delivery/$f" \
+      || bad "workflow/delivery/archive/ 里已有文件，但 $f 没有归档索引（应含 archive/ 路径）"
+  done
 fi
 
 # 8d. 模板部署一致性。清单是唯一权威：新项目漏了模板，格式就退回靠记忆维持。

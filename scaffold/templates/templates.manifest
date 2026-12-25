@@ -16,10 +16,10 @@
 CLAUDE.md.tpl|CLAUDE.md|gen:claude
 pj-config.md.tpl|pj-config.md|gen:full
 workflow-index.md.tpl|workflow/delivery/工程流程.md|gen:full
-progress.md.tpl|workflow/delivery/进度.md|gen:project
-issue-ledger.md.tpl|workflow/delivery/问题台账.md|put
+progress.md.tpl|workflow/delivery/进度.md|gen:claude
+issue-ledger.md.tpl|workflow/delivery/问题台账.md|gen:claude
 deviation-log.md.tpl|workflow/delivery/偏离记录.md|put
-dev-status.md.tpl|workflow/delivery/开发状态.md|put
+dev-status.md.tpl|workflow/delivery/开发状态.md|gen:claude
 feedback-candidates.md.tpl|workflow/delivery/回流候选.md|gen:claude
 external-case-library.md.tpl|workflow/delivery/外部案例库.md|put
 glossary.md.tpl|workflow/delivery/术语表.md|put
