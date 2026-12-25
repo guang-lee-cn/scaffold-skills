@@ -476,28 +476,27 @@ def check_project(project_root):
     for path in find_task_cards(project_root):
         with open(path, encoding="utf-8") as fh:
             for lineno, line in enumerate(fh, 1):
-                m = re.match(r"\s*-\s*必装技能[:：]\s*(.+)$", line)
-                if not m:
-                    continue
-                raw = m.group(1).strip()
-                if "<" in raw or ">" in raw:
-                    continue  # 模板占位
-                # 只校验「纯技能名列表」。卡是人写的 markdown，正文一旦夹带说明文字，
-                # 切分必然把句子当技能名——实测「cpp-exemplars。」「交接注明取舍）。」
-                # 「router+iso+policies」全被当成技能名报错，一条真问题都没有。
-                # 含中文、括号、+ / 的行由人读，脚本不判。
-                if not re.fullmatch(r"[\s`,a-zA-Z0-9\-，、]+", raw):
-                    continue
-                for token in re.split(r"[,，、]", raw):
-                    token = token.strip().strip("`").strip()
-                    if not token or token in {"无", "none", "N/A"}:
+                # 兼容独立 bullet「- 必装技能：…」与新模板单段内的「…；必装技能: …；…」。
+                for m in re.finditer(r"(?:^|[\s；;])必装技能[:：]\s*([^；;\n]+)", line):
+                    raw = m.group(1).strip()
+                    if "<" in raw or ">" in raw:
+                        continue  # 模板占位
+                    # 只校验「纯技能名列表」。卡是人写的 markdown，正文一旦夹带说明文字，
+                    # 切分必然把句子当技能名——实测「cpp-exemplars。」「交接注明取舍）。」
+                    # 「router+iso+policies」全被当成技能名报错，一条真问题都没有。
+                    # 含中文、括号、+ / 的行由人读，脚本不判。
+                    if not re.fullmatch(r"[\s`,a-zA-Z0-9\-，、]+", raw):
                         continue
-                    if token not in aliases:
-                        print(
-                            f"[错误] {os.path.relpath(path, project_root)}:{lineno} "
-                            f"必装技能「{token}」不在 skills.conf"
-                        )
-                        errs += 1
+                    for token in re.split(r"[,，、]", raw):
+                        token = token.strip().strip("`").strip()
+                        if not token or token in {"无", "none", "N/A"}:
+                            continue
+                        if token not in aliases:
+                            print(
+                                f"[错误] {os.path.relpath(path, project_root)}:{lineno} "
+                                f"必装技能「{token}」不在 skills.conf"
+                            )
+                            errs += 1
     return 1 if errs else 0
 
 

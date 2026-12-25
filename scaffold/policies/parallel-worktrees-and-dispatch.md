@@ -22,7 +22,7 @@
 
 一棵树一个 build 目录（`build-<lane>`），禁用主树 build 目录编 worktree 源码。跨 agent 全局锁：`flock /tmp/<项目>-build.lock`（构建）、`/tmp/<项目>-net.lock`（网络/端口用例），锁名写进 `pj-config.md`。并发构建 `-j` 之和不超过核数。
 
-同一时刻只允许一个重构建：全量门禁、sanitizer、valgrind、QA 重构建互斥。QA 重构建同样取全局构建锁，`-j` 与内存上限按 `pj-config.md`，产物不写回被测树。边界放到 VM/容器层，不靠每个脚本启发式；示例 WSL：`.wslconfig` `processors=<核数-2>`、`memory=<实测单卡峰值×并发数×1.2>`、`swap=0`。探针判据：轻探针延迟 > 空闲基线 10 倍即饱和，无基线用 5 s，先到者为准，成立即降并行或等完成。资源约束靠少放一个重任务，不靠 `nice`。
+同一时刻只允许一个重构建：全量门禁、sanitizer、valgrind、QA 重构建互斥。QA 重构建同样取全局构建锁，`-j` 与内存上限按 `pj-config.md`，产物不写回被测树。边界放到 VM/容器层，不靠每个脚本启发式；示例 WSL：`.wslconfig` `processors=<核数-2>`、`memory=<实测单卡峰值×并发数×1.2>`、`swap=0`（理由记入 `pj-config.md`：内存溢出时 OOM 杀掉构建命令，避免 swap 风暴拖死整机）。探针判据：轻探针延迟 > 空闲基线 10 倍即饱和，无基线用 5 s，先到者为准，成立即降并行或等完成。资源约束靠少放一个重任务，不靠 `nice`。
 
 ## 六、门禁是全局互斥资源
 

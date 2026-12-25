@@ -10,4 +10,5 @@
 - **依赖审计**：`cargo audit` / `cargo deny`；许可证与重复依赖策略按项目定。
 - **失败面**：所有权/借用/生命周期误用、`Send`/`Sync` 误判、async 取消安全、panic 跨 FFI、`unsafe` 不变量、feature unification、MSRV 漂移、错误类型边界（`Result` vs panic）。
 - **并发**：优先用类型系统表达互斥；`Arc<Mutex<_>>` 不是默认答案，先问共享边界。
+- **红线**：可恢复错误不用 `unwrap()`/`expect()`（用 `?` 传播）；库用 `thiserror`、入口用 `anyhow`；不用 `Rc<RefCell<_>>` 绕借用检查；阻塞 IO 不进 async runtime。
 - **接口评审**：复用 `skills/api-design-review/` 的结构，但额外检查 trait object safety、生命周期参数、`Send`/`Sync` 契约。

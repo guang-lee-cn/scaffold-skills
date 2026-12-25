@@ -31,7 +31,7 @@ A 角色（调用方/服务方/外部/平台）：部署拓扑、系统上下文
 
 ## 字体与字号
 
-`font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif;`（代码同 sans；需等宽用 `"SF Mono", Consolas, monospace`）。字号/字重：图大标题 19–20/600；分区标题栏白字 15/600；分区标题框内 13.5–14/600；层标签 13/600；卡片标题/正文 12.5/600/400；注释标号 11.5–12/400。只用 400/600，不用 700。
+`font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif;`（代码同 sans；需等宽用 `"SF Mono", Consolas, "Courier New", monospace`）。字号/字重：图大标题 19–20/600；分区标题栏白字 15/600；分区标题框内 13.5–14/600；层标签 13/600；卡片标题/正文 12.5/600/400；注释标号 11.5–12/400。只用 400/600，不用 700。
 
 ## 圆角、描边、间距与形状
 

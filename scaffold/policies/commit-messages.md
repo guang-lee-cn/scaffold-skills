@@ -23,7 +23,7 @@ Split: <为什么不能拆>        # 仅正文 5–6 条；与 Why-many 二选�
 
 `feat` / `fix` / `refactor` / `perf` / `test` / `style` / `chore` / `docs` / `merge` / `revert`。
 
-`docs` 只改文档（注释随代码走）；枚举只有本行一份，项目配置不得覆盖 `TYPES`，`check-all` 比对 lint 默认值与技能表。`perf` 只用于行为不变以性能为目标的改动，正文给基线、测量口径与结果，无测量用 `refactor`。`revert` 只撤销既有提交并点名对象或原因，不伪装成 `fix`。`style` 只允许格式化输出；顺带结构改动可在同提交但正文点名哪处与为什么格式化做不到。`merge` 标题同样 ≤72。自造 type 须改本文件并说明理由。scope 由项目在 `commit-lint.conf` `SCOPES` 声明（留空不校验），短名不接受全路径，`pj-config.md` 只引用。
+`docs` 只改文档（注释随代码走）；枚举只有本行一份，项目配置不得覆盖 `TYPES`，`check-all` 比对 lint 默认值与技能表。`perf` 只用于行为不变以性能为目标的改动，正文给基线、测量口径与结果，无测量用 `refactor`。`revert` 只撤销既有提交并点名对象或原因，不伪装成 `fix`。`style` 只允许格式化输出；顺带结构改动可在同提交但正文点名哪处与为什么格式化做不到。`merge` 仅用于合并提交，标题同样 ≤72。自造 type 须改本文件并说明理由。scope 由项目在 `commit-lint.conf` `SCOPES` 声明（留空不校验），短名不接受全路径，`pj-config.md` 只引用。
 
 ## 3. 编号、代号与署名
 

@@ -12,7 +12,7 @@
 
 编码规范→<技能路径>；范例（写新类/新接口前）→<cpp-exemplars 或等价>；注释→<comment-policy>；测试→<test-naming-and-structure>；错误码→<error-code-classification>；流程/提交/门禁证据→《工程流程》；项目红线/自检→本文件。优先级：工程流程 > 本文件 > 技能默认 > 个人偏好；技能默认裁剪须写进 §3 并记偏离。
 
-**规模触发器**（不是禁止线；写法见 `__SCAFFOLD_ROOT__/scaffold/policies/constraints-and-criteria.md` §2.1）：函数行数 <填>、语句/分支数 <填>、入参 5、公有方法/成员变量 <填>，每项写来源。没有开源对标支撑的阈值不要硬造。超限不是失败，超限没书面判断才是失败：交接文档写为什么需要、能否合并拆分、两种做法代价；缺写算 finding。触发器由工具执行（如 clang-tidy `readability-function-size` + `google-*`），工具缺失按门禁口径 FAIL。
+**规模触发器**（不是禁止线；写法见 `__SCAFFOLD_ROOT__/scaffold/policies/constraints-and-criteria.md` §2.1）：函数行数 <填>、语句/分支数 <填>、入参 5、公有方法/成员变量 <填>，每项写来源。没有开源对标支撑的阈值不要硬造。超限不是失败，超限没书面判断才是失败：交接文档写为什么需要、能否合并拆分、两种做法代价；缺写算 finding。触发器由工具执行（如 clang-tidy `readability-function-size` + `google-*`），工具缺失或解析失败按门禁口径记 FAIL，不得静默跳过。
 
 ## 3. 项目边界（每条可判定）
 
