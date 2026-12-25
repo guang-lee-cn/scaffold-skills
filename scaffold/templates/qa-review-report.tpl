@@ -25,8 +25,8 @@
 |---|---|---|---|---|---|---|
 <!-- schema 与状态机见 `__SCAFFOLD_ROOT__/skills/ai-code-review/SKILL.md` §3；证据须可追溯（代码原文/工具输出/版本对证据）；删除缺失类附 git show 双版本 -->
 
-## 门禁证据（交叉核验）
-- <复验结果；引用 run_gate 时给出 summary.json 的 git.commit/dirty 与 status/exit_code 核对>
+## 门禁证据（引用核对，非必须重跑）
+- <引用质量环 run 时给出 summary.json 的 git.commit/dirty 与 status/exit_code 核对；未引用写「未引用」>
 
 ## 结论
 - <P0/P1 数、是否放行、建议动作>
