@@ -4,7 +4,7 @@
 
 ## 组成
 
-bootstrap.sh 一键布设（幂等，已存在文件保留，`--force` 覆盖，活台账 `--force-ledgers` 才重置）；check-deploy.sh 布设自检（入口/索引/占位/门禁/模板/技能/技能库/角色/工作树技能/提交钩子）；check-assets.sh 模板清单自检并 `--selftest` 真跑断言；check-all.sh 仓库自检总入口（skill-lint/check-assets/commit-lint/check-flywheel/commit-evals/语法，CI 同口径）；quality/ 含 run_gate.sh.tpl、gates.conf.example、deps.conf.tpl、aggregate_quality.py、rotate_records.py（进度/问题台账按天 + 20KB 轮转）、commit-lint.sh（项目侧脚本留 `quality/`，配置落 `workflow/quality/`）；sop/ 协作流程通用版；templates/ 各类项目模板（`templates.manifest` 是部署清单唯一权威）；policies/ 门禁口径/泄漏归属/git 规范/方案评审/调研先行/token 纪律/约束与判据/技能写作/记录轮转/本地工作流仓库；install-skills.sh 按 `skills.conf` 链技能并 `--worktrees` 覆盖工作树；agents/ 角色定义源（模型按项目登记，规范正文在 `workflow/delivery/roles/`）；install-agents.sh 按 `[agents]` 链角色；skill-lint.py 自检 frontmatter/catalog/断链/重复/零引用/触发词冲突/router，`--project` 查项目路由与卡，`--write` 生成 catalog。
+bootstrap.sh 一键布设（幂等，已存在文件保留，`--force` 覆盖，活台账 `--force-ledgers` 才重置）；check-deploy.sh 布设自检（入口/索引/占位/门禁/模板/技能/技能库/角色/工作树技能/提交钩子）；check-assets.sh 模板清单自检并 `--selftest` 真跑断言；check-all.sh 仓库自检总入口（skill-lint/check-assets/QA 边界一致性/commit-lint/check-flywheel/commit-evals/语法，CI 同口径）；quality/ 含 run_gate.sh.tpl、gates.conf.example、deps.conf.tpl、aggregate_quality.py、rotate_records.py（进度/问题台账按天 + 20KB 轮转）、commit-lint.sh（项目侧脚本留 `quality/`，配置落 `workflow/quality/`）；sop/ 协作流程通用版；templates/ 各类项目模板（`templates.manifest` 是部署清单唯一权威）；policies/ 门禁口径/泄漏归属/git 规范/方案评审/调研先行/token 纪律/约束与判据/技能写作/记录轮转/本地工作流仓库；install-skills.sh 按 `skills.conf` 链技能并 `--worktrees` 覆盖工作树；agents/ 角色定义源（模型按项目登记，规范正文在 `workflow/delivery/roles/`）；install-agents.sh 按 `[agents]` 链角色；skill-lint.py 自检 frontmatter/catalog/断链/重复/零引用/触发词冲突/router，`--project` 查项目路由与卡，`--write` 生成 catalog。
 
 仓库内 `evals/commit/` 与 `review/` 不部署；`review/` append-only，日期是记录身份。项目侧状态在 `workflow/delivery/`，门禁配置在 `workflow/quality/`，`quality/` 只放脚本与 `runs/`。
 
@@ -43,7 +43,7 @@ bash scaffold/check-deploy.sh --project <项目根>
 
 ## 角色定义装载
 
-角色定义是派发时提示词（靠 subagent_type 读入），不是技能；技能链目录要 SKILL.md，角色链单文件要 frontmatter，装载器分两支。角色只在需要独立性（评审/复核/裁定）或并行（文件范围不相交的大块工作）时派，其余自己执行+调 skill（判据 `sop/collaboration-flow.md` §1）。命令：`install-agents.sh --project <根>`、`--check`、`--list`；清单在 `skills.conf` 的 `[agents]` 分组，对应 `scaffold/agents/<名>.md`，没有该组合法。角色定义约束：只写身份/红线/工具范围/参考入口/报告模板，规范正文写指针；`tools:` 可选，缺省继承主线程全部工具（含 MCP/扩展），需要限制时才显式列出；QA 不设工具白名单，按需自选工具；结论区只写结论、阻塞项与使用记录，详证进完整报告；模型不钉死在角色定义，按项目登记，同角色稳定、换模型记理由。QA 验证方式自选，隔离与资源约束见角色规范，属交叉验证不替代批次门禁。
+角色定义是派发时提示词（靠 subagent_type 读入），不是技能；技能链目录要 SKILL.md，角色链单文件要 frontmatter，装载器分两支。角色只在需要独立性（评审/复核/裁定）或并行（文件范围不相交的大块工作）时派，其余自己执行+调 skill（判据 `sop/collaboration-flow.md` §1）。命令：`install-agents.sh --project <根>`、`--check`、`--list`；清单在 `skills.conf` 的 `[agents]` 分组，对应 `scaffold/agents/<名>.md`，没有该组合法。角色定义约束：只写身份/红线/工具范围/参考入口/报告模板，规范正文写指针；`tools:` 可选，缺省继承主线程全部工具（含 MCP/扩展），需要限制时才显式列出；QA 不设工具白名单，按需自选工具；结论区只写结论、阻塞项与使用记录，详证进完整报告；模型不钉死在角色定义，按项目登记，同角色稳定、换模型记理由。QA 验证方式自选，被测树只读，隔离区可写（隔离 worktree/副本内可改源码与测试做变异/故障注入取证），隔离与资源约束见角色规范，属交叉验证不替代批次门禁。
 
 ## 演进
 

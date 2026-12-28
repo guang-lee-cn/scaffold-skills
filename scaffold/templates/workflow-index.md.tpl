@@ -53,5 +53,5 @@
 - 记录轮转：`quality/rotate_records.py --project .`（进度/台账按天 + 20KB 切割，归档 `workflow/delivery/archive/YYYY-MM-DD/`，规则见 `__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md`）
 - 批末飞轮自检：`bash quality/check-flywheel.sh --project .`（复盘 + 规则命中表 + 批次指标 + 回流裁决，非 0 不得关批）
 - 批次门禁：`quality/run_gate.sh` 开跑前查 `进度.md` 的批次表，上一批没关闭就拒绝（exit 3）——飞轮靠这条强制转
-- QA 验证：技能/文档/验证方式自选；硬边界：不写被测树、不替代批次门禁；隔离与共享资源参数见 `pj-config.md`
+- QA 验证：技能/文档/验证方式自选；被测树只读，隔离区可写（自建隔离 worktree/副本内可改 src/tests 做变异/故障注入取证，不提交、不改交付）；不替代批次门禁；隔离与共享资源参数见 `pj-config.md`
 - 提交信息检查：commit-msg 钩子（按 `core.hooksPath` 落位）→ `quality/commit-lint.sh`（格式 / 分条上限 / 禁代号与署名）

@@ -16,8 +16,8 @@ SCAFFOLD_ROOT: __SCAFFOLD_ROOT__
 项目特有 skills: 项目根 skills/（本项目独有；公共可复用的走 回流候选.md）
 术语表: workflow/delivery/术语表.md
 执行形态: <单检出 | git worktree 并行（需 install-skills.sh --worktrees）>
-QA 独立验证: <可用隔离方式：独立 worktree / 独立 BUILD_DIR / 项目树外临时目录 / 仅只读；方法自选；不填按不支持隔离验证>
-QA 构建树: <隔离区路径；仓库外或 .gitignore；仅只读写「无」>
+QA 独立验证: <被测树只读，隔离区可写：隔离 worktree + 独立 BUILD_DIR（默认，可在隔离区改源码/测试做变异/故障注入）| 项目树外临时副本 + 独立 BUILD_DIR；方法自选；不支持隔离验证须记偏离，不得配置为只读>
+QA 构建树: <隔离区路径，仓库外或 .gitignore；随隔离 worktree/副本清理>
 QA 专用域号段: <a-b | 无>
 重构建锁: </tmp/<项目>-build.lock>
 环境类型: <wsl2 | linux-desktop | ssh-remote>（决定 tool-bridge.md 走哪条分支）

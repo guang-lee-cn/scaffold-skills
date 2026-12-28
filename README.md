@@ -94,7 +94,7 @@ python3 scaffold/skill-lint.py
 bash scaffold/check-all.sh
 ```
 
-`check-all.sh` 覆盖技能 lint、模板与部署自检、提交信息回归、技能行为回归及 shell/python 语法检查。
+`check-all.sh` 覆盖技能 lint、模板与部署自检、QA 边界口径一致性、提交信息回归、技能行为回归及 shell/python 语法检查。
 
 ## 维护约束
 

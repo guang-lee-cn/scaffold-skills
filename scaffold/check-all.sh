@@ -41,6 +41,39 @@ check_platform_note() {
   grep -q '平台前提' "$REPO/README.md" && grep -q '平台前提' "$SCAFFOLD/README.md"
 }
 
+check_qa_boundary_consistency() {
+  local missing=0 f
+  local files=(
+    "scaffold/templates/role-qa.tpl"
+    "scaffold/agents/qa.md"
+    "scaffold/agents/arch.md"
+    "scaffold/templates/task-card.tpl"
+    "scaffold/templates/CLAUDE.md.tpl"
+    "scaffold/templates/workflow-index.md.tpl"
+    "scaffold/templates/pj-config.md.tpl"
+    "scaffold/templates/qa-review-report.tpl"
+    "scaffold/sop/collaboration-flow.md"
+    "scaffold/policies/parallel-worktrees-and-dispatch.md"
+    "scaffold/README.md"
+    "skills/router/SKILL.md"
+    "skills/ai-code-review/SKILL.md"
+    "skills/ai-code-review/references/review-plan.md"
+    "skills/ai-code-review/references/duel-protocol.md"
+  )
+  for f in "${files[@]}"; do
+    if ! grep -q '被测树只读' "$REPO/$f" || ! grep -q '隔离区可写' "$REPO/$f"; then
+      echo "[FAIL] QA 边界口径缺失：$f（必须同时写明「被测树只读」「隔离区可写」）"
+      missing=1
+    fi
+    if grep -qE '修改代码或替 Dev 修|只读命令输出|仅只读|审查阶段\*\*不可修改任何内容\*\*' "$REPO/$f"; then
+      echo "[FAIL] QA 边界口径残留旧措辞：$f"
+      grep -nE '修改代码或替 Dev 修|只读命令输出|仅只读|审查阶段\*\*不可修改任何内容\*\*' "$REPO/$f" || true
+      missing=1
+    fi
+  done
+  return "$missing"
+}
+
 check_commit_type_enum() {
   local md lint conf skill scenario extra missing mismatch=0
   md="$(awk '/^## 2\. type 枚举/{found=1; next} found && NF {print; exit}' \
@@ -95,6 +128,7 @@ check_commit_type_enum() {
 
 run "skill-lint" python3 "$SCAFFOLD/skill-lint.py"
 run "platform note" check_platform_note
+run "qa boundary consistency" check_qa_boundary_consistency
 run "commit type enum" check_commit_type_enum
 run "deploy smoke" deploy_smoke
 run "check-assets --selftest" bash "$SCAFFOLD/check-assets.sh" --selftest
