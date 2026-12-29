@@ -51,7 +51,7 @@
 
 ### 2.3 判据的证据必须可达
 
-终止态 commit 能 `git log` 不算证据（rebase 后临时 hash 成孤儿）：提交须 `git merge-base --is-ancestor <commit> <目标分支>` 退出 0；run 目录/报告须被跟踪 `git ls-files --error-unmatch <path>` 退出 0；用例须出现在证据级 run 的 `stdout.log`。关账同一次提交复核，复盘抽查本批全部新 closed 行。
+终止态 commit 能 `git log` 不算证据（rebase 后临时 hash 成孤儿）：提交须在产品仓 `git merge-base --is-ancestor <commit> <目标分支>` 退出 0；run 证据须在本地证据仓被跟踪：`git -C quality ls-files --error-unmatch runs/<日期>/<run-id>/summary.json` 退出 0；workflow 内报告须在 `workflow/.git` 被跟踪：`git -C workflow ls-files --error-unmatch delivery/...` 退出 0；用例须出现在证据级 run 的 `stdout.log`。关账同一次提交复核，复盘抽查本批全部新 closed 行。
 
 ### 2.4 脚本把正常当失败：pipefail 零命中
 

@@ -15,7 +15,7 @@
 不确定该用哪个技能时，先读 `__SCAFFOLD_ROOT__/skills/router/SKILL.md`，再按名调用。
 
 > **常驻预算**：这条链是每轮对话都要占的上下文，只放「去哪读」与不可协商项，不放规范正文。链上文件总量受 `check-deploy.sh` 预算检查（默认 60KB，`CHAIN_BUDGET_KB` 可调）；进度与台账按天 + 20KB 上限轮转（`__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md`），超出的历史拆到 `workflow/delivery/archive/` 或专题文件，链上留指针。新增内容优先加指针，不加正文。
-> **装配 ≠ 常驻**：角色与技能的「必装」指盘上可读（`.claude/skills` 软链、policies 落盘），不等于每轮读入上下文——成本只在「读进窗口」那一层产生，按需取节。
+> **装配 ≠ 常驻**：角色与技能的「必装」指盘上可读（`.claude/skills` 软链、policies 落盘），不等于每轮读入上下文——成本只在「读进窗口」那一层产生，按需取节。单人/单 Agent 执行按 `__SCAFFOLD_ROOT__/skills/router/SKILL.md` §3.1 裁剪，不按角色清单全量读入。
 > 介质选择、状态单一事实源、交接传指针规则见 `__SCAFFOLD_ROOT__/scaffold/policies/agent-comms-media.md`。
 > **同一事实只写一处**：卡片状态进 `进度.md`、缺陷进 `问题台账.md`、决策进 `开发状态.md`；归属表见工程流程「事实归属」一节。
 
@@ -29,7 +29,7 @@
 
 - 缺陷先入台账拿编号，再修；终止态只有 `closed` / `wontfix`，没有第三种
 - 缺 QA 评审记录的卡不得 push；已误推的，下次 push 前补一次针对**已推 commit** 的评审
-- 门禁结果只认 `quality/runs/<日期>/<run-id>/summary.json`，且 `git.dirty == 0` 才是证据级
+- 门禁结果只认 `quality/runs/<日期>/<run-id>/summary.json`，且 `git.dirty == 0` 才是证据级；证据归档进 `quality/` 本地证据仓（`git -C quality ls-files ...`），产品仓不跟踪 `quality/`
 - 与规范不一致的做法记一条偏离（`偏离记录.md`），不口头绕过
 - 结论先写验证方法；只看一段数据不下根因结论
 

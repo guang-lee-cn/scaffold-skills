@@ -6,7 +6,7 @@
 
 bootstrap.sh 一键布设（幂等，已存在文件保留，`--force` 覆盖，活台账 `--force-ledgers` 才重置）；check-deploy.sh 布设自检（入口/索引/占位/门禁/模板/技能/技能库/角色/工作树技能/提交钩子）；check-assets.sh 模板清单自检并 `--selftest` 真跑断言；check-all.sh 仓库自检总入口（skill-lint/check-assets/QA 边界一致性/commit-lint/check-flywheel/commit-evals/语法，CI 同口径）；quality/ 含 run_gate.sh.tpl、gates.conf.example、deps.conf.tpl、aggregate_quality.py、rotate_records.py（进度/问题台账按天 + 20KB 轮转）、commit-lint.sh（项目侧脚本留 `quality/`，配置落 `workflow/quality/`）；sop/ 协作流程通用版；templates/ 各类项目模板（`templates.manifest` 是部署清单唯一权威）；policies/ 门禁口径/泄漏归属/git 规范/方案评审/调研先行/token 纪律/约束与判据/技能写作/记录轮转/本地工作流仓库；install-skills.sh 按 `skills.conf` 链技能并 `--worktrees` 覆盖工作树；agents/ 角色定义源（模型按项目登记，规范正文在 `workflow/delivery/roles/`）；install-agents.sh 按 `[agents]` 链角色；skill-lint.py 自检 frontmatter/catalog/断链/重复/零引用/触发词冲突/router，`--project` 查项目路由与卡，`--write` 生成 catalog。
 
-仓库内 `evals/commit/` 与 `review/` 不部署；`review/` append-only，日期是记录身份。项目侧状态在 `workflow/delivery/`，门禁配置在 `workflow/quality/`，`quality/` 只放脚本与 `runs/`。
+仓库内 `evals/commit/` 与 `review/` 不部署；`review/` append-only，日期是记录身份。项目侧状态在 `workflow/delivery/`，门禁配置在 `workflow/quality/`，`quality/` 放脚本、项目门禁资产与 `runs/`（本地证据仓 `quality/.git`）。
 
 已有项目升级：bootstrap 默认保留已有项目文件，只刷新 `pj-config.md` 版本/标签；先对照模板或 `git diff`，确认后 `--force` 覆盖，活台账另需 `--force-ledgers`。
 
@@ -19,9 +19,9 @@ bash scaffold/bootstrap.sh <项目名> [目标目录] [--lang cpp|rust|python]
 bash scaffold/check-deploy.sh --project <项目根>
 ```
 
-布设产出：`CLAUDE.md`（AI 入口）、`pj-config.md`（项目参数与脚手架版本）、`workflow/delivery/`（工程流程索引、状态/台账/偏离/回流/术语表、角色规范、模板、外部案例库）、`workflow/quality/`（gates/commit-lint/deps 配置）、`docs/quality-gates.md`（C1–C7 声明）、`quality/`（脚本与 runs，本地）、`skills/skills.conf`。
+布设产出：`CLAUDE.md`（AI 入口）、`pj-config.md`（项目参数与脚手架版本）、`workflow/delivery/`（工程流程索引、状态/台账/偏离/回流/术语表、角色规范、模板、外部案例库）、`workflow/quality/`（gates/commit-lint/deps 配置）、`docs/quality-gates.md`（C1–C7 声明）、`quality/`（脚本、项目门禁资产与 runs，本地证据仓）、`skills/skills.conf`。
 
-之后人只需填 `pj-config.md` 占位、`workflow/quality/gates.conf` 命令、`docs/quality-gates.md` 的工具与阈值。首次：填配置使 check-deploy 待办递减（待办不是错误）；替换示例 gates.conf（首跑 5 红 2 跳过是占位提示）；提交需分条正文否则钩子拒绝；`bash quality/run_gate.sh <批次> --stage S0`（示例含 S1+ 门，缺 stage 被拒；runs 已 gitignore）。
+之后人只需填 `pj-config.md` 占位、`workflow/quality/gates.conf` 命令、`docs/quality-gates.md` 的工具与阈值。首次：填配置使 check-deploy 待办递减（待办不是错误）；替换示例 gates.conf（首跑 5 红 2 跳过是占位提示）；提交需分条正文否则钩子拒绝；`bash quality/run_gate.sh <批次> --stage S0`（示例含 S1+ 门，缺 stage 被拒；runs 由 quality 本地证据仓归档）。
 
 布设完成判据：check-deploy 错误 0 且 check-assets --selftest 退出 0；三个配置文件无 `<占位>`；至少一个 `summary.json` 为 PASS 且 `git.dirty == 0`。
 

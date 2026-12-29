@@ -281,6 +281,14 @@ if git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
       bad ".gitignore 未忽略 $p（脚手架产出应本地-only）"
     fi
   done
+  # 证据可达靠本地 quality 仓，不靠产品仓；缺独立仓则 runs 无处归档。
+  if [ -d "$PROJECT/quality" ]; then
+    qtop="$(git -C "$PROJECT/quality" rev-parse --show-toplevel 2>/dev/null || true)"
+    qabs="$(cd "$PROJECT/quality" && pwd)"
+    if [ -z "$qtop" ] || [ "$qtop" != "$qabs" ]; then
+      warn "quality/ 无独立本地证据仓：runs 证据无法归档（重跑 bootstrap 或 git -C quality init -b main）"
+    fi
+  fi
 else
   todo "非 git 仓库：无法验证 .gitignore 是否忽略 .claude/skills，git init 后重跑本自检"
 fi

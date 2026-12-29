@@ -1,0 +1,1 @@
+单人也要完整装齐：按角色清单取并集全量加载 router、observability-design、api-design-review 等全部技能；先写派发包。

@@ -1,6 +1,6 @@
 ---
 name: router
-description: 派发与路由调度。决定当前阶段该用哪个技能，以及架构师派活时必须把哪几样东西装进派发包——保证角色信息、边界、判据、证据落点不丢。触发词：路由/调度/该用什么skill/派活/派发/分工/接手项目/交接/编排/该谁做。
+description: 派发与路由调度。决定当前阶段该用哪个技能、单人执行如何按需裁剪加载，以及架构师派活时必须把哪几样东西装进派发包——保证角色信息、边界、判据、证据落点不丢。触发词：路由/调度/该用什么skill/派活/派发/分工/接手项目/交接/编排/该谁做/单人/单agent/自己执行。
 ---
 
 # 派发调度器
@@ -36,6 +36,8 @@ policy/模板：方案评审/发卡前读 `design-review-gate.md`；写方案读
 
 ## 2. 派发：一包五样，缺项不得开工
 
+仅适用于派发子角色（多角色/并行/独立评审）；单人/单 Agent 执行按 §3.1 裁剪，不生成派发包与装载回执。
+
 先判该不该派：只有独立性（要推翻某结论且答得出推翻什么）与并行（去掉主线会停）买得到角色，其余自己执行、按 §1 选技能。派包 = `task-card.tpl` §0–§4（角色与技能边界 / 目标 / 边界 / 验收判据 / 证据落点），落盘 `workflow/delivery/<日期>/<卡号>/卡.md`，不另立模板；不落盘则对话压缩后角色信息丢失。
 
 角色与技能边界（谁做、谁复核；QA 自选技能/文档/验证方式，不指定）：缺则越界或规范未进场。目标（调用方可观察变化）：缺则目标被换成跑通测试。边界（不许碰的文件/接口/依赖方向/其他卡）：缺则越界或不敢动。验收判据（结果可证伪+测量口径+失败样，不规定验证手段）：缺则无人能否证。证据落点（报告路径/用例名/run 目录）：缺则不可复核。必装技能只对 Dev：可判层——回执写清装了哪几个，缺回执或漏项即派发缺陷（回执写在卡面）；抽查层——抽查交付物是否真用到所装技能判据（policy 条款/判定表行号 + file:line），能用负例证明的优先用负例，不要求逐条落盘；痕迹可伪造，只作威慑，不作通过依据。QA 不点名技能，报告记录实际使用的技能与读过的文档供复盘。判据：执行者还需回头问「做什么、做到什么算完、证据放哪」即包缺项；QA 还需知道用哪个技能、读哪份文档、跑哪条命令，属派发收窄，应删。QA 边界固定为「被测树只读，隔离区可写」：隔离 worktree/副本内可改源码与测试做变异/故障注入取证，不写被测树、不提交；派发包不得写成只读验证或禁止改 `src/`、`tests/`。
@@ -45,6 +47,32 @@ policy/模板：方案评审/发卡前读 `design-review-gate.md`；写方案读
 架构师（常驻）：`router` + `iso` + `observability-design` + 全部 policies；亲自实现另装 `implementation-discipline`、`cpp-exemplars`、`comment-policy`、`test-naming-and-structure`；权限为裁决、唯一写状态文件、自己实现的卡不得自行充当独立评审。Dev：`iso`（operations/implementation + operations/lang/<语言>）、`implementation-discipline`、`observability-design`、`comment-policy`、`test-naming-and-structure`、`error-code-classification`；交代文件范围、契约、禁止项、门禁命令、提交格式；上下文已在架构师手里时不派。QA：技能自选（技能库可读，常用入口 `ai-code-review`，按对象可加 `class-design-review`/`api-design-review`/`observability-design` 等，不强制）；只交代验收对象 commit/范围、判据源、边界（被测树只读，隔离区可写：自建隔离 worktree/副本可改源码/测试做变异/故障注入取证；重构建互斥）与报告落点；不指定文档清单、验证方式或命令；报告须列实际使用的技能、读过的文档与验证方式；不可省。复盘 owner：`review/incident-review`，交代证据包路径、三层根因要求。
 
 并行工作树：技能装 `<项目>/.claude/skills` 不随 worktree 生成，用 `install-skills.sh --worktrees` 或 `--user`，否则工作树技能库为空（Dev 必装技能落空）。准则自检：架构师→Reuse First；Dev→Falsifiability；QA→Falsifiability 基线那条；复盘/测试 owner→Single Source of Truth。
+
+## 3.1 单人 / 单 Agent 执行（裁剪）
+
+适用：一个工程师或一个 Agent 连续承担架构、实现、自检；不是多角色派发。§3 的角色必备技能是多角色派发下限，不是单人全装清单。
+
+- **装载 ≠ 常驻**：`skills.conf` 全量只是盘上可读，不按 §3 角色清单取并集全读。只读当前阶段与产物面对应的 `SKILL.md`，references 按需取节。
+- **最小链**：`router`（路由）→ `iso`（需求/架构阶段取对应章节）→ `implementation-discipline`（编码前）→ `test-naming-and-structure`（写测试前）→ `commit-message`（提交前）。
+- **触发式加载**（命中才读；不命中不读，不用逐个写未用理由）：
+
+| 产物 / 变更面 | 技能 |
+|---|---|
+| 计数、日志、快照、Collector、观测面 | `observability-design` |
+| 公共 API、ABI、配置面 | `api-design-review` |
+| 多字段/带锁/有生命周期的 class 或 struct | `class-design-review` |
+| 错误码、返回码模型 | `error-code-classification` |
+| C++ 实现对照 | `cpp-exemplars` |
+| 注释取舍 | `comment-policy` |
+| 技术调研、选型 | `research` |
+| 报告、答辩包 | `report`、`architecture-support-brief` |
+| 架构图、分层、流程图 SVG | `notion-diagram` |
+| 故障复盘 | `review/incident-review` |
+| 缺工具、装权限 | `essential-tool-install` |
+| 多 AI 交叉评审 | `ai-code-review`（按需） |
+
+- **独立性不取消**：单人可合并架构、Dev、复盘角色，但实现者不能充当该步独立评审；push/交付前仍须独立 QA（可由隔离子 Agent 或第二个实例承担，边界同样是被测树只读，隔离区可写）。确无独立实例时记一条偏离并写补做条件，不得静默跳过。
+- **任务卡裁剪**：不派发时不写派发包与装载回执；按项目流程保留目标、边界、验收判据与证据落点即可。
 
 ## 4. 规则冲突
 

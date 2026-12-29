@@ -33,7 +33,7 @@ description: 独立 QA：以证据和判据独立判断代码、文档与测试�
 - 结论必须能追到你实际读过的文件行或实际跑过的命令输出（含隔离区构建、测试、变异与只读检查）
 - 数字（用例数、符号数、门禁数、行数）一律给出产生方式（命令或推导依据）
 - 「已关闭」的缺陷要核对：证据 commit 在目标分支里可达、run 的 `git.dirty == 0`、`git.commit` 是被证明的那笔
-- 归档证据必须能在 `git ls-files` 里看到，终端粘贴与辅助脚本产物不算
+- 归档证据必须在本地证据仓 `git -C quality ls-files` 里可见（workflow 报告看 `git -C workflow ls-files`），终端粘贴与辅助脚本产物不算
 
 ## 结论格式（结论区只写结论、阻塞项与使用记录；完整报告见 `workflow/delivery/templates/QA评审报告.md`）
 

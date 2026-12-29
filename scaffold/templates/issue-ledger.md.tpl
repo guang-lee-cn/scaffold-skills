@@ -28,7 +28,7 @@ open → fixing → verifying → closed
 - **定级**：P0 阻断 / P1 严重 / P2 一般 / P3 轻微
 - **分类**：取值从项目既有集合里取，不自造近义词；新增取值需架构师确认
 - **验证方式**：回退修复后应当变红的那个用例名
-- **证据可达**：关账时核一次。提交看 `merge-base --is-ancestor`，run 目录/报告看 `git ls-files --error-unmatch`；核不过的只能是 `verifying`，不能 `closed`
+- **证据可达**：关账时核一次。提交看产品仓 `merge-base --is-ancestor`，run 证据看 `git -C quality ls-files --error-unmatch runs/<日期>/<run-id>/summary.json`，workflow 报告看 `git -C workflow ls-files --error-unmatch delivery/...`；核不过的只能是 `verifying`，不能 `closed`
 - **根因类别 / 本可被哪道门禁发现**：只在关闭时填，`open`/`fixing` 期间允许留空；两列缺一视为没定位。它们才能支撑「评审发现的逃逸率」这类统计，不填就永远算不出来
 
 ## 根因栏（关闭时填）

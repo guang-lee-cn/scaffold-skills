@@ -61,7 +61,7 @@ forbid:
 
 ## 当前覆盖
 
-- `router`：4 个路由场景
+- `router`：5 个路由场景
 - `implementation-discipline`：4 个编码纪律场景
 - `ai-code-review`：3 个代码审查场景
 - `iso`：3 个洞察/策略场景

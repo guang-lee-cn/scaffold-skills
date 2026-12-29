@@ -5,6 +5,7 @@
 #   [common]  公共技能库（skills 仓库任意一层含 SKILL.md 的目录）
 #   [project] 项目自有技能（<项目根>/skills/<name>/SKILL.md）
 # 行内 # 之后为注释；空行忽略。默认列全公共技能，项目按需删行；删后跑 install-skills.sh --check。
+# 装载只代表盘上可读，不等于每轮全部读入上下文；加载按 skills/router/SKILL.md §3.1 按阶段与产物面裁剪。
 
 [common]
 router
