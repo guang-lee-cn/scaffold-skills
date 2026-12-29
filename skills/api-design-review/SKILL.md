@@ -7,6 +7,10 @@ description: 公共 API 面的红绿判定：这组公开接口能不能冻结�
 
 判这组公开面能不能冻结，不判实现质量、不教怎么写。每个公开符号都是永久承诺，产出是「哪些承诺现在还不该给出」。
 
+## 适用范围（先判边界）
+
+只适用于真正对外公开面：安装头、导出符号、被外部消费者编译或链接的 API。内部组件、仅本进程/本仓使用的类、配置和结构体不套 ABI/安装面/永久承诺/A1–A8，改用 `../class-design-review/SKILL.md` 与 `../implementation-discipline/SKILL.md`；不为内部类型要求 `struct_size`、兼容壳、重载壳或公开承诺清单，除非该类型跨越发布边界。不适用时返回适用技能，不强行按公开面冻结。
+
 按需读：演化/废弃→[references/evolution.md](references/evolution.md)；配置面→[references/config-surface.md](references/config-surface.md)；错误模型→`../error-code-classification/SKILL.md`；逐维判据→[references/dimensions.md](references/dimensions.md)；验证档位→`../implementation-discipline/references/formalizable-checks.md`。
 
 术语：公开面=使用者能编译到并链接到的安装头 + 导出符号；安装面闭包=安装头出现的类型定义也在安装头，否则入口不可用；误用成本=发现时机（编译期>运行期>线上）；扩展=新增枚举值/虚函数/重载/字段，各有破坏半径。
@@ -32,4 +36,4 @@ description: 公共 API 面的红绿判定：这组公开接口能不能冻结�
 
 防假绿：文档写了用法不赦免 A1（装不出的类型写再清楚也用不了）；外部暂时不用不赦免（公开即承诺）；改起来一行不赦免 A5（破坏半径由使用者重编译决定）。
 
-边界：不评内部实现（class-design-review）、命名风格（comment-policy）、性能数值（只评签名是否藏性能语义如阻塞未标注）；「接口少」不等于优点，最小面看没有多余承诺。
+边界：先判是否真公开面——内部组件/配置/结构体转 class-design-review 与 implementation-discipline，不套 ABI 包装，跨发布边界才算公开；不评内部实现、命名风格（comment-policy）、性能数值（只评签名是否藏性能语义如阻塞未标注）；「接口少」不等于优点，最小面看没有多余承诺。
