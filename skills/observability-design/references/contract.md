@@ -33,7 +33,9 @@ schema=obs/1 type=event ts=2026-12-23T09:00:00.123Z level=info service=svc insta
 
 ## 6. 多进程关联
 
-每个进程独立写自己的输出流/文件，由采集器汇聚，不推荐多进程直接写同一文件。全部使用 UTC 并依赖时钟同步；`epoch` 区分重启，`seq` 识别丢行。没有跨进程 trace 契约时不伪造 `trace_id`，可预留字段。分析器按 `service/instance/epoch` 分组，按 `ts` 排序并校验 `seq`，再沿拓扑比较相邻模块快照。Broker、传输下层、远端业务等外部结果必须从外部数据源补齐，分析器输出 `unknown / not observable`。
+每个进程独立写自己的输出流/文件，不推荐多进程直接写同一文件。采集器（Collector，独立进程或外部组件）负责汇聚、批处理、采样/过滤、脱敏与转发，不承载业务逻辑；业务路径不得因采集阻塞或失败，进程内/采集缓冲有界，满时按项目策略丢弃并计量（丢弃/背压有计数或等价信号），不得静默丢样。无第三方 SDK 时，进程独立输出文件/stdout，由外部采集器读取即可。
+
+全部使用 UTC 并依赖时钟同步；`epoch` 区分重启，`seq` 识别丢行。没有跨进程 trace 契约时不伪造 `trace_id`，可预留字段；有契约时按采样策略传播 trace context。分析器按 `service/instance/epoch` 分组，按 `ts` 排序并校验 `seq`，再沿拓扑比较相邻模块快照。Broker、传输下层、远端业务等外部结果必须从外部数据源补齐，分析器输出 `unknown / not observable`。
 
 ## 7. AI 消费目录
 
