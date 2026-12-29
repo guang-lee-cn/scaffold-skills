@@ -23,7 +23,7 @@ tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch
 
 - `pj-config.md` —— 仓库、分支、构建方式
 - 任务卡（派发里点名的那份）—— 范围、验收判据、先红后绿证据要求
-- `workflow/delivery/工程流程.md` §5 §6 —— 单卡生命周期与提交格式
+- `workflow/delivery/工程流程.md` —— 规范索引；细则见 `pj-config.md` 指向的 `SCAFFOLD_ROOT/scaffold/sop/collaboration-flow.md` §5 §6 与 `scaffold/policies/commit-messages.md`
 - `workflow/delivery/roles/Dev.md` —— 本角色判据与边界，**唯一源**
 
 ## 提交与交接

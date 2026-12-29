@@ -133,13 +133,14 @@ def make_archive(kind, date, nn, trigger, source_rel, active_name, sections):
     return "".join(out)
 
 
-def next_archive_nn(archive_root, date):
+def next_archive_nn(archive_root, date, kind):
     day_dir = os.path.join(archive_root, date)
     if not os.path.isdir(day_dir):
         return 1
     mx = 0
+    pat = re.compile(rf"^{re.escape(kind)}-(\d+)\.md$")
     for name in os.listdir(day_dir):
-        m = re.match(r"^(?:进度|问题台账)-(\d+)\.md$", name)
+        m = pat.match(name)
         if m:
             mx = max(mx, int(m.group(1)))
     return mx + 1
@@ -333,50 +334,51 @@ def rotate_project(project, date, max_kb, keep, dry_run=False):
         return 1
     max_bytes = max_kb * 1024
     archive_root = os.path.join(project, ARCHIVE_DIR)
-    nn = next_archive_nn(archive_root, date)
+    p_nn = next_archive_nn(archive_root, date, "进度")
+    l_nn = next_archive_nn(archive_root, date, "问题台账")
 
     prog_text = open(prog_path, encoding="utf-8").read()
     led_text = open(led_path, encoding="utf-8").read()
     p_new, p_sec, p_rel, p_over, p_trig, p_warn = plan_progress(
-        prog_text.splitlines(keepends=True), date, max_bytes, keep, nn)
+        prog_text.splitlines(keepends=True), date, max_bytes, keep, p_nn)
     l_new, l_sec, l_rel, l_over, l_trig, l_warn = plan_ledger(
-        led_text.splitlines(keepends=True), date, max_bytes, nn)
+        led_text.splitlines(keepends=True), date, max_bytes, l_nn)
     for w in p_warn + l_warn:
         print("[警告] " + w, file=sys.stderr)
 
     if dry_run:
-        print("[预览] 进度归档=%s 台账归档=%s NN=%02d" % (bool(p_sec and any(r for _, _, _, r in p_sec)),
-                                                        bool(l_sec and any(r for _, _, _, r in l_sec)), nn))
+        print("[预览] 进度归档=%s 台账归档=%s 进度NN=%02d 台账NN=%02d" % (
+            bool(p_sec and any(r for _, _, _, r in p_sec)),
+            bool(l_sec and any(r for _, _, _, r in l_sec)), p_nn, l_nn))
         return 2 if (p_over or l_over) else 0
 
     day_dir = os.path.join(archive_root, date)
     wrote_any = False
     if p_sec and any(rows for _, _, _, rows in p_sec):
         os.makedirs(day_dir, exist_ok=True)
-        path = os.path.join(day_dir, f"进度-{nn:02d}.md")
+        path = os.path.join(day_dir, f"进度-{p_nn:02d}.md")
         while os.path.exists(path):
-            nn += 1
-            path = os.path.join(day_dir, f"进度-{nn:02d}.md")
+            p_nn += 1
+            path = os.path.join(day_dir, f"进度-{p_nn:02d}.md")
         p_new, p_sec, p_rel, p_over, p_trig, _ = plan_progress(
-            prog_text.splitlines(keepends=True), date, max_bytes, keep, nn)
+            prog_text.splitlines(keepends=True), date, max_bytes, keep, p_nn)
         open(path, "x", encoding="utf-8").write(
-            make_archive("进度", date, nn, p_trig, "workflow/delivery/进度.md", "进度.md", p_sec))
+            make_archive("进度", date, p_nn, p_trig, "workflow/delivery/进度.md", "进度.md", p_sec))
         open(prog_path, "w", encoding="utf-8").write("".join(p_new))
-        print(f"[归档] workflow/delivery/archive/{date}/进度-{nn:02d}.md（进度）")
+        print(f"[归档] workflow/delivery/archive/{date}/进度-{p_nn:02d}.md（进度）")
         wrote_any = True
     if l_sec and any(rows for _, _, _, rows in l_sec):
         os.makedirs(day_dir, exist_ok=True)
-        # 与进度同号：若进度本次未用该号则用同一 nn；文件名不存在才写
-        path = os.path.join(day_dir, f"问题台账-{nn:02d}.md")
+        path = os.path.join(day_dir, f"问题台账-{l_nn:02d}.md")
         while os.path.exists(path):
-            nn += 1
-            path = os.path.join(day_dir, f"问题台账-{nn:02d}.md")
+            l_nn += 1
+            path = os.path.join(day_dir, f"问题台账-{l_nn:02d}.md")
         l_new, l_sec, l_rel, l_over, l_trig, _ = plan_ledger(
-            led_text.splitlines(keepends=True), date, max_bytes, nn)
+            led_text.splitlines(keepends=True), date, max_bytes, l_nn)
         open(path, "x", encoding="utf-8").write(
-            make_archive("问题台账", date, nn, l_trig, "workflow/delivery/问题台账.md", "问题台账.md", l_sec))
+            make_archive("问题台账", date, l_nn, l_trig, "workflow/delivery/问题台账.md", "问题台账.md", l_sec))
         open(led_path, "w", encoding="utf-8").write("".join(l_new))
-        print(f"[归档] workflow/delivery/archive/{date}/问题台账-{nn:02d}.md（问题台账）")
+        print(f"[归档] workflow/delivery/archive/{date}/问题台账-{l_nn:02d}.md（问题台账）")
         wrote_any = True
     if not wrote_any:
         print("[跳过] 无可归档条目")

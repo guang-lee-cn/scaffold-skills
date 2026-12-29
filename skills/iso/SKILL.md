@@ -46,7 +46,7 @@ description: 项目从想法走到交付的分层工作流（Insight → Strateg
 
 ## 按需读
 
-方案结构→design-proposal.tpl；边界/依赖/变更/故障面→references/module-boundaries.md；子系统实现纪律→operations/implementation.md；编码纪律→../implementation-discipline/SKILL.md；语言补充→operations/lang/cpp.md · rust.md；集成验收→operations/integration.md；门禁能力与四态→references/quality-gates.md；基础层选型→references/oss-adoption.md；轻原型→light/CLAUDE.md。
+交付/发布验收→operations/deliver.md；方案结构→design-proposal.tpl；边界/依赖/变更/故障面→references/module-boundaries.md；子系统实现纪律→operations/implementation.md；编码纪律→../implementation-discipline/SKILL.md；语言补充→operations/lang/cpp.md · rust.md；集成验收→operations/integration.md；门禁能力与四态→references/quality-gates.md；基础层选型→references/oss-adoption.md；轻原型→light/CLAUDE.md。
 
 ## 常见借口与反驳
 

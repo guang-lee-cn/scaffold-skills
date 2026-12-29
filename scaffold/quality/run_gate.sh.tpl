@@ -7,7 +7,7 @@
 #         里有阶段门禁而没给阶段 => FAIL。未到启用阶段的记录 SKIP(77)，不计入 PASS。
 # 依赖：bash + git(可选) + python3 + grep（零外部工具）
 # 正则口径：POSIX ERE，数字写 [0-9]（\d 在 GNU grep 下未定义，会静默取不到值）
-# 格式：name|命令|取数正则(可选)|启用阶段(可选，缺省 S0)|构建 profile(可选)；命令自身含 | 会被当成第三列（需要管道就包一层脚本）
+# 格式：name|命令|取数正则(可选)|启用阶段(可选，缺省 S0)；命令自身含 | 会被当成第三列（需要管道就包一层脚本）
 # 证据级：git.dirty == 0 且 commit 非空，本次 run 才算证据；否则只能当调试记录
 # 脏树在开跑前直接拒绝（exit 2）：跑完再警告等于白跑一趟，而门禁要的是证据不是全绿
 # 门禁 exit 77 = 主动跳过（记 SKIP，不算失败）
@@ -92,7 +92,7 @@ fi
 # ---- 阶段与位置参数：先校验再使用，缺上下文一律 FAIL，不折成 S0 --------------
 # 全量校验阶段字段：只在校中被选中的门禁上查，触发时 run 目录与部分 gate.json
 # 已经落盘，留下没有 summary.json 的半成品 run。
-while IFS='|' read -r _p_name _p_cmd _p_re _p_stage _p_profile; do
+while IFS='|' read -r _p_name _p_cmd _p_re _p_stage _p_profile || [ -n "$_p_name" ]; do
   _p_name="$(trim "${_p_name%$'\r'}")"
   [ -z "$_p_name" ] && continue
   case "$_p_name" in \#*) continue;; esac
@@ -220,6 +220,7 @@ done
 echo "[RUN] $run_id -> $run_dir"
 
 : > "$TMP"
+START_COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
 count=0
 fails=0
 
@@ -259,9 +260,6 @@ is_selected() {
 }
 
 # 末行无换行也要跑（read 在 EOF 处返回非零但变量已填）：否则最后一门禁静默消失
-# 第 5 列 profile 按列位读入但暂不动作：gates.conf 把它写成「专用构建注入」，
-# 实现尚未落地，故用 _ 前缀表明「解析但不用」（与下方校验环 _p_profile 同约定），
-# 否则 shellcheck SC2034 会让 shell 门恒红。
 while IFS='|' read -r name cmd re stage _profile || [ -n "$name" ]; do
   # 行级归一：CRLF 的 \r、列两侧空白（按表格式对齐写的配置不该误红）
   name="$(trim "${name%$'\r'}")"
@@ -361,10 +359,10 @@ while IFS='|' read -r name cmd re stage _profile || [ -n "$name" ]; do
   fi
 done < "$CFG"
 
-python3 - "$BATCH" "$QUALITY" "$ROOT" "$run_dir" "$TMP" "$run_id" "$STAGE_NAME" "$CHECKPOINT" "$BATCH_GATE" <<'PYEOF'
+python3 - "$BATCH" "$QUALITY" "$ROOT" "$run_dir" "$TMP" "$run_id" "$STAGE_NAME" "$CHECKPOINT" "$BATCH_GATE" "$START_COMMIT" <<'PYEOF'
 import json, os, subprocess, sys
 
-batch, quality, root, run_dir, manifest, run_id, stage, checkpoint, batch_gate = sys.argv[1:10]
+batch, quality, root, run_dir, manifest, run_id, stage, checkpoint, batch_gate, start_commit = sys.argv[1:11]
 
 def git(*args):
     try:
@@ -376,6 +374,7 @@ def git(*args):
 
 commit = git("rev-parse", "HEAD")
 branch = git("rev-parse", "--abbrev-ref", "HEAD")
+head_changed = bool(start_commit and commit and start_commit != commit)
 
 
 def status_paths():
@@ -421,6 +420,8 @@ if paths is None:
 else:
     dirty_paths = [p for p in paths if not own(p)]
     dirty = -1 if not commit else len(dirty_paths)
+if head_changed:
+    dirty = -1
 
 gates = []
 with open(manifest, encoding="utf-8") as f:
@@ -440,7 +441,8 @@ overall = "FAIL" if n_fail else "PASS"
 
 doc = {"run_id": run_id, "batch": batch, "stage": stage, "checkpoint": checkpoint,
        "batch_gate": batch_gate,
-       "git": {"commit": commit, "branch": branch, "dirty": dirty},
+       "git": {"commit": commit, "start_commit": start_commit, "head_changed": head_changed,
+               "branch": branch, "dirty": dirty},
        "overall": {"status": overall, "total": len(gates),
                    "pass": n_pass, "fail": n_fail, "skip": n_skip},
        "gates": gates}
@@ -458,7 +460,9 @@ if n_pass == 0 and n_fail == 0:
 elif n_pass == 0:
     print("[警告] 本次 run 没有一个门禁通过（fail=%d）：不可作为证据" % n_fail)
 
-if not commit:
+if head_changed:
+    print("[警告] 运行期间 HEAD 变化（%s -> %s）：本次 run 不是证据级" % (start_commit[:8], commit[:8]))
+elif not commit:
     print("[警告] 取不到 commit：本次 run 不是证据级")
 elif dirty < 0:
     print("[警告] 取不到工作树状态（git status 失败或超时）：不能据此判证据级，按 dirty=-1 记")

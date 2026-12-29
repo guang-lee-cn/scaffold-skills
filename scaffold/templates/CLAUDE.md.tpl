@@ -3,27 +3,30 @@
 > 本文件只做路由，不写规范正文。规范唯一源在脚手架（`__SCAFFOLD_ROOT__`），项目参数唯一源在 `pj-config.md`。
 > 由 `bootstrap.sh` 生成；项目特有内容写在下面的「本项目补充」段，不要改上面的路由。
 
-## 一、开工前按序读这一条链
+## 一、开工先读（必读 2 项 + 按需查）
 
+**必读**：
 1. `pj-config.md` —— 仓库 / 分支 / 账号身份 / `SCAFFOLD_ROOT`
-2. `workflow/delivery/工程流程.md` —— **本项目的唯一施工口径**（主线、两层门禁、角色边界、push 条件）
-3. `docs/quality-gates.md` —— C1–C7 质量能力声明（工具 / 命令 / 阈值 / 降级）
-4. `workflow/delivery/进度.md` —— 卡片做到哪了、下一步是什么（一屏；**问「现在做到哪」之前先读它**）
-5. `workflow/delivery/开发状态.md` —— 当前批次与最新裁决（架构师唯一写者；不重复卡片状态）
-6. `workflow/delivery/问题台账.md` —— 全部缺陷与终止态
+2. `workflow/delivery/工程流程.md` —— 本项目规范索引与特有增删（主线/角色/门禁细则见 `__SCAFFOLD_ROOT__/scaffold/sop/collaboration-flow.md`）
+
+**按需查（不涉及对应事项不预读）**：
+3. `docs/quality-gates.md` —— 改质量能力/跑门禁前读（C1–C7 声明）
+4. `workflow/delivery/进度.md` —— 问「现在做到哪」/领卡/关批前读
+5. `workflow/delivery/开发状态.md` —— 做裁决、交接、批次叙事时读
+6. `workflow/delivery/问题台账.md` —— 报缺陷、修 bug、关账前读
 
 不确定该用哪个技能时，先读 `__SCAFFOLD_ROOT__/skills/router/SKILL.md`，再按名调用。
 
-> **常驻预算**：这条链是每轮对话都要占的上下文，只放「去哪读」与不可协商项，不放规范正文。链上文件总量受 `check-deploy.sh` 预算检查（默认 60KB，`CHAIN_BUDGET_KB` 可调）；进度与台账按天 + 20KB 上限轮转（`__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md`），超出的历史拆到 `workflow/delivery/archive/` 或专题文件，链上留指针。新增内容优先加指针，不加正文。
+> **常驻预算**：开工链按需读取，但链上文件总量仍受预算控制；只放「去哪读」与不可协商项，不放规范正文。链上文件总量受 `check-deploy.sh` 预算检查（默认 60KB，`CHAIN_BUDGET_KB` 可调）；进度与台账按天 + 20KB 上限轮转（`__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md`），超出的历史拆到 `workflow/delivery/archive/` 或专题文件，链上留指针。新增内容优先加指针，不加正文。
 > **装配 ≠ 常驻**：角色与技能的「必装」指盘上可读（`.claude/skills` 软链、policies 落盘），不等于每轮读入上下文——成本只在「读进窗口」那一层产生，按需取节。单人/单 Agent 执行按 `__SCAFFOLD_ROOT__/skills/router/SKILL.md` §3.1 裁剪，不按角色清单全量读入。
 > 介质选择、状态单一事实源、交接传指针规则见 `__SCAFFOLD_ROOT__/scaffold/policies/agent-comms-media.md`。
 > **同一事实只写一处**：卡片状态进 `进度.md`、缺陷进 `问题台账.md`、决策进 `开发状态.md`；归属表见工程流程「事实归属」一节。
 
-## 二、主线（细则见工程流程 §2）
+## 二、主线（细则见 `__SCAFFOLD_ROOT__/scaffold/sop/collaboration-flow.md` §2）
 
 方案 → 台账行 → 独立评审 → 架构师裁决 → 派卡 → 小步实现 → commit → QA/架构师验收 → 集成 → 按卡 push
 
-> 派子角色不是默认形态：只在需要**独立性**（评审 / 复核 / 裁定）或**并行**时派，其余自己干 + 调 skill。判据与成本见工程流程 §1。
+> 派子角色不是默认形态：只在需要**独立性**（评审 / 复核 / 裁定）或**并行**时派，其余自己干 + 调 skill。判据与成本见 `__SCAFFOLD_ROOT__/scaffold/sop/collaboration-flow.md` §1。
 
 ## 三、不可协商的五条
 
@@ -36,7 +39,7 @@
 ## 四、命令
 
 ```bash
-bash quality/run_gate.sh [batch标记]        # 采集环，配置在 workflow/quality/gates.conf
+bash quality/run_gate.sh [batch标记] --stage S0   # 采集环，配置在 workflow/quality/gates.conf（有 S1+ 门时必带阶段）
 python3 quality/aggregate_quality.py        # 分析环 → quality/trend.md
 python3 quality/rotate_records.py --project .  # 进度/台账按天+20KB 轮转归档
 bash __SCAFFOLD_ROOT__/scaffold/check-deploy.sh --project .   # 布设自检（断链/占位/技能）
@@ -49,7 +52,7 @@ bash __SCAFFOLD_ROOT__/scaffold/install-skills.sh --project . --check   # 技能
 
 ## 五、项目结束时
 
-把「换一个项目还能用」的东西写进 `workflow/delivery/回流候选.md`，一条一行，写清落在脚手架哪个文件；不采则写理由。这是脚手架自我迭代的唯一入口。
+把「换一个项目还能用」的东西写进 `workflow/delivery/回流候选.md`，一条一行，写清落在脚手架哪个文件；不采则写理由。这是脚手架自我迭代的唯一入口。按 SOP §11 填 `workflow/delivery/项目结束复审.md` 并完成交付/发布验收。
 
 ## 六、本项目补充
 

@@ -45,7 +45,12 @@ if [ "$SELFTEST" -eq 1 ]; then
     echo "[自检失败] 负样本 2（历史已关闭批次复盘路径不存在）应判红 exit 2，实得 $rc —— 判据已失效" >&2
     exit 1
   fi
-  echo "[自检通过] 两个负样本均判红（最后一批缺复盘 / 历史批次复盘路径不存在）"
+  FLYWHEEL_RETRO_BASE=2026-01-01 bash "$0" --project "$T/a" --gate-batches >/dev/null 2>&1; rc=$?
+  if [ "$rc" -ne 2 ]; then
+    echo "[自检失败] 负样本 3（--gate-batches 对已关闭缺复盘批次）应判红 exit 2，实得 $rc —— 判据已失效" >&2
+    exit 1
+  fi
+  echo "[自检通过] 三个负样本均判红（最后一批缺复盘 / 历史批次复盘路径不存在 / 关批缺复盘拦截下一批）"
   exit 0
 fi
 
@@ -58,6 +63,22 @@ todo() { echo "[待办] $*"; todos=$((todos+1)); }
 
 DOCS="$PROJECT/workflow/delivery"
 PROG="$DOCS/进度.md"
+check_tracked_report() {
+  local f="$1" rel
+  [ -d "$PROJECT/workflow/.git" ] || return 0
+  case "$f" in "$DOCS"/*) ;; *) return 0 ;; esac
+  rel="${f#"$DOCS"/}"
+  git -C "$PROJECT/workflow" ls-files --error-unmatch "delivery/$rel" >/dev/null 2>&1 \
+    || bad "复盘报告未纳入 workflow/.git：delivery/$rel（先 git -C workflow add/commit 再关批）"
+}
+retro_path() {
+  local pr="$1" prel
+  prel="$(printf '%s' "$pr" | awk -F'`' 'NF > 1 { print $2; exit }')"
+  if [ -z "$prel" ]; then
+    case "$pr" in ''|—|-|无|无（*|无\(*) prel="" ;; *) prel="$pr" ;; esac
+  fi
+  printf '%s' "$prel"
+}
 
 # ── 门禁前置：上一批没关门，这一批就没法开工 ─────────────────────────────────
 # 为什么放在门禁里而不是写在 SOP 里：全自动流程没有外部触发者，「记得复盘」不可执行；
@@ -73,15 +94,15 @@ if [ "$GATE_BATCHES" -eq 1 ]; then
       /^## 批次/ {f=1; next}
       /^## /    {f=0}
       f && /^\|/ && $0 !~ /^\|[-|[:space:]]+\|$/ && $2 !~ /批次/ {
-        b=$2; s=$5
-        gsub(/^[ \t]+|[ \t]+$/, "", b); gsub(/^[ \t]+|[ \t]+$/, "", s)
-        print b "\t" s
+        b=$2; s=$5; r=$6
+        gsub(/^[ \t]+|[ \t]+$/, "", b); gsub(/^[ \t]+|[ \t]+$/, "", s); gsub(/^[ \t]+|[ \t]+$/, "", r)
+        print b "\t" s "\t" r
       }' "$PROG")"
     if [ -n "$rows" ]; then
       total="$(printf '%s\n' "$rows" | grep -c '' || true)"
       i=0
       blocked=0
-      while IFS="$(printf '\t')" read -r label state; do
+      while IFS="$(printf '\t')" read -r label state retro; do
         i=$((i + 1))
         if [ "$i" -lt "$total" ]; then
           if [ "$state" != "已关闭" ]; then
@@ -90,7 +111,13 @@ if [ "$GATE_BATCHES" -eq 1 ]; then
           fi
         else
           case "$state" in
-            进行中|已关闭) : ;;
+            进行中) ;;
+            已关闭)
+              prel="$(retro_path "$retro")"
+              if [ -z "$prel" ] || { [ ! -f "$DOCS/$prel" ] && [ ! -f "$PROJECT/$prel" ]; }; then
+                bad "最后一批「$label」已关闭但复盘路径缺失或不存在：${prel:-—}（先补报告路径再开下一批）"
+                blocked=1
+              fi ;;
             待复盘)
               bad "最后一批「$label」在待复盘：先把复盘报告写完、批次行改成「已关闭」再跑门禁"
               blocked=1 ;;
@@ -115,6 +142,16 @@ EOF
   exit 0
 fi
 
+# 新项目没有批次数据行：不做批次关闭检查（--gate-batches 分支已放行）
+batch_count="$(awk -F'|' '
+  /^## 批次/ {f=1; next}
+  /^## /    {f=0}
+  f && /^\|/ && $0 !~ /^\|[-|[:space:]]+\|$/ && $2 !~ /批次/ { n++ }
+  END { print n+0 }' "$PROG" 2>/dev/null || true)"
+if [ ! -f "$PROG" ] || [ "${batch_count:-0}" -eq 0 ]; then
+  echo "[跳过] 进度.md 尚无批次数据行（尚未开批）"
+  exit 0
+fi
 # 批次目录：显式指定 > 最新的 20xx-xx-xx 目录
 if [ -z "$BATCH" ]; then
   BATCH="$(find "$DOCS" -maxdepth 1 -type d -name '20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]' 2>/dev/null | sort | tail -1)"
@@ -140,16 +177,11 @@ if [ -f "$PROG" ]; then
   last_state="$(printf '%s' "$last_row" | cut -f1)"
   last_retro="$(printf '%s' "$last_row" | cut -f2)"
   # 复盘列允许写成 `路径`（附注）：取反引号里的路径；没写反引号的裸路径也认。
-  retro_rel="$(printf '%s' "$last_retro" | awk -F'`' 'NF > 1 { print $2; exit }')"
-  if [ -z "$retro_rel" ]; then
-    case "$last_retro" in
-      ''|—|-|无|无（*|无\(*) : ;;
-      *) retro_rel="$last_retro" ;;
-    esac
-  fi
+  retro_rel="$(retro_path "$last_retro")"
   if [ -n "$retro_rel" ]; then
     if [ -f "$DOCS/$retro_rel" ]; then
       RETRO="$DOCS/$retro_rel"
+      check_tracked_report "$RETRO"
     elif [ -f "$PROJECT/$retro_rel" ]; then
       RETRO="$PROJECT/$retro_rel"
     else
@@ -170,7 +202,7 @@ if [ -f "$PROG" ]; then
   # 只查最后一行时，历史报告被删、目录被改名都不会红——关批不是一次性动作，
   # 批次表是历史账本，账本里每一条都要能回查。
   # 基线日期前的批次不追溯：规则上线前没有要求的报告，不能事后判红。
-  RETRO_BASE="${FLYWHEEL_RETRO_BASE:-2026-11-13}"
+  RETRO_BASE="${FLYWHEEL_RETRO_BASE:-}"
   all_rows="$(awk -F'|' '
     /^## 批次/ {f=1; next}
     /^## /     {f=0}
@@ -188,19 +220,15 @@ if [ -f "$PROG" ]; then
       [ "$i" -lt "$total" ] || continue
       [ "$ps" = "已关闭" ] || continue
       pdate="${pb:0:10}"
-      if [[ "$pdate" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [[ "$pdate" < "$RETRO_BASE" ]]; then
+      if [ -n "$RETRO_BASE" ] && [[ "$pdate" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [[ "$pdate" < "$RETRO_BASE" ]]; then
         continue
       fi
-      prel="$(printf '%s' "$pr" | awk -F'`' 'NF > 1 { print $2; exit }')"
-      if [ -z "$prel" ]; then
-        case "$pr" in
-          ''|—|-|无|无（*|无\(*) prel="" ;;
-          *) prel="$pr" ;;
-        esac
-      fi
+      prel="$(retro_path "$pr")"
       if [ -z "$prel" ]; then
         bad "更早的已关闭批次「$pb」没有复盘路径"
-      elif [ ! -f "$DOCS/$prel" ] && [ ! -f "$PROJECT/$prel" ]; then
+      elif [ -f "$DOCS/$prel" ]; then
+        check_tracked_report "$DOCS/$prel"
+      elif [ ! -f "$PROJECT/$prel" ]; then
         bad "更早的已关闭批次「$pb」的复盘报告不存在：$prel"
       fi
     done <<EOF
@@ -248,9 +276,15 @@ else
     bad "$(basename "$RETRO") 缺「批次指标」一节（逃逸率 / 假绿 / 变异覆盖 / 规则命中 / 返工）"
   else
     metrics_bad="$(awk '/^## 批次指标/{f=1;next} /^## /{f=0} f && /^\|/' "$RETRO" |
-      grep -v '指标 *| *本批' | grep -v '^|-' )"
-    if printf '%s\n' "$metrics_bad" | grep -q '<'; then
+      grep -v '指标 *| *本批' | grep -v '^|-' | grep -E '[^[:space:]]' )"
+    if [ -z "$metrics_bad" ]; then
+      bad "$(basename "$RETRO") 的批次指标是空的（逃逸率/假绿/变异覆盖/规则命中/返工）"
+    elif printf '%s\n' "$metrics_bad" | grep -q '<'; then
       bad "$(basename "$RETRO") 的批次指标还有占位没填"
+    else
+      for metric in 逃逸率 假绿次数 变异覆盖率 规则命中 返工轮次; do
+        printf '%s\n' "$metrics_bad" | grep -q "| *$metric *|" || bad "$(basename "$RETRO") 批次指标缺 $metric 行"
+      done
     fi
   fi
 
@@ -274,7 +308,8 @@ FLY="$DOCS/回流候选.md"
 if [ ! -f "$FLY" ]; then
   bad "缺 workflow/delivery/回流候选.md（项目 → 脚手架无回路，飞轮不转）"
 else
-  if grep -q '^| *R-[0-9]' "$FLY"; then
+  real="$(awk -F'|' '/^\| *R-[0-9]/ { cand=$3; gsub(/^[ \t]+|[ \t]+$/, "", cand); if (cand !~ /^例：/) n++ } END { print n+0 }' "$FLY")"
+  if [ "${real:-0}" -gt 0 ]; then
     # 示例行（候选列以「例：」开头）不算候选：模板自带的示例不该让每批都报错。
     # 裁决列取「最后一个非空字段」：表格行以 | 结尾时 $NF 恒为空，直接用 $NF 会全判未裁决。
     undisposed="$(awk -F'|' '/^\| *R-[0-9]/ {
@@ -285,21 +320,25 @@ else
         if (disp == "" || disp ~ /^<.*>$/) print $2 }' "$FLY")"
     [ -n "$undisposed" ] && bad "回流候选有未裁决行：$(printf '%s' "$undisposed" | tr '\n' ' ')"
   else
-    todo "回流候选还没有任何 R-xx 行——本项目至今没往回灌过东西？确认后在这一批写明"
+    todo "回流候选还没有任何实际 R-xx 行——本项目至今没往回灌过东西？确认后在这一批写明"
   fi
 fi
 
 # 4. 出卡：卡是判据与边界的唯一载体；有交付目录却没有卡，等于这批没有验收面
-# 基线日期前的批次不追溯——否则规则一上线就把历史台账全刷红，人会直接关掉它。
-#
-# 目录判定要查两处：项目的交付正文常不在 $DOCS 下（例如正文在 docs/rpc-architecture/开发交付/，
-# 而 $DOCS 是 workflow/delivery/）。只查 $BATCH 会在正文外置的项目上永远找不到卡 —— 假红。
-# 两处都没有该日期目录 = 这批没有交付物，不判。
-CARD_BASE="${FLYWHEEL_CARD_BASE:-2026-11-13}"
+# 基线日期前的批次不追溯；默认不设基线，需要迁移豁免时用 FLYWHEEL_CARD_BASE。
+CARD_BASE="${FLYWHEEL_CARD_BASE:-}"
 bdate="$(basename "$BATCH")"
-if [[ "$bdate" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [[ ! "$bdate" < "$CARD_BASE" ]]; then
+delivery_root="${FLYWHEEL_DELIVERY_ROOT:-}"
+if [ -z "$delivery_root" ] && [ -f "$PROJECT/pj-config.md" ]; then
+  delivery_root="$(sed -n 's/^交付正文根:[[:space:]]*//p' "$PROJECT/pj-config.md" 2>/dev/null | head -1)"
+fi
+if [ -z "$delivery_root" ] || [ "$delivery_root" = "无" ]; then delivery_root=""; fi
+case "$delivery_root" in 无（*|无\(*|*"<"*) delivery_root="" ;; esac
+if [[ "$bdate" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && { [ -z "$CARD_BASE" ] || [[ ! "$bdate" < "$CARD_BASE" ]]; }; then
   found_dir=0; found_card=0
-  for cand in "$BATCH" "$PROJECT/docs/rpc-architecture/开发交付/$bdate"; do
+  card_candidates=("$BATCH")
+  [ -n "$delivery_root" ] && card_candidates+=("$PROJECT/$delivery_root/$bdate")
+  for cand in "${card_candidates[@]}"; do
     [ -d "$cand" ] || continue
     found_dir=1
     if [ -n "$(find "$cand" -maxdepth 2 -name '卡.md' 2>/dev/null | head -1)" ]; then

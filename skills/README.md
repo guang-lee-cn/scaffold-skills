@@ -41,7 +41,7 @@
 2. `bash scaffold/install-skills.sh --project <项目根>`
 3. `... --check` 校验，`... --prune` 清断链，`--worktrees` 一并装进并行工作树，`--user` 装到 `~/.claude/skills`，其他 Agent 用 `--target-dir <目录>` 指向其技能根
 
-手工 symlink 视为漂移，`--check` 会报。只登记项目要用的，全量登记等于没登记。
+手工 symlink 视为漂移，`--check` 会报。默认模板列全公共技能以保证路由可解析；项目可按阶段删行裁剪，删后需补回才能路由到该技能。装载只代表盘上可读，不等于每轮全读（加载规则见 `router/SKILL.md` §3.1）。
 
 默认布局是 Claude Code；其他 Agent 加载本仓时自行适配技能根与项目入口（可用 `--target-dir`），本仓不登记模型清单。
 

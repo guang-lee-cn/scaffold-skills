@@ -4,7 +4,7 @@
 > `开发状态.md` 只写决策与批次叙事，不再重复卡片状态；台账只写缺陷，不写交付进度。
 >
 > 更新时机：**发卡时加一行，卡关闭时改状态并补证据**，与关闭提交放在同一个 commit 里。
-> 状态只允许：`planned` / `open` / `fixing` / `verifying` / `closed` / `wontfix`（与台账同枚举）。
+> 状态只允许：`planned` / `open` / `fixing` / `verifying` / `closed` / `wontfix`（`planned` 仅卡片用；其余与台账同枚举）。
 > 证据列必须可点：commit 短哈希、run 目录、评审报告路径三者取一；空或 `—` 不算证据。
 > **活跃窗口**：只保留当前批次、未关闭卡片与最新几条已关闭卡片；按天 + 20KB 切割，旧条目移入 `archive/YYYY-MM-DD/进度-*.md`（规则见 `__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md`）。
 

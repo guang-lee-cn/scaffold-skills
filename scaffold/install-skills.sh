@@ -25,7 +25,7 @@ usage() {
   cat >&2 <<'EOF'
 用法：
   bash install-skills.sh --project <项目根> [--user] [--target-dir <dir>] [--worktrees] [--check] [--dry-run] [--list] [--prune] [--force]
-  --skills-root <dir>   覆盖源库（默认 $SKILLS_ROOT 或 ~/code/scaffold-skills/skills）
+  --skills-root <dir>   覆盖源库（默认 $SKILLS_ROOT 或当前仓库 skills/）
   --user               装到 ~/.claude/skills（并行工作树的兜底）
   --target-dir <dir>   显式指定技能装载目录（非 Claude Agent 适配用；不与 --user/--worktrees 同用）
   --worktrees          同时装进该项目的每棵 git worktree

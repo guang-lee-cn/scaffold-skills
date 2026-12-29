@@ -13,7 +13,7 @@
     2. catalog ↔ 目录一致：每个含 SKILL.md 的目录都在 catalog 里，反之亦然
     3. 相对链接可解析（skills/、scaffold/、docs/ 与根 README 一起查）
     4. 内容完全相同的重复文件（警告）
-    5. 零引用的 scaffold 资产：policies / templates / sop / agents / skills（警告——熵的度量，SOP §11.4 的删除候选）
+    5. 零引用的 scaffold 资产：policies / templates / sop / agents / skills（警告——熵的度量，SOP §11 第 4 项的删除候选）
     6. 触发词冲突（警告——两个技能抢同一个触发词，路由会靠猜）
     7. router §1 覆盖率 + 默认清单覆盖（错误——§1 是唯一手写路由表；catalog 有而 §1 无行 =
        索引缺项；§1 引用而默认 skills.conf.tpl [common] 未登记 = 新项目路由后装不上）
@@ -147,15 +147,19 @@ def check_catalog():
     expected = {e["name"]: e for e in (entry_for(d) for d in skill_dirs())}
     try:
         with open(CATALOG, encoding="utf-8") as fh:
-            actual = {e["name"] for e in json.load(fh).get("catalog", [])}
+            actual_entries = json.load(fh).get("catalog", [])
     except FileNotFoundError:
         return [f"{rel(CATALOG)}: 不存在，先跑 --write"]
     except json.JSONDecodeError as exc:
         return [f"{rel(CATALOG)}: JSON 解析失败 {exc}"]
-    for name in sorted(expected.keys() - actual):
+    actual = {e["name"]: e for e in actual_entries}
+    for name in sorted(expected.keys() - actual.keys()):
         errs.append(f"catalog 缺条目: {name}（目录存在但未登记）")
-    for name in sorted(actual - expected.keys()):
+    for name in sorted(actual.keys() - expected.keys()):
         errs.append(f"catalog 多条目: {name}（无对应 SKILL.md 目录）")
+    for name in sorted(expected.keys() & actual.keys()):
+        if expected[name] != actual[name]:
+            errs.append(f"catalog 条目过期: {name}（frontmatter 变了，跑 --write 同步）")
     return errs
 
 
@@ -207,25 +211,34 @@ def find_duplicates():
 
 
 def check_zero_ref():
-    """零引用 = 没人用的资产 = 熵。SOP §11.4「哪条规则没生效过 → 删掉」的数据源。
+    """零引用 = 没人用的资产 = 熵。SOP §11 第 4 项「哪条规则没生效过 → 删掉」的数据源。
 
-    只查 scaffold/ 下的规则与模板（技能靠 catalog 与 description 生效，不算引用）。
-    引用 = 仓库内任意文本提到该文件名（bootstrap/README/其他规范都可以）。
+    只查 scaffold/ 下的规则与模板；模板按部署目标名也认引用，清单本身不算引用证据。
     """
     warns = []
     targets = []
-    # review/（仓库根）不在 scaffold/，不参与零引用检查：回流留档是 append-only 档案
     for sub in ("policies", "templates", "sop", "agents"):
         targets += [p for p in walk(os.path.join(SCAFFOLD, sub)) if p.endswith((".md", ".tpl"))]
-    corpus = {}
+    manifest_path = os.path.join(SCAFFOLD, "templates", "templates.manifest")
+    target_names = {}
+    if os.path.isfile(manifest_path):
+        with open(manifest_path, encoding="utf-8") as fh:
+            manifest_lines = fh.read().splitlines()
+        for line in manifest_lines:
+            parts = [x.strip() for x in line.split("|")]
+            if len(parts) >= 2 and parts[0] and not parts[0].startswith("#"):
+                src = os.path.join(SCAFFOLD, "templates", parts[0])
+                target_names[src] = [parts[1], os.path.basename(parts[1])]
+    corpus = []
     for path in walk(REPO):
+        if path == manifest_path:
+            continue
         if path.endswith((".md", ".tpl", ".sh", ".py", ".json", ".manifest")):
             with open(path, encoding="utf-8", errors="ignore") as fh:
-                corpus[path] = fh.read()
+                corpus.append((path, fh.read()))
     for t in targets:
-        base = os.path.basename(t)
-        hits = sum(1 for p, text in corpus.items() if p != t and base in text)
-        if hits == 0:
+        names = [os.path.basename(t)] + target_names.get(t, [])
+        if not any(p != t and any(n in text for n in names) for p, text in corpus):
             warns.append(f"{rel(t)}: 零引用（没有任何文件指向它；两个项目都没用就删）")
     return warns
 

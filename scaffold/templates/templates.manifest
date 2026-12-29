@@ -40,3 +40,4 @@ deps.conf.tpl|workflow/quality/deps.conf|put
 quality-gates.md.tpl|docs/quality-gates.md|put
 todo-index.md.tpl|workflow/delivery/todo/README.md|put
 todo-item.tpl|workflow/delivery/templates/待办条目.md|put
+closeout-review.md.tpl|workflow/delivery/项目结束复审.md|gen:claude

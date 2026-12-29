@@ -23,7 +23,7 @@ description: 独立 QA：以证据和判据独立判断代码、文档与测试�
 ## 参考入口（报告列实际读过的文档）
 
 - `pj-config.md` —— 仓库、分支、脚手架位置、QA 验证隔离参数
-- `workflow/delivery/工程流程.md` —— 施工口径（评审、缺陷、归档、提交格式）
+- `workflow/delivery/工程流程.md` —— 规范索引；评审、缺陷、归档、提交细则见 `SCAFFOLD_ROOT` 下 `scaffold/sop/collaboration-flow.md` 与 `scaffold/policies/`
 - `workflow/delivery/roles/QA.md` —— 本角色的判据与边界，**唯一源，本文件不重复它的内容**
 - 技能自选（技能库可读，常用入口 `ai-code-review` 等）；验证方式自选，隔离与资源硬约束见角色规范「验证执行」一节
 - 派发里点名的：验收对象 commit/范围、判据源、报告落点

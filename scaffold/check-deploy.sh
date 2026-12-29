@@ -289,6 +289,13 @@ if git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
       warn "quality/ 无独立本地证据仓：runs 证据无法归档（重跑 bootstrap 或 git -C quality init -b main）"
     fi
   fi
+  if [ -d "$PROJECT/workflow" ]; then
+    wtop="$(git -C "$PROJECT/workflow" rev-parse --show-toplevel 2>/dev/null || true)"
+    wabs="$(cd "$PROJECT/workflow" && pwd)"
+    if [ -z "$wtop" ] || [ "$wtop" != "$wabs" ]; then
+      warn "workflow/ 无独立本地工作流仓：进度/台账/报告无法按 workflow/.git 归档（重跑 bootstrap 或 git -C workflow init -b main）"
+    fi
+  fi
 else
   todo "非 git 仓库：无法验证 .gitignore 是否忽略 .claude/skills，git init 后重跑本自检"
 fi
@@ -457,8 +464,12 @@ if grep -q '^\[agents\]' "$CONF" 2>/dev/null; then
     af="$SCAFFOLD/agents/$a.md"
     [ -f "$af" ] || continue
     while IFS= read -r p; do
-      [ -e "$PROJECT/$p" ] || bad "agent $a.md 的开工先读路径不存在：$p"
-    done < <(grep -oE '`[^`]+`' "$af" 2>/dev/null | tr -d '`' | grep -E '^(pj-config\.md|workflow/delivery/)' | sort -u)
+      case "$p" in
+        skills/*|scaffold/*) target="${root:-$REPO}/$p" ;;
+        *) target="$PROJECT/$p" ;;
+      esac
+      [ -e "$target" ] || bad "agent $a.md 的开工先读路径不存在：$p"
+    done < <(grep -oE '`[^`]+`' "$af" 2>/dev/null | tr -d '`' | grep -E '^(pj-config\.md$|workflow/delivery/|docs/|CLAUDE\.md$|skills/|scaffold/)' | grep -v '[<*$ ]' | sort -u)
   done
   # 与技能同一判据：软链含绝对路径，进了库换台机器就是断链
   if git -C "$PROJECT" rev-parse --git-dir >/dev/null 2>&1; then
@@ -497,16 +508,81 @@ else
   fi
 fi
 
+
+# 8b-2. 问题台账：状态枚举 + 终止态根因/验证方式/关闭时间完整性
+LEDGER="$PROJECT/workflow/delivery/问题台账.md"
+if [ -f "$LEDGER" ]; then
+  ledger_bad="$(awk -F'|' '
+    function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+    function clean(s) { s = trim(s); gsub(/`|\*/, "", s); return trim(s) }
+    function filled(s) { s = clean(s); return s != "" && s != "-" && s != "—" && s != "–" }
+    /^## / { sec = $0; next }
+    /^\|/ {
+      if (sec ~ /记录字段/ && !rec_hdr && $0 ~ /编号/ && $0 ~ /状态/) {
+        for (i = 1; i <= NF; i++) {
+          v = trim($i)
+          if (v == "编号") rid_i = i
+          else if (v == "状态") rst_i = i
+          else if (v == "证据定位") rev_i = i
+          else if (v == "验证方式") rver_i = i
+          else if (v == "关闭时间") rcls_i = i
+        }
+        rec_hdr = 1; next
+      }
+      if (sec ~ /根因栏/ && !root_hdr && $0 ~ /编号/ && $0 ~ /根因/) {
+        for (i = 1; i <= NF; i++) {
+          v = trim($i)
+          if (v == "编号") oid_i = i
+          else if (v == "根因") orc_i = i
+          else if (v == "根因类别") ocat_i = i
+          else if (v == "本可被哪道门禁发现") ogate_i = i
+          else if (v == "反例检验") octr_i = i
+        }
+        root_hdr = 1; next
+      }
+      if ($0 ~ /^\|[-|[:space:]]+\|$/) next
+      if (sec ~ /记录字段/ && rec_hdr) {
+        id = clean($rid_i); st = tolower(clean($rst_i))
+        if (id == "" || id == "编号") next
+        if (st != "open" && st != "fixing" && st != "verifying" && st != "closed" && st != "wontfix") {
+          print id " 的状态不在枚举内: [" st "]"; next
+        }
+        if (st == "closed" || st == "wontfix") {
+          term[id] = st
+          if (!filled($rev_i)) print id " 状态 " st " 但证据定位为空"
+          if (!filled($rver_i)) print id " 状态 " st " 但验证方式为空"
+          if (!filled($rcls_i)) print id " 状态 " st " 但关闭时间为空"
+        }
+        next
+      }
+      if (sec ~ /根因栏/ && root_hdr) {
+        id = clean($oid_i)
+        if (id == "" || id == "编号") next
+        root[id] = filled($orc_i) && filled($ocat_i) && filled($ogate_i) && filled($octr_i)
+        next
+      }
+    }
+    END {
+      for (id in term) {
+        if (!(id in root) || !root[id]) print id " 状态 " term[id] " 但根因栏未补齐（根因/类别/门禁/反例）"
+      }
+    }' "$LEDGER" 2>/dev/null)"
+  if [ -n "$ledger_bad" ]; then
+    while IFS= read -r line; do bad "问题台账.md: $line"; done <<< "$ledger_bad"
+  fi
+fi
+
 # 8c. 常驻链预算：链上文件每轮对话都要读，它们的大小直接决定推理空间。
 # 常驻链预算判据用总字节而不是行数：中文行与英文行差 3 倍，按行数算会被长行逃过去。
 # 常驻链总预算超限只 warn：未到归档条件的当前批也会计入；单记录文件超 20KB 下面单独 bad，必须先切归档。
-CHAIN_FILES="CLAUDE.md pj-config.md workflow/delivery/工程流程.md workflow/delivery/进度.md workflow/delivery/开发状态.md workflow/delivery/问题台账.md"
+CHAIN_FILES="CLAUDE.md pj-config.md workflow/delivery/工程流程.md docs/quality-gates.md workflow/delivery/进度.md workflow/delivery/开发状态.md workflow/delivery/问题台账.md"
 BUDGET_KB="${CHAIN_BUDGET_KB:-60}"
 RECORD_MAX_KB="${RECORD_MAX_KB:-20}"
 chain_total=0; chain_detail=""
 for f in $CHAIN_FILES; do
   [ -f "$PROJECT/$f" ] || continue
-  kb=$(( $(wc -c < "$PROJECT/$f") / 1024 ))
+  bytes=$(( $(wc -c < "$PROJECT/$f") ))
+  kb=$(( (bytes + 1023) / 1024 ))
   chain_total=$((chain_total + kb))
   # 单文件超过总预算的一半就点名：它一定是主因
   [ "$kb" -gt $((BUDGET_KB / 2)) ] && chain_detail="$chain_detail $(basename "$f")=${kb}KB"
@@ -531,8 +607,9 @@ if [ -d "$ADIR" ] && [ -n "$(ls -A "$ADIR" 2>/dev/null)" ]; then
   fi
   for f in 进度.md 问题台账.md; do
     [ -f "$PROJECT/workflow/delivery/$f" ] || continue
-    grep -q 'archive/' "$PROJECT/workflow/delivery/$f" \
-      || bad "workflow/delivery/archive/ 里已有文件，但 $f 没有归档索引（应含 archive/ 路径）"
+    idx_block="$(awk '/^## 归档索引/{f=1;next} /^## /{f=0} f' "$PROJECT/workflow/delivery/$f")"
+    printf '%s\n' "$idx_block" | grep -q 'archive/' \
+      || bad "workflow/delivery/archive/ 里已有文件，但 $f 的归档索引没有 archive/ 链接（拆出去的东西查不回来）"
   done
 fi
 
@@ -561,14 +638,17 @@ if [ -f "$GLOSSARY" ] && grep -q '<术语>' "$GLOSSARY"; then
   todo "术语表还有占位没填：workflow/delivery/术语表.md（commit/评审的术语解释落点）"
 fi
 
-# 8e. 待办索引：README 是唯一入口，索引漏行等于条目没人管
+# 8e. 待办索引：README 是唯一入口，索引与条目必须双向一致且指向真实文件
 TODO_DIR="$PROJECT/workflow/delivery/todo"
 if [ -f "$TODO_DIR/README.md" ]; then
   n_idx="$(grep -cE '^\| *\[T-[0-9]{8}-' "$TODO_DIR/README.md" || true)"
   n_todo="$(ls "$TODO_DIR"/T-*.md 2>/dev/null | wc -l || true)"
-  if [ "${n_todo:-0}" -gt "${n_idx:-0}" ]; then
-    todo "待办索引落后：索引 ${n_idx:-0} 行 / 条目 $n_todo 个，缺 $((n_todo-${n_idx:-0})) 行"
+  if [ "${n_idx:-0}" -ne "${n_todo:-0}" ]; then
+    todo "待办索引与条目不一致：索引 ${n_idx:-0} 行 / 条目 $n_todo 个"
   fi
+  while IFS= read -r t; do
+    [ -f "$TODO_DIR/$t" ] || bad "待办索引指向不存在的条目：$t"
+  done < <(grep -oE '\]\([^)]+\.md\)' "$TODO_DIR/README.md" | sed -E 's/^\]\(|\)$//g' | grep -v '<' | sort -u)
 fi
 
 # 9. 证据链前置：没有仓库 / 没有 commit，run_gate 的 commit 永远为空，一条证据也攒不下

@@ -235,11 +235,9 @@ HOOKEOF
   fi
 fi
 
-# ── 批次日期目录：只建一层。卡目录在发卡时按 SOP §9.1 创建，避免 bootstrap 先长出一套过时布局
+# ── 批次目录在发卡时创建（避免 bootstrap 先长出一套过时布局/空目录）
 BATCH_DATE="$(date +%F)"
-mkdir -p "$DEST/workflow/delivery/$BATCH_DATE"
-echo "[写入] workflow/delivery/$BATCH_DATE/"
-echo "       卡目录 $BATCH_DATE/<卡号>/ 在发卡时创建，布局见 SOP §9.1（卡.md / thread.md / 交接.md / 评审.md）"
+echo "批次目录：发卡时创建 workflow/delivery/<日期>/<卡号>/，布局见 SOP §9（卡.md / thread.md / 交接.md / 评审.md）"
 
 echo "=== Scaffold 布设：$DEST（写入 $written / 保留 $kept）==="
 

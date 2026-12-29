@@ -6,6 +6,8 @@
 | 内容 | 唯一源 |
 |---|---|
 | 最高准则（约束一切 SOP 与技能） | `__SCAFFOLD_ROOT__/scaffold/policies/top-principles.md` |
+| 阶段 → 技能路由与派发 | `__SCAFFOLD_ROOT__/skills/router/SKILL.md` |
+| 生命周期（I/S/O、重工程/轻原型） | `__SCAFFOLD_ROOT__/skills/iso/SKILL.md` |
 | 协作流程（执行形态 / 角色 / 门禁 / 复审） | `__SCAFFOLD_ROOT__/scaffold/sop/collaboration-flow.md` |
 | 方案评审门禁 | `__SCAFFOLD_ROOT__/scaffold/policies/design-review-gate.md` |
 | Git 规范（粒度 / 放行 / 历史） | `__SCAFFOLD_ROOT__/scaffold/policies/git-rules.md` |
@@ -50,6 +52,10 @@
 - 术语表：`workflow/delivery/术语表.md`（commit / 评审 / 文档共用；术语唯一落点）
 - 回流候选：`回流候选.md`（项目 → 脚手架的唯一入口）
 - 进度：`进度.md`（卡片状态唯一落点；发卡加行、关卡拉证据）
+- 待办：`workflow/delivery/todo/README.md`（唯一入口；待办→卡转化见 `__SCAFFOLD_ROOT__/scaffold/policies/workflow-repo.md`）
+- 交付/发布验收：`__SCAFFOLD_ROOT__/skills/iso/operations/deliver.md`
+- 项目模板：清单 `__SCAFFOLD_ROOT__/scaffold/templates/templates.manifest`；常用 `workflow/delivery/templates/` 下设计提案.md、任务卡.md、卡线程.md、Dev交接.md、QA评审报告.md、复盘报告.md、复盘评审.md、性能测量.md、架构师周总结.md、待办条目.md
+- 项目结束复审：`workflow/delivery/项目结束复审.md`（模板 `__SCAFFOLD_ROOT__/scaffold/templates/closeout-review.md.tpl`）
 - 记录轮转：`quality/rotate_records.py --project .`（进度/台账按天 + 20KB 切割，归档 `workflow/delivery/archive/YYYY-MM-DD/`，规则见 `__SCAFFOLD_ROOT__/scaffold/policies/record-rotation.md`）
 - 批末飞轮自检：`bash quality/check-flywheel.sh --project .`（复盘 + 规则命中表 + 批次指标 + 回流裁决，非 0 不得关批）
 - 批次门禁：`quality/run_gate.sh` 开跑前查 `进度.md` 的批次表，上一批没关闭就拒绝（exit 3）——飞轮靠这条强制转

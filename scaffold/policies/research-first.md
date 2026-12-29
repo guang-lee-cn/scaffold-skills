@@ -18,7 +18,7 @@
 
 ## 外部案例库
 
-每次调研、每次线上故障，往 `templates/外部案例库.tpl` 追加一行。
+每次调研、每次线上故障，往 `templates/external-case-library.md.tpl`（部署为 `workflow/delivery/外部案例库.md`）追加一行。
 
 字段：场景 / 别人的做法 / 结果 / 我们的结论（采纳 / 不采纳 / 改造）/ 出处。
 
