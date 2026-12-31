@@ -5,10 +5,10 @@
 
 ## P0 硬化
 
-- [ ] `check-all` 的部署冒烟覆盖 Python / C++ / Rust 三种 `--lang`，不只 C++
-- [ ] `run_gate` 增加常驻自测：环境变量前缀（`PATH=... cargo`）与真正缺命令各一条负例
-- [ ] CI 增加多语言 matrix（至少 Python / C++ / Rust 的 bootstrap + check-deploy）
-- [ ] 旧项目迁移辅助：`SCAFFOLD_ROOT`、模板补齐、技能重链、版本 tag 的一步式脚本或 `check-deploy --fix` 建议
+- [x] `check-all` 的部署冒烟覆盖 Python / C++ / Rust 三种 `--lang`，不只 C++
+- [x] `run_gate` 增加常驻自测：环境变量前缀（`PATH=... cargo`）与真正缺命令各一条负例
+- [x] CI 增加多语言 matrix（至少 Python / C++ / Rust 的 bootstrap + check-deploy）
+- [x] 旧项目迁移辅助：`SCAFFOLD_ROOT`、模板补齐、技能重链、版本 tag 的一步式脚本或 `check-deploy --fix` 建议
 
 ## P1 语言与验证
 

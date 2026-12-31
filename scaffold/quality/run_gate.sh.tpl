@@ -30,12 +30,63 @@ usage() {
   --allow-dirty          脏树也开跑（该 run 记 dirty>0，不是证据级）
   --allow-open-batches=<原因>  上一批未关闭也开跑；必须写原因，记入 workflow/delivery/开批例外.md，
                         该 run 记 batch_gate=bypassed，不是证据级
+  --selftest             常驻自测：PATH 前缀解析 + 真缺命令各一条负例（不依赖项目）
 EOF
 }
 
+# --selftest 必须在读 CFG 之前处理：脚手架源树没有 workflow/quality/gates.conf。
 for arg in "$@"; do
   case "$arg" in
     -h|--help) usage; exit 0 ;;
+    --selftest)
+      T="$(mktemp -d)" || exit 1
+      # 不用 EXIT trap：外层 check-all 的 set -e 下，自检失败时也要清掉临时树
+      cleanup_selftest() { rm -rf "$T"; }
+      src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+      mkdir -p "$T/quality" "$T/workflow/quality" "$T/workflow/delivery" "$T/bin-ok" "$T/bin-empty"
+      printf '%s\n' '#!/bin/bash' 'echo PATH_PROBE_OK' > "$T/bin-ok/gateprobe"
+      chmod +x "$T/bin-ok/gateprobe"
+      cp "$src" "$T/quality/run_gate.sh"
+      chmod +x "$T/quality/run_gate.sh"
+      git -C "$T" init -q -b main
+
+      run_case() {  # run_case <标签> <gates.conf 一行> <期望 status> <期望 reason 子串或空>
+        local label="$1" line="$2" want_status="$3" want_reason="$4"
+        local out rc gjson status reason
+        printf '%s\n' "$line" > "$T/workflow/quality/gates.conf"
+        out="$(bash "$T/quality/run_gate.sh" --stage S0 --allow-dirty \
+          --allow-open-batches="selftest:$label" "selftest-$label" 2>&1)" || true
+        gjson="$(find "$T/quality/runs" -path "*/$label/gate.json" 2>/dev/null | sort | tail -1)"
+        if [ -z "$gjson" ] || [ ! -f "$gjson" ]; then
+          echo "[自检失败] $label：未写出 gate.json" >&2
+          printf '%s\n' "$out" | tail -n 20 >&2
+          cleanup_selftest; exit 1
+        fi
+        status="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$gjson")"
+        reason="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("reason") or "")' "$gjson")"
+        if [ "$status" != "$want_status" ]; then
+          echo "[自检失败] $label：期望 status=$want_status，实得 $status（reason=$reason）" >&2
+          cleanup_selftest; exit 1
+        fi
+        if [ -n "$want_reason" ] && ! printf '%s' "$reason" | grep -q -- "$want_reason"; then
+          echo "[自检失败] $label：期望 reason 含「$want_reason」，实得「$reason」" >&2
+          cleanup_selftest; exit 1
+        fi
+        # 清 runs，避免下一例 find 命中旧文件
+        rm -rf "$T/quality/runs"
+      }
+
+      # 正例：PATH 前缀必须参与 command -v（历史假绿：只解析裸工具名）
+      run_case path_ok "path_ok|PATH=$T/bin-ok:\$PATH gateprobe||S0|" PASS ""
+      # 负例 1：PATH 前缀生效且指错目录 → 命令缺失
+      run_case path_bad "path_bad|PATH=$T/bin-empty gateprobe||S0|" FAIL "命令缺失"
+      # 负例 2：真正缺命令
+      run_case missing "missing|definitely-not-a-real-cmd-scaffold-xyz||S0|" FAIL "命令缺失"
+
+      cleanup_selftest
+      echo "[自检通过] PATH 前缀正例 + PATH 错前缀负例 + 真缺命令负例"
+      exit 0
+      ;;
   esac
 done
 [ -f "$CFG" ] || { echo "缺 workflow/quality/gates.conf（参考 scaffold/quality/gates.conf.example 生成）"; exit 1; }

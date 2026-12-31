@@ -722,5 +722,8 @@ fi
 echo "---"
 echo "项目: $PROJECT"
 echo "错误 $errs / 待办 $todos / 警告 $warns"
-[ "$errs" -eq 0 ] || exit 2
+if [ "$errs" -gt 0 ]; then
+  echo "建议：bash $SCAFFOLD/migrate-project.sh --project $PROJECT [--worktrees]  # 安全机械对齐；剩余业务债脚本只打印建议"
+  exit 2
+fi
 exit 0

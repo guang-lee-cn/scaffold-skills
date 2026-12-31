@@ -4,11 +4,11 @@
 
 ## 组成
 
-bootstrap.sh 一键布设（幂等，已存在文件保留，`--force` 覆盖，活台账 `--force-ledgers` 才重置）；check-deploy.sh 布设自检（入口/索引/占位/门禁/模板/技能/技能库/角色/工作树技能/提交钩子）；check-assets.sh 模板清单自检并 `--selftest` 真跑断言；check-all.sh 仓库自检总入口（skill-lint/check-assets/QA 边界一致性/commit-lint/check-flywheel/commit-evals/语法，CI 同口径）；quality/ 含 run_gate.sh.tpl、gates.conf.example、deps.conf.tpl、aggregate_quality.py、rotate_records.py（进度/问题台账按天 + 20KB 轮转）、commit-lint.sh（项目侧脚本留 `quality/`，配置落 `workflow/quality/`）；sop/ 协作流程通用版；templates/ 各类项目模板（`templates.manifest` 是部署清单唯一权威）；policies/ 门禁口径/泄漏归属/git 规范/方案评审/调研先行/token 纪律/约束与判据/技能写作/记录轮转/本地工作流仓库；install-skills.sh 按 `skills.conf` 链技能并 `--worktrees` 覆盖工作树；agents/ 角色定义源（模型按项目登记，规范正文在 `workflow/delivery/roles/`）；install-agents.sh 按 `[agents]` 链角色；skill-lint.py 自检 frontmatter/catalog/断链/重复/零引用/触发词冲突/router，`--project` 查项目路由与卡，`--write` 生成 catalog。
+bootstrap.sh 一键布设（幂等，已存在文件保留，`--force` 覆盖，活台账 `--force-ledgers` 才重置）；migrate-project.sh 旧项目安全对齐（刷新 SCAFFOLD_ROOT/版本、补缺模板、补缺 quality 脚本、重链技能/角色并对剩余错误给建议；已分叉的 quality 脚本只报差异行数，`--sync-scripts` 才覆盖且先留 `.bak`）；check-deploy.sh 布设自检（入口/索引/占位/门禁/模板/技能/技能库/角色/工作树技能/提交钩子）；check-assets.sh 模板清单自检并 `--selftest` 真跑断言；check-all.sh 仓库自检总入口（含三语言 deploy smoke、run_gate/commit-lint/flywheel selftest、evals、语法，CI 同口径）；quality/ 含 run_gate.sh.tpl、gates.conf.example、deps.conf.tpl、aggregate_quality.py、rotate_records.py（进度/问题台账按天 + 20KB 轮转）、commit-lint.sh（项目侧脚本留 `quality/`，配置落 `workflow/quality/`）；sop/ 协作流程通用版；templates/ 各类项目模板（`templates.manifest` 是部署清单唯一权威）；policies/ 门禁口径/泄漏归属/git 规范/方案评审/调研先行/token 纪律/约束与判据/技能写作/记录轮转/本地工作流仓库；install-skills.sh 按 `skills.conf` 链技能并 `--worktrees` 覆盖工作树；agents/ 角色定义源（模型按项目登记，规范正文在 `workflow/delivery/roles/`）；install-agents.sh 按 `[agents]` 链角色；skill-lint.py 自检 frontmatter/catalog/断链/重复/零引用/触发词冲突/router，`--project` 查项目路由与卡，`--write` 生成 catalog。
 
 仓库内 `evals/commit/` 与 `review/` 不部署；`review/` append-only，日期是记录身份。项目侧状态在 `workflow/delivery/`，门禁配置在 `workflow/quality/`，`quality/` 放脚本、项目门禁资产与 `runs/`（本地证据仓 `quality/.git`）。
 
-已有项目升级：bootstrap 默认保留已有项目文件，只刷新 `pj-config.md` 版本/标签；先对照模板或 `git diff`，确认后 `--force` 覆盖，活台账另需 `--force-ledgers`。
+已有项目升级：优先 `bash scaffold/migrate-project.sh --project <根> [--worktrees]`（刷新 `SCAFFOLD_ROOT`/版本标签、补缺失模板、补缺失 `quality/` 脚本、重链技能/角色，并对 `check-deploy` 剩余错误打印建议）。已存在但与本仓分叉的 `quality/` 脚本只报差异行数、不覆盖——项目侧可能带本仓还没有的能力，先回流 `run_gate.sh.tpl` 等再同步；确认要覆盖时加 `--sync-scripts`，脚本会先留 `.bak-<时间戳>`。也可用 bootstrap 默认保留已有项目文件、只刷新 `pj-config.md` 版本/标签；先对照模板或 `git diff`，确认后 `--force` 覆盖，活台账另需 `--force-ledgers`。
 
 ## 一条命令布设
 
@@ -39,7 +39,7 @@ bash scaffold/check-deploy.sh --project <项目根>
 
 ## 技能装载
 
-`skills.conf` 分组 `[common]`（skills 仓任意含 SKILL.md 目录，项目只登记）与 `[project]`（项目自迭代）。命令：`install-skills.sh --project <根>`（装载/重链），`--check` 校验，`--worktrees` 含并行工作树，`--prune` 清断链，`--user` 装到 `~/.claude/skills`，`--target-dir <目录>` 指向其他 Agent 技能根；`--force` 覆盖同名目录，`--dry-run` 只打印；缺源或冲突返回 2。默认 `<项目>/.claude/skills`。并行工作树 `.claude/` 不随树生成，必须用 `--worktrees` 或 `--user`。入库纪律：`skills.conf` 入库，`.claude/skills` 与 `.claude/agents` 不入库，bootstrap 自动写 `.gitignore`。
+`skills.conf` 分组 `[common]`（skills 仓任意含 SKILL.md 目录，项目只登记）与 `[project]`（项目自迭代）。命令：`install-skills.sh --project <根>`（装载/重链），`--check` 校验，`--worktrees` 含并行工作树，`--prune` 清断链，`--user` 装到 `~/.claude/skills`，`--target-dir <目录>` 指向其他 Agent 技能根；`--force` 覆盖同名目录，`--dry-run` 只打印；缺源或冲突返回 2。默认 `<项目>/.claude/skills`。并行工作树 `.claude/` 不随树生成，必须用 `--worktrees` 或 `--user`。本地-only 纪律：`skills/`（含 `skills.conf`）、`.claude/`、`workflow/`、`quality/`、`CLAUDE.md`、`pj-config.md` 均不进产品仓（见 `policies/workflow-repo.md` / `git-rules.md`）；bootstrap 写入 `.git/info/exclude`（或 `.gitignore`）。装载清单以项目侧 `skills.conf` 为权威，换机靠重跑 install，不靠产品 git 传递。
 
 ## 角色定义装载
 

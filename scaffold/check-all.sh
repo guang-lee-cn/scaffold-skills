@@ -18,37 +18,46 @@ run() {  # run <名字> <命令...>
   fi
 }
 
-deploy_smoke() {
-  local tmp out rc ev
-  tmp="$(mktemp -d)" || return 1
-  if ! bash "$SCAFFOLD/bootstrap.sh" check-all "$tmp/proj" --lang cpp >"$tmp/bootstrap.log" 2>&1; then
-    echo "[FAIL] bootstrap"; tail -n 20 "$tmp/bootstrap.log"
-    rm -rf "$tmp"
+deploy_smoke_lang() {  # deploy_smoke_lang <lang> <tmpdir>
+  local lang="$1" tmp="$2" out rc ev proj
+  proj="$tmp/proj-$lang"
+  if ! bash "$SCAFFOLD/bootstrap.sh" "check-all-$lang" "$proj" --lang "$lang" \
+      >"$tmp/bootstrap-$lang.log" 2>&1; then
+    echo "[FAIL] bootstrap --lang $lang"; tail -n 20 "$tmp/bootstrap-$lang.log"
     return 1
   fi
-  printf 'smoke|true||S0|\n' > "$tmp/proj/workflow/quality/gates.conf"
+  printf 'smoke|true||S0|\n' > "$proj/workflow/quality/gates.conf"
   # 证据与项目门禁资产走 quality 本地证据仓；产品仓仍忽略整个 quality/
-  ev="$tmp/proj/quality/runs/2026-01-01/B1-smoke/summary.json"
+  ev="$proj/quality/runs/2026-01-01/B1-smoke/summary.json"
   mkdir -p "$(dirname "$ev")"
   printf '{"git":{"commit":"smoke","dirty":0},"status":"PASS"}\n' > "$ev"
-  printf '#!/usr/bin/env python3\n' > "$tmp/proj/quality/c1_check.py"
-  printf 'smoke-api\n' > "$tmp/proj/quality/api-baseline.txt"
-  if [ ! -d "$tmp/proj/quality/.git" ] || [ ! -d "$tmp/proj/workflow/.git" ]; then
-    echo "[FAIL] bootstrap 未初始化本地工作流仓/证据仓"; rm -rf "$tmp"; return 1
+  printf '#!/usr/bin/env python3\n' > "$proj/quality/c1_check.py"
+  printf 'smoke-api\n' > "$proj/quality/api-baseline.txt"
+  if [ ! -d "$proj/quality/.git" ] || [ ! -d "$proj/workflow/.git" ]; then
+    echo "[FAIL] bootstrap --lang $lang 未初始化本地工作流仓/证据仓"; return 1
   fi
-  git -C "$tmp/proj/quality" add runs c1_check.py api-baseline.txt
-  git -C "$tmp/proj/quality" ls-files --error-unmatch runs/2026-01-01/B1-smoke/summary.json >/dev/null 2>&1 || {
-    echo "[FAIL] quality 本地证据仓未跟踪 summary.json"; rm -rf "$tmp"; return 1; }
-  git -C "$tmp/proj/quality" ls-files --error-unmatch c1_check.py >/dev/null 2>&1 || {
-    echo "[FAIL] quality 本地证据仓未跟踪项目门禁脚本"; rm -rf "$tmp"; return 1; }
-  out="$(bash "$SCAFFOLD/check-deploy.sh" --project "$tmp/proj" 2>&1)"; rc=$?
+  git -C "$proj/quality" add runs c1_check.py api-baseline.txt
+  git -C "$proj/quality" ls-files --error-unmatch runs/2026-01-01/B1-smoke/summary.json >/dev/null 2>&1 || {
+    echo "[FAIL] --lang $lang：quality 本地证据仓未跟踪 summary.json"; return 1; }
+  git -C "$proj/quality" ls-files --error-unmatch c1_check.py >/dev/null 2>&1 || {
+    echo "[FAIL] --lang $lang：quality 本地证据仓未跟踪项目门禁脚本"; return 1; }
+  out="$(bash "$SCAFFOLD/check-deploy.sh" --project "$proj" 2>&1)"; rc=$?
   if [ "$rc" -ne 0 ] || ! printf '%s\n' "$out" | grep -q '错误 0'; then
-    echo "[FAIL] check-deploy"; printf '%s\n' "$out" | tail -n 20
-    rm -rf "$tmp"
+    echo "[FAIL] check-deploy --lang $lang"; printf '%s\n' "$out" | tail -n 20
     return 1
   fi
-  rm -rf "$tmp"
+  echo "[ok] deploy smoke --lang $lang"
   return 0
+}
+
+deploy_smoke() {
+  local tmp lang fail=0
+  tmp="$(mktemp -d)" || return 1
+  for lang in cpp python rust; do
+    deploy_smoke_lang "$lang" "$tmp" || fail=1
+  done
+  rm -rf "$tmp"
+  [ "$fail" -eq 0 ]
 }
 
 check_platform_note() {
@@ -147,6 +156,7 @@ run "commit type enum" check_commit_type_enum
 run "deploy smoke" deploy_smoke
 run "check-assets --selftest" bash "$SCAFFOLD/check-assets.sh" --selftest
 run "commit-lint --selftest" bash "$SCAFFOLD/quality/commit-lint.sh" --selftest
+run "run_gate --selftest" bash "$SCAFFOLD/quality/run_gate.sh.tpl" --selftest
 run "check-flywheel --selftest" bash "$SCAFFOLD/check-flywheel.sh" --selftest
 run "rotate-records --selftest" python3 "$SCAFFOLD/quality/rotate_records.py" --selftest
 run "commit-evals --selftest" bash "$REPO/evals/commit/run.sh" --selftest
@@ -162,6 +172,7 @@ shells=(
   "$SCAFFOLD/check-assets.sh"
   "$SCAFFOLD/check-deploy.sh"
   "$SCAFFOLD/check-flywheel.sh"
+  "$SCAFFOLD/migrate-project.sh"
   "$SCAFFOLD/install-agents.sh"
   "$SCAFFOLD/install-skills.sh"
   "$SCAFFOLD/quality/commit-lint.sh"

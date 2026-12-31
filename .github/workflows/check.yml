@@ -15,3 +15,28 @@ jobs:
           python-version: "3.12"
       - name: Run repository checks
         run: bash scaffold/check-all.sh
+
+  # 与 check-all 内 deploy smoke 同口径；单独 matrix 便于按语言看失败面
+  deploy-smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [cpp, python, rust]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bootstrap + check-deploy (${{ matrix.lang }})
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          bash scaffold/bootstrap.sh "ci-${{ matrix.lang }}" "$tmp/proj" --lang "${{ matrix.lang }}"
+          printf 'smoke|true||S0|\n' > "$tmp/proj/workflow/quality/gates.conf"
+          mkdir -p "$tmp/proj/quality/runs/2026-01-01/B1-smoke"
+          printf '{"git":{"commit":"smoke","dirty":0},"status":"PASS"}\n' \
+            > "$tmp/proj/quality/runs/2026-01-01/B1-smoke/summary.json"
+          printf '#!/usr/bin/env python3\n' > "$tmp/proj/quality/c1_check.py"
+          printf 'smoke-api\n' > "$tmp/proj/quality/api-baseline.txt"
+          git -C "$tmp/proj/quality" add runs c1_check.py api-baseline.txt
+          out="$(bash scaffold/check-deploy.sh --project "$tmp/proj" 2>&1)"
+          printf '%s\n' "$out"
+          printf '%s\n' "$out" | grep -q '错误 0'
